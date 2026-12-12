@@ -1,0 +1,41 @@
+{
+  "_note": "Rates used by the studio agent's automatic estimates. Amounts in INR. Edit freely; the server reloads this file on every estimate.",
+  "currency": "INR",
+  "hourlyRate": 900,
+  "hoursPerWeekPerDev": 30,
+  "rangeSpread": 0.15,
+  "rushFee": 0.2,
+  "gstNote": "Prices exclude any applicable taxes.",
+  "paymentSchedule": [
+    { "label": "Advance on signing", "pct": 40 },
+    { "label": "On design and beta approval", "pct": 40 },
+    { "label": "On launch and handover", "pct": 20 }
+  ],
+  "base": {
+    "Website": { "cost": 18000, "label": "Website setup, design system and deployment" },
+    "Web app": { "cost": 110000, "label": "Web application foundation (auth-ready backend, database, admin)" },
+    "Mobile app": { "cost": 160000, "label": "Mobile app foundation (cross-platform, store-ready builds)" },
+    "Chatbot": { "cost": 55000, "label": "Chatbot trained on your documents with a web widget" },
+    "AI agent": { "cost": 140000, "label": "AI agent with tools, guardrails and an admin view" },
+    "Automation": { "cost": 45000, "label": "Workflow automation between your existing tools" },
+    "3D / interactive": { "cost": 75000, "label": "Interactive 3D experience (Three.js) with optimised assets" },
+    "Security review": { "cost": 38000, "label": "Security review, fixes report and hardening checklist" },
+    "Other": { "cost": 60000, "label": "Custom build (scope confirmed on a call)" }
+  },
+  "perPage": { "cost": 3800, "label": "Designed and built page" },
+  "defaultPages": { "Website": 5 },
+  "features": {
+    "login": { "cost": 24000, "label": "User accounts and login", "match": "login|log in|sign ?up|account|register|auth" },
+    "payments": { "cost": 32000, "label": "Online payments (Razorpay / Stripe / UPI)", "match": "payment|pay online|razorpay|stripe|upi|checkout" },
+    "booking": { "cost": 36000, "label": "Booking and scheduling", "match": "booking|appointment|schedul|reservation|slot" },
+    "admin": { "cost": 42000, "label": "Admin dashboard", "match": "admin|dashboard|back ?office|cms panel" },
+    "ai": { "cost": 58000, "label": "AI chatbot or assistant", "match": "chatbot|\\bai\\b|gpt|assistant|llm|agent" },
+    "multilingual": { "cost": 18000, "label": "Multiple languages", "match": "multilingual|multi-language|languages|arabic|hindi|telugu|translation" },
+    "3d": { "cost": 40000, "label": "3D and advanced animation", "match": "\\b3d\\b|three\\.?js|animation|webgl" },
+    "integrations": { "cost": 22000, "label": "Third-party integrations (CRM, WhatsApp, email, maps)", "match": "integrat|\\bapi\\b|crm|whatsapp|zoho|hubspot|maps|sms" },
+    "cms": { "cost": 15000, "label": "Blog / content management", "match": "blog|\\bcms\\b|content management|articles" },
+    "ecommerce": { "cost": 62000, "label": "Online store (catalogue, cart, orders)", "match": "e-?commerce|shop|store|cart|products|catalog" },
+    "seo": { "cost": 9000, "label": "SEO setup and analytics", "match": "\\bseo\\b|google ranking|analytics|search engine" }
+  },
+  "maintenance": { "Website": 2500, "default": 8000, "label": "Optional monthly maintenance and hosting care" }
+}

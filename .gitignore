@@ -1,0 +1,18 @@
+# secrets and private data: never on GitHub
+.env
+.env.*
+!.env.example
+data/
+*.enc
+*.pem
+*.key
+
+# local stuff
+node_modules/
+*.log
+dist/
+_test/
+_shots/
+public/uploads/chat-*
+.DS_Store
+Thumbs.db

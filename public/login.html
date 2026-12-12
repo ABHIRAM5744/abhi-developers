@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — Abhi Developers</title>
+<meta name="description" content="Client, team and admin sign in.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap"></noscript>
+<link rel="modulepreload" href="/js/site.js"><link rel="modulepreload" href="/js/i18n.js">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="preload" as="style" href="/css/showcase.css" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/css/showcase.css"></noscript>
+<script>(function(h){h.classList.add("is-loading");try{if(sessionStorage.getItem("ad.loaded"))h.classList.add("quick-load");var p=localStorage.getItem("ad.palette"),t=localStorage.getItem("ad.theme");if(p)h.dataset.palette=p;if(t)h.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Abhi Developers"><meta property="og:title" content="Sign in — Abhi Developers"><meta property="og:description" content="Client, team and admin sign in."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Sign in — Abhi Developers"><meta name="twitter:description" content="Client, team and admin sign in.">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js",
+  "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js"
+} }
+</script>
+</head>
+<body>
+<div class="loader" id="loader" aria-hidden="true"><div class="ld-curtain"></div><div class="ld-inner"><svg class="ld-mark" viewBox="0 0 120 120"><rect class="ld-box" x="6" y="6" width="108" height="108" rx="26"/><text class="ld-ad" x="60" y="80" text-anchor="middle">AD</text></svg><div class="ld-word"><span style="--i:0">A</span><span style="--i:1">b</span><span style="--i:2">h</span><span style="--i:3">i</span><span style="--i:4" class=sp>&nbsp;</span><span style="--i:5">D</span><span style="--i:6">e</span><span style="--i:7">v</span><span style="--i:8">e</span><span style="--i:9">l</span><span style="--i:10">o</span><span style="--i:11">p</span><span style="--i:12">e</span><span style="--i:13">r</span><span style="--i:14">s</span></div><div class="ld-bar"><i></i></div><div class="ld-pct">0</div></div></div>
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="site-header"></header>
+
+<main id="main" class="wrap" style="display:grid;place-items:center;min-height:80vh;padding-block:3rem">
+  <div class="gate-card login-card" style="position:static">
+    <header class="halftone"><h1 style="font-size:var(--step-3);margin:0" id="l-title" data-i18n="login.title">Sign in</h1><p id="l-sub" data-i18n="login.sub">Clients, team members and admins all sign in here.</p></header>
+    <p class="ms-note" id="ms-note" role="alert" hidden></p>
+    <form class="form" id="login-form" novalidate style="padding:1.5rem">
+      <div class="ms-wrap" id="ms-wrap" hidden>
+        <a class="btn-ms" href="/api/auth/microsoft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V7l9-4 9 4v14h-6v-6H9v6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span data-i18n="login.ms">Sign in with Microsoft</span></a>
+        <div class="or-line"><span data-i18n="login.or">or</span></div>
+      </div>
+      <label class="reg" hidden><span data-i18n="form.name">Full name</span><input name="name" autocomplete="name"></label>
+      <label><span data-i18n="form.email">Email</span><input name="email" type="email" required autocomplete="username"></label>
+      <label><span data-i18n="login.password">Password</span><input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
+      <label class="staff" hidden><span data-i18n="form.jobTitle">Your role (for example: UI/UX designer)</span><input name="title"></label>
+      <div class="row reg" hidden><label class="client-only"><span data-i18n="form.company">Company (optional)</span><input name="company"></label><label><span data-i18n="form.phone">Phone</span><input name="phone" type="tel"></label></div>
+      <p class="form-error" aria-live="polite"></p>
+      <p class="form-ok" aria-live="polite" hidden></p>
+      <button class="btn btn-ink" type="submit" id="l-submit" data-i18n="login.signin">Sign in</button>
+      <div class="login-switch"><button class="btn btn-sm" type="button" id="l-switch" data-i18n="login.noAccount">New client? Create an account</button>
+        <button class="btn btn-sm" type="button" id="l-staff" data-i18n="login.joinTeam">Joining our team? Request an employee account</button></div>
+    </form>
+    <section class="mfa-step" id="mfa" hidden aria-live="polite"></section>
+  </div>
+</main>
+<script type="module">
+import { boot, api, esc } from '/js/site.js';
+import { t, applyI18n } from '/js/i18n.js';
+await boot({ assistant: false, gate: false });
+const f = document.getElementById('login-form'), card = f.closest('.gate-card'), step = document.getElementById('mfa');
+let mode = location.hash === '#register' ? 'client' : location.hash === '#join' ? 'staff' : 'signin';
+let msOn = false;
+api('/api/auth/providers').then(p => { msOn = !!p.microsoft; draw(); }).catch(() => {});
+const msMsg = new URLSearchParams(location.search).get('ms');
+if (msMsg) { const n = document.getElementById('ms-note'); n.dataset.i18n = 'login.ms.' + msMsg; n.textContent = t('login.ms.' + msMsg); n.hidden = false; }
+function draw() {
+  f.querySelectorAll('.reg').forEach(e => e.hidden = mode === 'signin');
+  f.querySelectorAll('.staff').forEach(e => e.hidden = mode !== 'staff');
+  f.querySelectorAll('.client-only').forEach(e => e.hidden = mode !== 'client');
+  document.getElementById('ms-wrap').hidden = !(msOn && mode === 'signin');
+  const set = (id, key) => { document.getElementById(id).dataset.i18n = key; };
+  set('l-submit', { signin: 'login.signin', client: 'login.register', staff: 'login.requestStaff' }[mode]);
+  set('l-switch', mode === 'signin' ? 'login.noAccount' : 'login.haveAccount');
+  set('l-staff', mode === 'staff' ? 'login.backClient' : 'login.joinTeam');
+  set('l-sub', mode === 'staff' ? 'login.staffNote' : 'login.sub');
+  set('l-title', mode === 'staff' ? 'login.staffTitle' : 'login.title');
+  document.getElementById('l-switch').hidden = mode === 'staff';
+  document.getElementById('l-staff').hidden = mode === 'client';
+  f.password.autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
+  f.querySelector('.form-error').textContent = ''; applyI18n(card);
+}
+document.getElementById('l-switch').onclick = () => { mode = mode === 'signin' ? 'client' : 'signin'; draw(); };
+document.getElementById('l-staff').onclick = () => { mode = mode === 'staff' ? 'signin' : 'staff'; draw(); };
+draw(); addEventListener('langchange', () => { draw(); if (!step.hidden) applyI18n(step); });
+
+const done = r => { location.href = r.redirect; };
+function codeStep(r) { // password was right: now the 6-digit code (or a recovery code)
+  f.hidden = true; step.hidden = false; let recovery = false;
+  const paint = () => {
+    step.innerHTML = `<h2 data-i18n="login.mfaTitle"></h2><p class="muted" data-i18n="login.mfaSub"></p>
+      <form class="form" id="code-form" novalidate>
+        <label><span data-i18n="${recovery ? 'login.recoveryLabel' : 'login.code'}"></span>
+          ${recovery ? '<input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-12345" required>'
+                     : '<input name="code" class="otp" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" placeholder="123 456" required>'}</label>
+        <p class="form-error" aria-live="polite"></p>
+        <button class="btn btn-ink" data-i18n="login.verify"></button>
+        <button class="btn btn-sm linkish" type="button" id="swap" data-i18n="${recovery ? 'login.useCode' : 'login.useRecovery'}"></button>
+      </form>`;
+    applyI18n(step); const cf = step.querySelector('#code-form'), inp = cf.code; inp.focus();
+    step.querySelector('#swap').onclick = () => { recovery = !recovery; paint(); };
+    if (!recovery) inp.addEventListener('input', () => { const d = inp.value.replace(/\D/g, '').slice(0, 6); inp.value = d.length > 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d; if (d.length === 6) cf.requestSubmit(); });
+    cf.onsubmit = async e => { e.preventDefault(); const err = cf.querySelector('.form-error'); err.textContent = '';
+      try { const x = await api('/api/auth/mfa', { method: 'POST', body: { ticket: r.ticket, code: inp.value } }); done(x); }
+      catch (ex) { err.textContent = ex.message; inp.select(); if (/expired|again/i.test(ex.message) && /Sign in/i.test(ex.message)) setTimeout(() => location.reload(), 1800); } };
+  };
+  paint();
+}
+function setupStep(r) { // first sign-in of a team account: connect the authenticator app
+  f.hidden = true; step.hidden = false;
+  step.innerHTML = `<h2 data-i18n="login.setupTitle"></h2><p class="muted" data-i18n="login.setupSub"></p>
+    <ol class="setup-steps">
+      <li><span data-i18n="login.setup1"></span></li>
+      <li><span data-i18n="login.setup2"></span><div class="qr-box">${r.qr}</div>
+        <details class="manual"><summary data-i18n="login.manual"></summary><code class="key">${esc(r.manual)}</code></details></li>
+      <li><span data-i18n="login.setup3"></span>
+        <form class="form" id="setup-form" novalidate><input name="code" class="otp" inputmode="numeric" maxlength="7" autocomplete="one-time-code" placeholder="123 456" required aria-label="6-digit code">
+        <p class="form-error" aria-live="polite"></p><button class="btn btn-ink" data-i18n="login.verify"></button></form></li>
+    </ol>`;
+  applyI18n(step); const sf = step.querySelector('#setup-form'), inp = sf.code;
+  inp.addEventListener('input', () => { const d = inp.value.replace(/\D/g, '').slice(0, 6); inp.value = d.length > 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d; });
+  sf.onsubmit = async e => { e.preventDefault(); const err = sf.querySelector('.form-error'); err.textContent = '';
+    try { const x = await api('/api/auth/mfa', { method: 'POST', body: { ticket: r.ticket, code: inp.value } }); recoveryStep(x); }
+    catch (ex) { err.textContent = ex.message; } };
+}
+function recoveryStep(x) { // show the one-time recovery codes once
+  const list = x.recovery.join('\n');
+  step.innerHTML = `<h2 data-i18n="login.recTitle"></h2><p class="muted" data-i18n="login.recSub"></p>
+    <ul class="rec-codes">${x.recovery.map(c => `<li><code>${esc(c)}</code></li>`).join('')}</ul>
+    <div class="row-actions"><button class="btn btn-sm" type="button" id="cp" data-i18n="login.copy"></button><button class="btn btn-sm" type="button" id="dl" data-i18n="login.download"></button></div>
+    <button class="btn btn-ink" type="button" id="go" data-i18n="login.continue" style="margin-top:1rem;width:100%;justify-content:center"></button>`;
+  applyI18n(step);
+  step.querySelector('#cp').onclick = async e => { try { await navigator.clipboard.writeText(list); e.target.textContent = '✓'; } catch { /* ignore */ } };
+  step.querySelector('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`Abhi Developers recovery codes\n${new Date().toISOString().slice(0, 10)}\n\n${list}\n`], { type: 'text/plain' })); a.download = 'abhi-developers-recovery-codes.txt'; a.click(); };
+  step.querySelector('#go').onclick = () => done(x);
+}
+f.addEventListener('submit', async e => { e.preventDefault(); const err = f.querySelector('.form-error'), okp = f.querySelector('.form-ok'); err.textContent = ''; okp.hidden = true;
+  const body = Object.fromEntries(new FormData(f)); if (mode === 'staff') body.accountType = 'employee';
+  const btn = document.getElementById('l-submit'); btn.disabled = true;
+  try { const r = await api(mode === 'signin' ? '/api/auth/login' : '/api/auth/register', { method: 'POST', body });
+    if (r.pending) { okp.textContent = r.message; okp.hidden = false; f.reset(); return; }
+    if (r.mfa === 'verify') return codeStep(r);
+    if (r.mfa === 'setup') return setupStep(r);
+    done(r); }
+  catch (ex) { err.textContent = ex.message; } finally { btn.disabled = false; } });
+</script>
+</body>
+</html>

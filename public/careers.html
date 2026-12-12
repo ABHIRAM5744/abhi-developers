@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Careers — Abhi Developers</title>
+<meta name="description" content="Open roles at Abhi Developers.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap"></noscript>
+<link rel="modulepreload" href="/js/site.js"><link rel="modulepreload" href="/js/i18n.js">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="preload" as="style" href="/css/showcase.css" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/css/showcase.css"></noscript>
+<script>(function(h){h.classList.add("is-loading");try{if(sessionStorage.getItem("ad.loaded"))h.classList.add("quick-load");var p=localStorage.getItem("ad.palette"),t=localStorage.getItem("ad.theme");if(p)h.dataset.palette=p;if(t)h.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Abhi Developers"><meta property="og:title" content="Careers — Abhi Developers"><meta property="og:description" content="Open roles at Abhi Developers."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Careers — Abhi Developers"><meta name="twitter:description" content="Open roles at Abhi Developers.">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js",
+  "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js"
+} }
+</script>
+</head>
+<body>
+<div class="loader" id="loader" aria-hidden="true"><div class="ld-curtain"></div><div class="ld-inner"><svg class="ld-mark" viewBox="0 0 120 120"><rect class="ld-box" x="6" y="6" width="108" height="108" rx="26"/><text class="ld-ad" x="60" y="80" text-anchor="middle">AD</text></svg><div class="ld-word"><span style="--i:0">A</span><span style="--i:1">b</span><span style="--i:2">h</span><span style="--i:3">i</span><span style="--i:4" class=sp>&nbsp;</span><span style="--i:5">D</span><span style="--i:6">e</span><span style="--i:7">v</span><span style="--i:8">e</span><span style="--i:9">l</span><span style="--i:10">o</span><span style="--i:11">p</span><span style="--i:12">e</span><span style="--i:13">r</span><span style="--i:14">s</span></div><div class="ld-bar"><i></i></div><div class="ld-pct">0</div></div></div>
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="site-header"></header>
+
+<main id="main">
+<header class="page-head wrap has-3d"><div><h1 data-i18n="careers.title">Careers</h1><p class="lede" data-i18n="careers.sub">Open roles. Apply in two minutes, no account needed.</p></div><canvas class="mini3d" data-3d="wave" aria-hidden="true"></canvas></header>
+<h2 class="sr-only" data-i18n="careers.open">Open roles</h2>
+<section class="block" style="padding-top:1rem"><div class="wrap"><div class="jobs" id="jobs"><div class="spinner"></div></div></div></section>
+<dialog id="apply" style="border:3px solid #000;border-radius:22px;padding:0;max-width:560px;width:94vw">
+  <form class="form" method="dialog" id="apply-form" style="padding:1.5rem">
+    <h2 id="apply-title" style="font-size:var(--step-2)"></h2>
+    <label><span data-i18n="form.name">Full name</span><input name="name" required></label>
+    <div class="row"><label><span data-i18n="form.email">Email</span><input name="email" type="email" required></label><label><span data-i18n="form.phone">Phone</span><input name="phone" type="tel"></label></div>
+    <div class="row"><label>Portfolio<input name="portfolio" type="url" placeholder="https://"></label><label>GitHub<input name="github" type="url" placeholder="https://github.com/"></label></div>
+    <label>Note<textarea name="note"></textarea></label>
+    <p class="form-error" aria-live="polite"></p>
+    <div style="display:flex;gap:.6rem"><button class="btn btn-ink" value="send" data-i18n="careers.apply">Apply</button><button class="btn" value="cancel" formnovalidate data-i18n="common.close">Close</button></div>
+  </form>
+</dialog>
+</main>
+<script type="module">
+import { boot, api, esc, toast } from '/js/site.js';
+import { t, applyI18n } from '/js/i18n.js';
+await boot();
+const box = document.getElementById('jobs'); const dlg = document.getElementById('apply'); const form = document.getElementById('apply-form'); let job = null;
+async function load() {
+  try { const jobs = await api('/api/careers');
+    box.innerHTML = jobs.length ? jobs.map(j => `<article class="job"><div><h3>${esc(j.title)}</h3><p class="job-meta">${esc(j.type)} · ${esc(j.location)}</p><p>${esc(j.description)}</p>
+      ${(j.requirements || []).length ? `<ul>${j.requirements.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}</div>
+      <button class="btn btn-taxi" data-job="${esc(j.id)}" data-title="${esc(j.title)}" data-i18n="careers.apply"></button></article>`).join('') : '<p class="empty" data-i18n="careers.none"></p>';
+    applyI18n(box);
+    box.querySelectorAll('[data-job]').forEach(b => b.onclick = () => { job = b.dataset.job; document.getElementById('apply-title').textContent = b.dataset.title; form.reset(); dlg.showModal(); });
+  } catch { box.innerHTML = '<p class="empty" data-i18n="toast.error"></p>'; applyI18n(box); }
+}
+const wire = () => box.querySelectorAll('[data-job]').forEach(b => b.onclick = () => { job = b.dataset.job; document.getElementById('apply-title').textContent = b.dataset.title; form.reset(); dlg.showModal(); });
+form.addEventListener('submit', async e => {
+  if (e.submitter && e.submitter.value === 'cancel') return;
+  e.preventDefault();
+  try { await api(`/api/careers/${job}/apply`, { method: 'POST', body: Object.fromEntries(new FormData(form)) }); dlg.close(); toast(t('careers.sent')); }
+  catch (ex) { form.querySelector('.form-error').textContent = ex.message; }
+});
+if (box.dataset.ready) wire(); else load(); // the roles came with the page
+addEventListener('langchange', load);
+</script>
+</body>
+</html>

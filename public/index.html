@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abhi Developers — Websites, apps, chatbots and AI agents</title>
+<meta name="description" content="Freelance product studio: websites, web and mobile apps, chatbots, AI agents, automation and 3D experiences.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap"></noscript>
+<link rel="modulepreload" href="/js/site.js"><link rel="modulepreload" href="/js/i18n.js">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="preload" as="style" href="/css/showcase.css" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/css/showcase.css"></noscript>
+<script>(function(h){h.classList.add("is-loading");try{if(sessionStorage.getItem("ad.loaded"))h.classList.add("quick-load");var p=localStorage.getItem("ad.palette"),t=localStorage.getItem("ad.theme");if(p)h.dataset.palette=p;if(t)h.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Abhi Developers"><meta property="og:title" content="Abhi Developers — Websites, apps, chatbots and AI agents"><meta property="og:description" content="Freelance product studio: websites, web and mobile apps, chatbots, AI agents, automation and 3D experiences."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Abhi Developers — Websites, apps, chatbots and AI agents"><meta name="twitter:description" content="Freelance product studio: websites, web and mobile apps, chatbots, AI agents, automation and 3D experiences.">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js",
+  "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js"
+} }
+</script>
+<link rel="preload" as="image" href="/img/hero-poster.webp" type="image/webp" media="(min-width: 700px)" fetchpriority="high">
+<link rel="preload" as="image" href="/img/hero-poster-m.webp" type="image/webp" media="(max-width: 699px)" fetchpriority="high">
+</head>
+<body>
+<div class="loader" id="loader" aria-hidden="true"><div class="ld-curtain"></div><div class="ld-inner"><svg class="ld-mark" viewBox="0 0 120 120"><rect class="ld-box" x="6" y="6" width="108" height="108" rx="26"/><text class="ld-ad" x="60" y="80" text-anchor="middle">AD</text></svg><div class="ld-word"><span style="--i:0">A</span><span style="--i:1">b</span><span style="--i:2">h</span><span style="--i:3">i</span><span style="--i:4" class=sp>&nbsp;</span><span style="--i:5">D</span><span style="--i:6">e</span><span style="--i:7">v</span><span style="--i:8">e</span><span style="--i:9">l</span><span style="--i:10">o</span><span style="--i:11">p</span><span style="--i:12">e</span><span style="--i:13">r</span><span style="--i:14">s</span></div><div class="ld-bar"><i></i></div><div class="ld-pct">0</div></div></div>
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="site-header"></header>
+
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-fallback" aria-hidden="true"></div>
+  <canvas class="hero-canvas hero-still" id="hero-still" aria-hidden="true"></canvas>
+  <canvas class="hero-canvas" id="hero-canvas" aria-label="An animated 3D core with orbiting service icons" role="img"></canvas>
+  <div class="wrap hero-copy">
+    <h1 id="hero-title" data-i18n="hero.title">Tell us the idea. We ship it.</h1>
+    <p class="lede" data-i18n="hero.sub">Websites, apps, chatbots, AI agents and automations — designed, built and deployed by one small team you can talk to directly.</p>
+    <div class="hero-actions">
+      <a class="btn btn-taxi" href="/contact.html" data-i18n="hero.cta1" data-track="hero.start" data-track-type="cta">Start a project</a>
+      <a class="btn" href="/projects.html" data-i18n="hero.cta2" data-track="hero.work" data-track-type="cta">See our work</a>
+    </div>
+  </div>
+  <div class="hazard" aria-hidden="true"></div>
+</section>
+<div class="marquee" aria-hidden="true"><div class="marquee-track">
+  <span data-i18n="svc.web">Websites</span><span data-i18n="svc.apps">Web &amp; mobile apps</span><span data-i18n="svc.chatbots">Chatbots</span><span data-i18n="svc.agents">AI agents</span><span data-i18n="svc.automation">Automation</span><span data-i18n="svc.3d">3D &amp; interactive</span><span data-i18n="svc.security">Security</span><span data-i18n="svc.integrations">Integrations</span>
+  <span data-i18n="svc.web">Websites</span><span data-i18n="svc.apps">Web &amp; mobile apps</span><span data-i18n="svc.chatbots">Chatbots</span><span data-i18n="svc.agents">AI agents</span><span data-i18n="svc.automation">Automation</span><span data-i18n="svc.3d">3D &amp; interactive</span><span data-i18n="svc.security">Security</span><span data-i18n="svc.integrations">Integrations</span>
+</div></div>
+
+<section class="block">
+  <div class="wrap">
+    <div class="section-head"><h2 data-i18n="home.servicesTitle">If it runs on a screen, we can build it</h2><p class="lede" data-i18n="home.servicesSub">Pick one, or combine them. Most of our projects mix two or three.</p></div>
+    <div class="services"><article class="service feature"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="8" y="12" width="24" height="20" rx="5"/><circle cx="15" cy="21" r="2.4" fill="currentColor"/><circle cx="25" cy="21" r="2.4" fill="currentColor"/><path d="M20 12V6M16 27h8"/><circle cx="20" cy="5" r="2"/></svg><h3 data-i18n="svc.agents">AI agents</h3><p data-i18n="svc.agents.d">Voice and text agents that take actions: book, search, report, alert.</p></article><article class="service"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="7" width="32" height="24" rx="3"/><path d="M4 13h32M14 36h12M20 31v5"/></svg><h3 data-i18n="svc.web">Websites</h3><p data-i18n="svc.web.d">Fast marketing sites and 3D landing pages that load quickly on any phone.</p></article><article class="service"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="11" y="3" width="18" height="34" rx="4"/><path d="M17 31h6"/></svg><h3 data-i18n="svc.apps">Web &amp; mobile apps</h3><p data-i18n="svc.apps.d">Dashboards, portals and booking systems with real logins and databases.</p></article><article class="service"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 8h28v18H16l-8 7v-7H6z"/><circle cx="14" cy="17" r="1.6" fill="currentColor"/><circle cx="20" cy="17" r="1.6" fill="currentColor"/><circle cx="26" cy="17" r="1.6" fill="currentColor"/></svg><h3 data-i18n="svc.chatbots">Chatbots</h3><p data-i18n="svc.chatbots.d">Support and sales bots trained on your own documents, on web or WhatsApp.</p></article><article class="service"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="20" cy="20" r="6"/><path d="M20 4v6M20 30v6M4 20h6M30 20h6M8.7 8.7l4.2 4.2M27.1 27.1l4.2 4.2M8.7 31.3l4.2-4.2M27.1 12.9l4.2-4.2"/></svg><h3 data-i18n="svc.automation">Automation</h3><p data-i18n="svc.automation.d">Connect the tools you already use so repetitive work runs on its own.</p></article><article class="service"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 4l14 8v16l-14 8-14-8V12z"/><path d="M6 12l14 8 14-8M20 20v16"/></svg><h3 data-i18n="svc.3d">3D &amp; interactive</h3><p data-i18n="svc.3d.d">Three.js scenes, product viewers and animated 3D like the one on this page.</p></article><article class="service"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 4l13 5v9c0 9-6 15-13 18C13 33 7 27 7 18V9z"/><path d="M14 20l4 4 8-8"/></svg><h3 data-i18n="svc.security">Security</h3><p data-i18n="svc.security.d">Hardening, monitoring and security reviews for sites and AI systems.</p></article><article class="service"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 12V6M25 12V6M11 12h18v7a9 9 0 0 1-18 0zM20 28v8"/></svg><h3 data-i18n="svc.integrations">Integrations</h3><p data-i18n="svc.integrations.d">Payments, CRMs, maps, email and any API your business depends on.</p></article></div>
+  </div>
+</section>
+<div class="flowline wrap" data-flow="wave" aria-hidden="true"></div>
+<section class="tagline wrap" aria-label="Our promise"><p data-i18n="tag.line" data-highlight="open,keys">We plan it with you, build it in the open, and hand you the keys when it ships.</p></section>
+<div class="flowline wrap" data-flow="step" aria-hidden="true"></div>
+
+<section class="block" style="padding-top:0">
+  <div class="wrap">
+    <div class="section-head" style="grid-template-columns:1fr auto;align-items:end"><h2 data-i18n="home.workTitle">Recent work</h2><a class="btn btn-sm" href="/projects.html" data-i18n="proj.back">All projects</a></div>
+    <div class="project-grid" id="featured"><div class="spinner" aria-label="Loading"></div></div>
+  </div>
+</section>
+
+<section class="block showcase" aria-labelledby="show-title" style="padding-top:1rem">
+  <div class="wrap">
+    <div class="section-head"><h2 id="show-title" data-i18n="show.title">See how we build</h2><p class="lede" data-i18n="show.sub">Three live demos. Move your mouse, drag, or flip the switches.</p></div>
+    <div id="showcase"></div>
+  </div>
+</section>
+<div class="flowline wrap" data-flow="wave" aria-hidden="true"></div>
+
+<section class="block security" id="security" aria-labelledby="sec-title">
+  <div class="wrap">
+    <div class="section-head"><h2 id="sec-title" data-i18n="sec.title">How we keep your data safe</h2><p class="lede" data-i18n="sec.sub">Every website and app we build ships with these six layers. This site runs on them too, and the check below is live.</p></div>
+    <div id="security-model"></div>
+  </div>
+</section>
+<div class="flowline wrap" data-flow="step" aria-hidden="true"></div>
+
+<section class="block band-ink">
+  <div class="wrap">
+    <div class="section-head"><h2 style="color:var(--taxi)" data-i18n="home.processTitle">How a project runs</h2></div>
+    <ol class="process">
+      <li><h3 data-i18n="proc.1">Talk</h3><p data-i18n="proc.1.d">A call or a message. We ask what problem you need solved.</p></li>
+      <li><h3 data-i18n="proc.2">Plan</h3><p data-i18n="proc.2.d">You get a written scope, price and timeline.</p></li>
+      <li><h3 data-i18n="proc.3">Build</h3><p data-i18n="proc.3.d">Weekly demos in your client portal. Chat with the team any time.</p></li>
+      <li><h3 data-i18n="proc.4">Launch</h3><p data-i18n="proc.4.d">We deploy, hand over the code and stay for support.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap" style="max-width:860px">
+    <div class="section-head"><h2 data-i18n="faq.title">Questions people ask before starting</h2></div>
+    <div class="faq">
+      <details><summary data-i18n="faq.q1">How much does a project cost?</summary><p data-i18n="faq.a1">Every project gets a written quote after a short call. Simple websites can start under ₹50k; apps and AI agents usually run from ₹2L to ₹5L+.</p></details>
+      <details><summary data-i18n="faq.q2">How long does it take?</summary><p data-i18n="faq.a2">Simple websites take one to two weeks. Apps, chatbots and AI agents usually take three to eight weeks.</p></details>
+      <details><summary data-i18n="faq.q3">Can I follow the progress?</summary><p data-i18n="faq.a3">Yes. Your client portal shows milestones, a timeline, the estimate and the agreement, plus a chat with the people building your project.</p></details>
+      <details><summary data-i18n="faq.q4">Who owns the code?</summary><p data-i18n="faq.a4">You do. Ownership of the deliverables and the source code transfers to you on full payment.</p></details>
+      <details><summary data-i18n="faq.q5">Do you support it after launch?</summary><p data-i18n="faq.a5">Fixes for 30 days are included, and optional monthly maintenance is available.</p></details>
+    </div>
+  </div>
+</section>
+<div class="flowline wrap" data-flow="zig" aria-hidden="true"></div>
+
+<section class="block band-taxi halftone">
+  <div class="wrap" style="display:flex;flex-wrap:wrap;gap:2rem;align-items:end;justify-content:space-between">
+    <div><h2 data-i18n="home.ctaTitle">Have something in mind?</h2><p style="font-weight:700" data-i18n="home.ctaSub">Send a message or book a call. We reply within one working day.</p></div>
+    <div class="hero-actions" style="margin:0"><a class="btn btn-ink" href="/contact.html" data-i18n="hero.cta1" data-track="cta.message" data-track-type="cta">Start a project</a><a class="btn" href="/contact.html#call" data-i18n="contact.call" data-track="cta.call" data-track-type="cta">Request a call</a></div>
+  </div>
+</section>
+</main>
+<script type="module">
+import { boot, api, projectCard } from '/js/site.js';
+import { applyI18n } from '/js/i18n.js';
+// still picture of the 3D scene, drawn at once so the hero never looks empty; the live 3D replaces it
+(function still() {
+  const c = document.getElementById('hero-still'); if (!c || document.documentElement.dataset.palette) return;
+  const img = new Image(); img.decoding = 'async';
+  img.src = matchMedia('(max-width: 699px)').matches ? '/img/hero-poster-m.webp' : '/img/hero-poster.webp';
+  const draw = () => { const r = c.getBoundingClientRect(), d = 1; /* a soft still picture: screen pixels are enough */ c.width = Math.round(r.width * d); c.height = Math.round(r.height * d);
+    const s = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
+    const g = c.getContext('2d'); g.fillStyle = '#050608'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h); };
+  img.decode().then(() => { draw(); addEventListener('resize', draw, { passive: true }); }).catch(() => {});
+})();
+await boot();
+const box = document.getElementById('featured');
+async function load() {
+  try {
+    let list = await api('/api/projects?featured=1'); if (!list.length) list = await api('/api/projects');
+    box.innerHTML = list.slice(0, 3).map(projectCard).join('') || '<p class="empty" data-i18n="projects.empty"></p>'; applyI18n(box);
+  } catch { box.innerHTML = '<p class="empty" data-i18n="toast.error"></p>'; applyI18n(box); }
+}
+load(); addEventListener('langchange', load);
+// the demos below the first screen are built when the visitor gets near them
+const near = (el, fn) => { if (!el) return; const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(el); } }, { rootMargin: '900px 0px' }); io.observe(el); };
+near(document.getElementById('showcase'), el => import('/js/showcase.js').then(m => m.initShowcase(el)).catch(e => console.warn('[showcase]', e.message)));
+near(document.getElementById('security-model'), el => import('/js/security3d.js').then(m => m.initSecurity(el)).catch(e => console.warn('[security]', e.message)));
+const afterLoader = import('/js/loader.js').then(m => m.finished); // resolves even if the loader already left
+// The live 3D starts on the visitor's first touch, key, wheel or mouse move (a still picture of it shows until then),
+// so the page is usable straight away even on slow phones.
+const engaged = new Promise(r => { const ev = ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart']; const go = () => { ev.forEach(e => removeEventListener(e, go, true)); r(); }; ev.forEach(e => addEventListener(e, go, { capture: true, passive: true })); });
+Promise.all([afterLoader, engaged]).then(() => import('/js/hero3d.js')).then(m => requestAnimationFrame(() => m.initHero(document.getElementById('hero-canvas')))).catch(e => { console.warn('3D hero unavailable:', e.message); });
+</script>
+</body>
+</html>

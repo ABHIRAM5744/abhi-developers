@@ -1,0 +1,12 @@
+{
+  "name": "abhi-developers",
+  "version": "1.0.0",
+  "description": "Abhi Developers — 3D freelance studio website with admin, employee and client portals, a voice assistant and a query box.",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "vendor": "node tools/vendor.js"
+  },
+  "engines": { "node": ">=18" }
+}

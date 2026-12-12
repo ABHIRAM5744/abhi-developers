@@ -1,0 +1,39 @@
+# Render blueprint: New + > Blueprint > pick this repository. Every push to main redeploys automatically.
+services:
+  - type: web
+    name: abhi-developers
+    runtime: node
+    plan: free            # testing. For real use switch to starter and add the disk below (free web services lose data on restart)
+    region: singapore
+    branch: main
+    buildCommand: "echo no build step"
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: DATA_KEY          # encrypts the database; Render creates a random one once
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@abhidevelopers.local
+      - key: ADMIN_PASSWORD    # type your own in the Render dashboard (it is never in GitHub)
+        sync: false
+      - key: MFA_FOR_STAFF
+        value: "true"
+      - key: SITE_URL          # e.g. https://abhi-developers.onrender.com, later your own domain
+        sync: false
+      - key: ASSISTANT_PROVIDER
+        sync: false
+      - key: ASSISTANT_API_KEY
+        sync: false
+      - key: LEAD_API_KEY
+        sync: false
+    # When you upgrade from free to a paid plan, uncomment to keep data across deploys:
+    # disk:
+    #   name: data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # and add an env var DATA_DIR=/var/data

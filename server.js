@@ -43,7 +43,8 @@ for (const d of [DATA, UPLOADS, TTS_CACHE]) fs.mkdirSync(d, { recursive: true })
 // ---------- tiny JSON database ----------
 const DB_FILE = path.join(DATA, 'db.json');
 const COLLECTIONS = ['files', 'agentRuns', 'users', 'projects', 'visitors', 'events', 'threads', 'messages',
-  'careers', 'applications', 'inquiries', 'orders', 'tasks', 'sessions', 'mlReports'];
+  'careers', 'applications', 'inquiries', 'orders', 'tasks', 'sessions', 'mlReports',
+  'conversations', 'requirements', 'proposals', 'followups', 'meetings', 'prospects', 'agentJobs', 'notifications'];
 // ---------- encryption at rest (AES-256-GCM) ----------
 // Everything in data/db.json (accounts, chats, clients, projects, logs) is stored encrypted.
 // The key lives in .env as DATA_KEY. It is created on first run. Back it up: without it the data can't be read.
@@ -100,6 +101,10 @@ if (fs.existsSync(DB_FILE)) {
   }
 }
 for (const c of COLLECTIONS) db[c] = db[c] || [];
+db.settings = db.settings || {};
+// AI: local Ollama first, optional hosted provider second, built-in rules last. Never crashes a request.
+const AI = require('./lib/ai').createAI({ getSettings: () => db.settings.ai, onLog: e => { if (!e.ok && !AI_WARNED) { AI_WARNED = true; console.log('[ai] No AI provider reachable, using built-in rules:', (e.tried || []).join(' | ')); } else if (e.ok) AI_WARNED = false; } });
+let AI_WARNED = false;
 if (process.argv.includes('--reset-2fa')) { // node server.js --reset-2fa someone@example.com
   const em = String(process.argv[process.argv.indexOf('--reset-2fa') + 1] || '').toLowerCase(), u = (db.users || []).find(x => x.email === em);
   if (!u) { console.error('No account with that email.'); process.exit(1); }
@@ -566,12 +571,12 @@ async function serveStatic(req, res, pathname, search = '') {
 
 // ---------- robots.txt + sitemap.xml (for search engines) ----------
 function robots(req, res) {
-  const body = `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /portal/\nDisallow: /data/\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`;
+  const body = `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /portal/\nDisallow: /proposal\nDisallow: /data/\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`;
   res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }); res.end(body);
 }
 function sitemap(req, res) {
   const base = baseUrl(req), day = d => String(d || now()).slice(0, 10);
-  const pages = [['/', 1.0, 'weekly'], ['/services', .9, 'monthly'], ['/projects', .9, 'weekly'], ['/about', .8, 'monthly'], ['/careers', .6, 'weekly'], ['/contact', .8, 'yearly'], ['/start', .8, 'monthly'], ['/privacy', .2, 'yearly'], ['/terms', .2, 'yearly']]
+  const pages = [['/', 1.0, 'weekly'], ['/services', .9, 'monthly'], ['/projects', .9, 'weekly'], ['/about', .8, 'monthly'], ['/careers', .6, 'weekly'], ['/contact', .8, 'yearly'], ['/start', .8, 'monthly'], ['/book', .6, 'monthly'], ['/privacy', .2, 'yearly'], ['/terms', .2, 'yearly']]
     .map(([u, pr, f]) => `<url><loc>${base}${u}</loc><changefreq>${f}</changefreq><priority>${pr}</priority></url>`);
   for (const pj of db.projects.filter(x => x.published !== false)) pages.push(`<url><loc>${base}/project.html?id=${encodeURIComponent(pj.id)}</loc><lastmod>${day(pj.updatedAt || pj.createdAt)}</lastmod><priority>0.7</priority></url>`);
   res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
@@ -823,27 +828,10 @@ Open jobs (apply at /careers.html):\n${jobs}`;
 }
 const LANG_NAMES = { en: 'English', ar: 'Arabic', zh: 'Chinese', es: 'Spanish', te: 'Telugu', hi: 'Hindi', de: 'German', fr: 'French', ja: 'Japanese' };
 async function llmAnswer(message, history, lang) {
-  const provider = (process.env.ASSISTANT_PROVIDER || '').toLowerCase(); const key = process.env.ASSISTANT_API_KEY;
-  if (!provider || !key) return null;
   const system = `You are the website assistant for ${BRAND}. Always answer in ${LANG_NAMES[lang] || 'English'}, briefly (max 3 short sentences, it may be read aloud), friendly and concrete. Use ONLY the facts below. Never invent prices, names, projects or promises. If the facts don't answer the question, say the team will help and ask for the visitor's email or phone. Never promise a deadline, price or feature for the visitor's specific project: say the team confirms scope, price and timeline after a short call. Speak as "we" / "our team" (there is no person called Abhi). Founder names in other scripts: Hindi अभिराम (संस्थापक) and अभिषेक (सह-संस्थापक); Telugu అభిరామ్ (వ్యవస్థాపకుడు) and అభిషేక్ (సహ వ్యవస్థాపకుడు); Arabic أبهيرام and أبهيشيك. Plain text only, no markdown.\n\n${knowledge()}`;
   const msgs = [...(history || []).slice(-8).map(h => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: clean(h.text, 1000) })), { role: 'user', content: message }];
-  if (provider === 'assemblyai') { // AssemblyAI LLM Gateway (OpenAI-compatible), uses the AssemblyAI API key
-    const r = await fetchWithTimeout('https://llm-gateway.assemblyai.com/v1/chat/completions', { method: 'POST', headers: { authorization: key, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: process.env.ASSISTANT_MODEL || 'qwen3.5-4b-32k-fast', max_tokens: 300, temperature: .3, messages: [{ role: 'system', content: system }, ...msgs] }) }, 15000);
-    if (!r.ok) throw new Error('AssemblyAI HTTP ' + r.status + ' ' + (await r.text()).slice(0, 200));
-    const d = await r.json();
-    return String(d.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim() || null;
-  }
-  if (provider === 'anthropic') {
-    const r = await fetchWithTimeout('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: process.env.ASSISTANT_MODEL || 'claude-haiku-5-5', max_tokens: 300, system, messages: msgs }) }, 15000);
-    if (!r.ok) throw new Error('Anthropic HTTP ' + r.status);
-    const d = await r.json(); return (d.content || []).map(c => c.text || '').join('').trim();
-  }
-  const r = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: process.env.ASSISTANT_MODEL || 'gpt-4o-mini', max_tokens: 300, messages: [{ role: 'system', content: system }, ...msgs] }) }, 15000);
-  if (!r.ok) throw new Error('OpenAI HTTP ' + r.status);
-  const d = await r.json(); return d.choices[0].message.content.trim();
+  const r = await AI.chat({ agent: 'chat', system, messages: msgs, maxTokens: 300 });
+  return r.ok ? r.text : null;
 }
 // Built-in answers (no API key needed). Keywords cover the 9 site languages.
 const INTENTS = [
@@ -915,7 +903,10 @@ route('POST', '/api/assistant', async (req, res) => {
   const message = clean(b.message, 1000); const lang = BUILTIN[b.lang] ? b.lang : 'en';
   if (!message) return fail(res, 400, 'Ask a question');
   if (limited('as:' + clientIp(req), 30, 60000)) return fail(res, 429, 'Too many questions, try again in a minute');
-  const email = (message.match(/[^\s@]+@[^\s@]+\.[^\s@]{2,}/) || [])[0];
+  const out = await assistantCore(b, message, lang, req);
+  ok(res, { answer: out.text, intent: out.intent, intake: out.intake, options: out.options, lead: out.lead });
+});
+async function assistantCore(b, message, lang, req, { useAI = true } = {}) {  const email = (message.match(/[^\s@]+@[^\s@]+\.[^\s@]{2,}/) || [])[0];
   const phone = (message.match(/\+?\d[\d\s-]{7,}\d/) || [])[0];
   const v = db.visitors.find(x => x.id === cookies(req).vid);
   let out;
@@ -941,13 +932,13 @@ route('POST', '/api/assistant', async (req, res) => {
       message: [...(b.history || []).slice(-6).map(h => `${h.role}: ${clean(h.text, 300)}`), 'user: ' + message].join('\n'), source: b.voice ? 'voice' : 'assistant' }, req);
     out = { intent: 'lead', text: (BUILTIN[lang] || BUILTIN.en).lead, lead: { ref: q.ref } };
   } else {
-    try { const t = await llmAnswer(message, b.history, lang); if (t) out = { intent: 'llm', text: t }; }
-    catch (e) { console.warn('[assistant] AI provider failed, using built-in answers:', e.message); }
+    if (useAI) { try { const t = await llmAnswer(message, b.history, lang); if (t) out = { intent: 'llm', text: t }; }
+    catch (e) { console.warn('[assistant] AI provider failed, using built-in answers:', e.message); } }
     if (!out) out = builtinAnswer(message, lang);
   }
   logEvent('assistant.query', { question: message.slice(0, 300), intent: out.intent, voice: !!b.voice, lang, visitor: v ? v.name : 'anonymous' }, currentUser(req), req);
-  ok(res, { answer: out.text, intent: out.intent, intake: out.intake, options: out.options, lead: out.lead });
-});
+  return out;
+}
 
 // ===== auth =====
 // Two-step sign-in (authenticator app codes) is required for admins and employees; optional for clients.
@@ -1305,7 +1296,7 @@ route('GET', '/api/admin/stats', (req, res) => {
   ok(res, {
     totals: { visitors: db.visitors.length, pageviews: db.events.filter(e => e.type === 'track.pageview').length,
       clicks: db.events.filter(e => e.type.startsWith('track.') && e.type !== 'track.pageview').length,
-      inquiries: db.inquiries.length, openInquiries: db.inquiries.filter(q => q.status !== 'closed').length,
+      inquiries: db.inquiries.length, openInquiries: db.inquiries.filter(q => !['won', 'lost', 'closed'].includes(q.status)).length,
       clients: db.users.filter(u => u.role === 'client').length, employees: db.users.filter(u => u.role === 'employee').length,
       orders: db.orders.length, activeOrders: db.orders.filter(o => !['delivered', 'cancelled'].includes(o.status)).length,
       projects: db.projects.length, applications: db.applications.length, messages: db.messages.length,
@@ -1329,7 +1320,7 @@ route('PUT', '/api/inquiries/:id', async (req, res, { params, user }) => {
   const q = db.inquiries.find(x => x.id === params.id); if (!q) return fail(res, 404, 'Inquiry not found');
   if (user.role !== 'admin' && q.assignedTo !== user.id) return fail(res, 403, 'Not assigned to you');
   const b = await json(req);
-  if (b.status && ['new', 'contacted', 'qualified', 'won', 'lost', 'closed'].includes(b.status)) q.status = b.status;
+  if (b.status && require('./lib/agency').CRM_STATUSES.includes(b.status)) { q.status = b.status; (q.stageLog = q.stageLog || []).push({ at: now(), status: b.status, by: user.name }); }
   if (b.note) (q.notes = q.notes || []).push({ by: user.name, text: clean(b.note, 2000), at: now() });
   if (user.role === 'admin' && b.assignedTo !== undefined) q.assignedTo = b.assignedTo || null;
   save(); logEvent('inquiry.updated', { inquiryId: q.id, status: q.status, assignedTo: q.assignedTo }, user, req);
@@ -1449,25 +1440,9 @@ function automateAccepted(o, req) {
     broadcast({ kind: 'orders.changed' });
   } catch (e) { console.error('[automation] accept failed', e); }
 }
-async function agentLLM(system, user, max = 400) {
-  const provider = (process.env.ASSISTANT_PROVIDER || '').toLowerCase(); const key = process.env.ASSISTANT_API_KEY;
-  if (!provider || !key) return null;
-  try {
-    if (provider === 'assemblyai' || provider === 'openai') {
-      const url = provider === 'assemblyai' ? 'https://llm-gateway.assemblyai.com/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
-      const r = await fetchWithTimeout(url, { method: 'POST', headers: provider === 'assemblyai' ? { authorization: key, 'content-type': 'application/json' } : { Authorization: 'Bearer ' + key, 'content-type': 'application/json' },
-        body: JSON.stringify({ model: process.env.ASSISTANT_MODEL || (provider === 'assemblyai' ? 'qwen3.5-4b-32k-fast' : 'gpt-4o-mini'), max_tokens: max, temperature: .3, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) }, 20000);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const d = await r.json(); return String(d.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
-    }
-    if (provider === 'anthropic') {
-      const r = await fetchWithTimeout('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: process.env.ASSISTANT_MODEL || 'claude-haiku-5-5', max_tokens: max, system, messages: [{ role: 'user', content: user }] }) }, 20000);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const d = await r.json(); return (d.content || []).map(c => c.text || '').join('').trim();
-    }
-  } catch (e) { console.warn('[agent] LLM failed:', e.message); }
-  return null;
+async function agentLLM(system, user, max = 400) { // studio agent in the portals: local Ollama, then hosted, else null (callers use rules)
+  const r = await AI.chat({ agent: 'studio', system, messages: [{ role: 'user', content: user }], maxTokens: max });
+  return r.ok ? r.text : null;
 }
 function orderForAgent(user, oid) {
   const o = db.orders.find(x => x.id === oid);
@@ -1665,6 +1640,11 @@ route('GET', '/api/admin/capture', (req, res, { query }) => { // share links + Q
   const base = baseUrl(req), src = clean(query.get('src') || '', 30).replace(/[^\w-]/g, ''), link = `${base}/start${src ? '?src=' + src : ''}`;
   ok(res, { link, qr: qr.toSvg(link), embed: `<script src="${base}/embed.js" data-label="Get a quote" async></script>`, api: `${base}/api/lead` });
 }, { perm: 'inquiries' });
+
+// ===== agency system: chat agent, requirements, estimates, proposals, CRM, meetings, discovery, projects =====
+const ORCH = require('./lib/agency').createOrchestrator({ db, save, broadcast, id, now });
+require('./lib/agency-routes')({ route, db, save, ok, fail, json, clean, isEmail, isName, normPhone, limited, clientIp, cookies, currentUser, logEvent, broadcast, id, now, saveLead, LEADS, AI, assistantCore, knowledge, BRAND, CONTACT, baseUrl, hashPw, ORCH });
+AI.status(true).then(s => console.log(s.ollama.reachable ? `[ai] Ollama connected: ${s.ollama.models.map(m => m.name).join(', ')} (agents use ${s.ollama.picks.chat})` : `[ai] Ollama not available (${s.ollama.error}). ${s.mode === 'hosted' ? 'Using the hosted AI provider.' : 'Using built-in rules.'}`)).catch(() => {});
 
 // ===== chat =====
 function threadVisible(t, u) {

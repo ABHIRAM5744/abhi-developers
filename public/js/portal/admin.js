@@ -1,3 +1,4 @@
+import { agencyOverview, discoverySection, conversationsSection, requirementsSection, proposalsSection, followupsSection, meetingsSection, pricingSection, aiSection, integrationsSection } from './agency.js';
 import { leadsSection, insightsAdminSection } from './insights.js';
 import { agentMonitor } from './agent.js';
 import { siteSection } from './site-admin.js';
@@ -77,6 +78,13 @@ const sections = [
     feed.innerHTML = (await api('/api/admin/logs?limit=40')).map(line).join('');
     ctx.cleanup = ctx.stream.on(d => { if (d.kind === 'event') { feed.insertAdjacentHTML('afterbegin', line(d.event)); } });
   } },
+  { id: 'agency', label: 'AI agency', icon: '✺', render: agencyOverview },
+  { id: 'conversations', label: 'Conversations', icon: '❝', render: conversationsSection },
+  { id: 'requirements', label: 'Requirements & estimates', icon: '▤', render: requirementsSection },
+  { id: 'proposals', label: 'Proposals', icon: '✎', render: proposalsSection },
+  { id: 'followups', label: 'Follow-ups', icon: '↻', render: followupsSection },
+  { id: 'meetings', label: 'Meetings', icon: '◷', render: meetingsSection },
+  { id: 'discovery', label: 'Client discovery', icon: '⌕', render: discoverySection },
   { id: 'agent', label: 'Agent activity', icon: '✧', render: agentMonitor },
   { id: 'projects', label: 'Website projects', icon: '▦', render: projectsSection },
   { id: 'orders', label: 'Client projects', icon: '◧', async render(ctx) {
@@ -93,7 +101,7 @@ const sections = [
       d.el.querySelector('#nf').onsubmit = async e => { e.preventDefault(); try { await api('/api/orders', { method: 'POST', body: Object.fromEntries(new FormData(e.target)) }); d.close(); ctx.refresh(); } catch (ex) { toast(ex.message); } };
     };
   } },
-  { id: 'inquiries', label: 'Leads & inquiries', icon: '☎', render: leadsSection },
+  { id: 'inquiries', label: 'Leads (CRM)', icon: '☎', render: leadsSection },
   { id: 'insights', label: 'Team insights', icon: '◬', render: insightsAdminSection },
   { id: 'visitors', label: 'Visitors', icon: '◉', async render(ctx) {
     const list = await api('/api/admin/visitors');
@@ -230,6 +238,9 @@ const sections = [
     document.getElementById('exp').onclick = () => csv(rows.map(e => ({ time: e.ts, type: e.type, who: e.actor?.name || '', role: e.actor?.role || '', email: e.actor?.email || '', ip: e.ip, details: e.meta })), 'logs.csv');
     await load();
   } },
+  { id: 'pricing', label: 'Pricing rules', icon: '₹', render: pricingSection },
+  { id: 'ai', label: 'AI model settings', icon: '◈', render: aiSection },
+  { id: 'integrations', label: 'Integrations', icon: '⇄', render: integrationsSection },
   { id: 'settings', label: 'Account', icon: '⚙', render: settingsSection },
 ];
 

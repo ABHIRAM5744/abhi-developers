@@ -119,6 +119,29 @@ Other hosts work the same way: start command `node server.js`, env variables in 
 
 Optional: self-hosted 3D libraries `npm i three@0.170.0 gsap@3.12.5 --no-save && npm run vendor`; force 3D quality with `?quality=low|medium|high|ultra`.
 
+## 6c. AI agency system (chat agent, estimates, proposals, CRM, meetings, discovery)
+
+**How the AI works.** Every agent asks, in order: **local Ollama** (on your PC), then an optional **hosted provider**, then **built-in rules**. If Ollama is off, slow or missing (for example on Render), the agents switch to rules automatically and nothing breaks. Every generated piece is labelled: *AI · model name*, *Rules*, or *Edited by you*. **Prices, hours and timelines always come from the pricing rules** (Admin → Pricing rules), never from AI.
+
+**Set up Ollama (Windows, free):**
+1. Install from https://ollama.com (it runs in the background).
+2. In PowerShell: `ollama pull qwen2.5:7b` (4.4 GB, best for an 8 GB GPU) and optionally `ollama pull llama3.2:3b` (faster, lighter).
+3. Start the site with `start.bat`. The console shows `[ai] Ollama connected: …`. Admin → AI model settings shows installed models, which model each agent uses, and a Test button.
+"auto" picks the best installed model and reuses the one already loaded, so the GPU never holds two models.
+
+**Privacy and safety:** the server only talks to Ollama at `OLLAMA_URL` (default `http://127.0.0.1:11434`). Browsers never see that address, there is no proxy route, and non-local addresses are refused unless `OLLAMA_ALLOW_REMOTE=true`. API keys are only read from `.env` / Render, never stored in the database. Visitor text is treated as untrusted (agents have no tools or secrets).
+
+**Workflow:** visitor chats → taps *See estimate* (requirements + rule-based price range, editable) → gives contact details with consent → *Request a proposal* → you get a notification → Admin → Proposals: review, edit, approve → *Send* (email if SMTP is set, otherwise mailto/WhatsApp + "mark as sent") → client opens a private link and accepts → follow-ups are scheduled at 3 and 7 days → client books a call on `/book` (only your real free slots) → after the signed agreement and verified advance payment you click *Create project* → tasks, dependencies and milestones appear in Client projects and the client portal.
+
+**Admin pages:** AI agency (overview, live agent monitor, notifications), Conversations, Requirements & estimates, Proposals, Follow-ups, Meetings (availability), Client discovery (OpenStreetMap, free), Leads (CRM, 10 stages), Pricing rules, AI model settings, Integrations.
+
+**What needs nothing / what is optional:**
+| Works with no keys | Optional, needs setup |
+|---|---|
+| Built-in rules, pricing engine, PDFs, CRM, follow-up drafts, meetings + .ics, OpenStreetMap discovery, local Ollama | Hosted AI (`AI_API_KEY`), email sending (`SMTP_*`), n8n/automation webhook (`AUTOMATION_WEBHOOK_URL`), Google Calendar (use the .ics or n8n) |
+
+Nothing is ever sent to a client or prospect automatically: proposals need your approval, outreach drafts need your approval and you send them yourself.
+
 ## 7. Project structure
 
 ```

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a call — Abhi Developers</title>
+<meta name="description" content="Pick a free time for a short call about your project. Times shown are real openings in our calendar.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap"></noscript>
+<link rel="modulepreload" href="/js/site.js"><link rel="modulepreload" href="/js/i18n.js">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="preload" as="style" href="/css/showcase.css" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/css/showcase.css"></noscript>
+<script>(function(h){h.classList.add("is-loading");try{if(sessionStorage.getItem("ad.loaded"))h.classList.add("quick-load");var p=localStorage.getItem("ad.palette"),t=localStorage.getItem("ad.theme");if(p)h.dataset.palette=p;if(t)h.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Abhi Developers"><meta property="og:title" content="Book a call — Abhi Developers"><meta property="og:description" content="Pick a free time for a short call about your project. Times shown are real openings in our calendar."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Book a call — Abhi Developers"><meta name="twitter:description" content="Pick a free time for a short call about your project. Times shown are real openings in our calendar.">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js",
+  "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js"
+} }
+</script>
+</head>
+<body>
+<div class="loader" id="loader" aria-hidden="true"><div class="ld-curtain"></div><div class="ld-inner"><svg class="ld-mark" viewBox="0 0 120 120"><rect class="ld-box" x="6" y="6" width="108" height="108" rx="26"/><text class="ld-ad" x="60" y="80" text-anchor="middle">AD</text></svg><div class="ld-word"><span style="--i:0">A</span><span style="--i:1">b</span><span style="--i:2">h</span><span style="--i:3">i</span><span style="--i:4" class=sp>&nbsp;</span><span style="--i:5">D</span><span style="--i:6">e</span><span style="--i:7">v</span><span style="--i:8">e</span><span style="--i:9">l</span><span style="--i:10">o</span><span style="--i:11">p</span><span style="--i:12">e</span><span style="--i:13">r</span><span style="--i:14">s</span></div><div class="ld-bar"><i></i></div><div class="ld-pct">0</div></div></div>
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="site-header"></header>
+
+<main id="main" class="start">
+<header class="page-head wrap start-head"><div><h1>Book a call</h1><p class="lede">A 30-minute call about your project. Only real free times are shown, in India time (IST).</p></div></header>
+<section class="block wrap start-grid" style="padding-top:.5rem">
+  <div class="start-form book" id="book">
+    <div id="manage" hidden></div>
+    <div id="picker"><h2 class="no-split book-h">Pick a time</h2><div id="days" class="book-days" role="tablist" aria-label="Days"></div><div id="times" class="book-times" aria-live="polite"></div></div>
+    <form class="form" id="bf" hidden novalidate>
+      <p class="book-chosen" id="chosen"></p>
+      <div class="row"><label><span>Name</span><input name="name" required autocomplete="name"></label><label><span>Company <small>(optional)</small></span><input name="company" autocomplete="organization"></label></div>
+      <div class="row"><label><span>Email</span><input name="email" type="email" required autocomplete="email"></label><label><span>Phone / WhatsApp</span><input name="phone" type="tel" autocomplete="tel"></label></div>
+      <label><span>What would you like to discuss?</span><input name="purpose" maxlength="120" placeholder="New website for my clinic"></label>
+      <label><span>Anything we should read first? <small>(optional)</small></span><textarea name="notes" rows="3" maxlength="1000"></textarea></label>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="consent"><input type="checkbox" name="consent"> <span>Store my details for this meeting and contact me about it.</span></label>
+      <p class="form-error" aria-live="polite"></p>
+      <div class="form-foot step-nav"><button class="btn" type="button" id="bback">Other time</button><button class="btn btn-ink" type="submit">Request this time</button></div>
+    </form>
+    <div id="bdone" hidden></div>
+  </div>
+  <aside class="start-aside">
+    <h2 class="no-split">How it works</h2>
+    <ol><li><b>Pick a time</b><span>Only open slots appear. Booked times disappear straight away.</span></li><li><b>We confirm</b><span>The team confirms your request and sends the call link.</span></li><li><b>Change anytime</b><span>Your booking page lets you move or cancel it.</span></li></ol>
+    <p>Prefer chat? <a id="b-wa" target="_blank" rel="noopener">WhatsApp us</a> or <a href="/start">get a quote</a>.</p>
+  </aside>
+</section></main>
+<script type="module">
+import { boot, api } from '/js/site.js';
+import { SITE } from '/js/site-config.js';
+document.getElementById('b-wa').href = SITE.whatsapp;
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDay = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+const fmtFull = iso => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' IST';
+const token = new URLSearchParams(location.search).get('m'); let slots = [], pick = null, mode = 'new';
+async function load() {
+  const d = await api('/api/meetings/slots'); slots = d.slots;
+  if (!d.published || !slots.length) { $('#picker').innerHTML = '<h2 class="no-split book-h">No open times right now</h2><p>The calendar is not open for bookings at the moment. Message us on WhatsApp or use <a href="/start">Get a quote</a> and we will suggest a time.</p>'; return; }
+  const days = [...new Set(slots.map(s => s.day))];
+  $('#days').innerHTML = days.map((d, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-d="${d}">${fmtDay(d)}<small>${slots.filter(s => s.day === d).length} free</small></button>`).join('');
+  const show = d => { $('#days').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.d === d)); $('#times').innerHTML = slots.filter(s => s.day === d).map(s => `<button type="button" data-s="${s.start}">${s.local}</button>`).join(''); };
+  $('#days').onclick = e => { const b = e.target.closest('[data-d]'); if (b) show(b.dataset.d); };
+  $('#times').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; pick = b.dataset.s;
+    if (mode === 'move') return move(); $('#picker').hidden = true; $('#bf').hidden = false; $('#chosen').textContent = fmtFull(pick); $('#bf').name.focus(); };
+  show(days[0]);
+}
+async function move() { try { await api('/api/meetings/manage/' + token, { method: 'POST', body: { action: 'reschedule', start: pick } }); await manage('Moved. The team will confirm the new time.'); } catch (e) { alertBox(e.message); } }
+const alertBox = m => { $('#manage').hidden = false; $('#manage').insertAdjacentHTML('afterbegin', `<p class="form-error">${esc(m)}</p>`); };
+async function manage(note = '') {
+  let m; try { m = await api('/api/meetings/manage/' + token); } catch { $('#manage').hidden = false; $('#manage').innerHTML = '<p class="form-error">Booking not found.</p>'; return; }
+  $('#picker').hidden = true; $('#manage').hidden = false;
+  const live = ['requested', 'confirmed'].includes(m.status);
+  $('#manage').innerHTML = `${note ? `<p class="book-note">${esc(note)}</p>` : ''}<h2 class="no-split book-h">Your call</h2><p class="book-chosen">${fmtFull(m.start)}</p>
+    <p>Status: <b>${m.status === 'requested' ? 'waiting for confirmation' : esc(m.status)}</b>${m.meetLink ? ` · <a href="${esc(m.meetLink)}" target="_blank" rel="noopener">Join link</a>` : ''}</p><p>${esc(m.purpose)}</p>
+    ${live ? `<div class="form-foot"><a class="btn" href="/api/meetings/manage/${encodeURIComponent(token)}/ics">Add to calendar</a><button class="btn" type="button" id="mv">Move</button><button class="btn" type="button" id="cx">Cancel</button></div>` : '<a class="btn btn-taxi" href="/book">Book a new time</a>'}`;
+  if (!live) return;
+  $('#mv').onclick = () => { mode = 'move'; $('#manage').hidden = true; $('#picker').hidden = false; load(); };
+  $('#cx').onclick = async e => { if (!e.target.dataset.armed) { e.target.dataset.armed = 1; e.target.textContent = 'Tap again to cancel'; return; } await api('/api/meetings/manage/' + token, { method: 'POST', body: { action: 'cancel' } }); manage('Cancelled.'); };
+}
+$('#bback').onclick = () => { $('#bf').hidden = true; $('#picker').hidden = false; };
+$('#bf').addEventListener('submit', async e => { e.preventDefault(); const f = e.target, err = f.querySelector('.form-error'); err.textContent = '';
+  if (!f.consent.checked) { err.textContent = 'Please tick the box so we may store your details for this meeting.'; return; }
+  try { const r = await api('/api/meetings', { method: 'POST', body: { ...Object.fromEntries(new FormData(f)), consent: true, start: pick } });
+    history.replaceState(null, '', r.manage); f.hidden = true; $('#bdone').hidden = false;
+    $('#bdone').innerHTML = `<h2 class="no-split book-h">Requested</h2><p class="book-chosen">${fmtFull(r.start)}</p><p>The team will confirm shortly. Keep this page's address to move or cancel the call.</p><a class="btn" href="/api/meetings/manage/${encodeURIComponent(r.manage.split('m=')[1])}/ics">Add to calendar</a>`;
+  } catch (ex) { err.textContent = ex.message; if (/no longer/.test(ex.message)) { setTimeout(() => { f.hidden = true; $('#picker').hidden = false; load(); }, 1500); } } });
+try { const n = localStorage.getItem('ad.visitorName'); if (n) $('#bf').name.value = n; } catch {}
+if (token) manage(); else load();
+await boot({ gate: false });
+</script>
+</body>
+</html>

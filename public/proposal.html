@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your proposal — Abhi Developers</title>
+<meta name="description" content="Project proposal.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap"></noscript>
+<link rel="modulepreload" href="/js/site.js"><link rel="modulepreload" href="/js/i18n.js">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="preload" as="style" href="/css/showcase.css" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/css/showcase.css"></noscript>
+<script>(function(h){h.classList.add("is-loading");try{if(sessionStorage.getItem("ad.loaded"))h.classList.add("quick-load");var p=localStorage.getItem("ad.palette"),t=localStorage.getItem("ad.theme");if(p)h.dataset.palette=p;if(t)h.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Abhi Developers"><meta property="og:title" content="Your proposal — Abhi Developers"><meta property="og:description" content="Project proposal."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Your proposal — Abhi Developers"><meta name="twitter:description" content="Project proposal.">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js",
+  "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js"
+} }
+</script>
+</head>
+<body>
+<div class="loader" id="loader" aria-hidden="true"><div class="ld-curtain"></div><div class="ld-inner"><svg class="ld-mark" viewBox="0 0 120 120"><rect class="ld-box" x="6" y="6" width="108" height="108" rx="26"/><text class="ld-ad" x="60" y="80" text-anchor="middle">AD</text></svg><div class="ld-word"><span style="--i:0">A</span><span style="--i:1">b</span><span style="--i:2">h</span><span style="--i:3">i</span><span style="--i:4" class=sp>&nbsp;</span><span style="--i:5">D</span><span style="--i:6">e</span><span style="--i:7">v</span><span style="--i:8">e</span><span style="--i:9">l</span><span style="--i:10">o</span><span style="--i:11">p</span><span style="--i:12">e</span><span style="--i:13">r</span><span style="--i:14">s</span></div><div class="ld-bar"><i></i></div><div class="ld-pct">0</div></div></div>
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="site-header"></header>
+
+<main id="main" class="wrap proposal-page" style="padding-block:2rem 4rem">
+  <div id="pv"><p class="lede">Loading your proposal…</p></div>
+</main>
+<script type="module">
+import { boot, api } from '/js/site.js';
+const t = new URLSearchParams(location.search).get('t') || '', box = document.getElementById('pv');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => '₹' + Math.round(n || 0).toLocaleString('en-IN');
+try {
+  const p = await api('/api/p/' + encodeURIComponent(t)), e = p.estimate;
+  document.title = p.ref + ' — ' + p.title;
+  box.innerHTML = `<p class="pv-ref">${esc(p.ref)} · prepared for ${esc(p.client.name)}${p.client.company ? ', ' + esc(p.client.company) : ''}</p>
+    <h1 class="pv-title">${esc(p.title)}</h1>
+    <div class="pv-sum"><div><span>Estimated cost</span><b>${money(e.expected)}</b><small>range ${money(e.min)} – ${money(e.max)}</small></div><div><span>Timeline</span><b>${esc(e.durationLabel)}</b><small>${e.totalHours} hours of work</small></div>
+      <div class="pv-act"><a class="btn btn-taxi" href="/api/p/${encodeURIComponent(t)}/pdf" target="_blank" rel="noopener">Download PDF</a></div></div>
+    <section><h2 class="no-split">Overview</h2><p>${esc(p.sections.overview)}</p></section>
+    <section><h2 class="no-split">Proposed solution</h2><p>${esc(p.sections.solution)}</p><p class="muted">Technology: ${esc(p.stack)}</p></section>
+    <section><h2 class="no-split">Features</h2><ul class="pv-list">${p.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul></section>
+    <section><h2 class="no-split">Packages</h2><div class="pv-pk">${e.packages.map(k => `<label><input type="radio" name="pk" value="${esc(k.id)}" ${k.id === 'professional' ? 'checked' : ''}><b>${esc(k.label)}</b><span>${money(k.price)}</span><small>${k.weeks} weeks · ${esc(k.features.join(', ') || 'Core build')}</small></label>`).join('')}</div></section>
+    <section><h2 class="no-split">Milestones and payments</h2><div class="pv-two"><ol class="pv-ms">${e.milestones.map(m => `<li>${esc(m.name)} <span>week ${m.week}</span></li>`).join('')}</ol>
+      <ul class="pv-list">${e.payments.map(x => `<li>${esc(x.label)}: ${x.pct}% (${money(x.amount)})</li>`).join('')}</ul></div></section>
+    <section><h2 class="no-split">Assumptions and exclusions</h2><ul class="pv-list">${[...e.assumptions, ...e.exclusions.map(x => 'Not included: ' + x)].map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>
+    <section class="pv-respond"><h2 class="no-split">Your response</h2>${p.clientResponse ? `<p>You responded on ${new Date(p.clientResponse.at).toLocaleDateString('en-IN')}: <b>${esc(p.clientResponse.action)}</b>. The team will be in touch.</p>` : `
+      <textarea id="note" rows="3" maxlength="1500" placeholder="Questions or changes (optional)"></textarea>
+      <div class="form-foot"><button class="btn btn-ink" data-a="accept">Accept and continue</button><button class="btn" data-a="question">Ask a question</button><button class="btn" data-a="decline">Not now</button></div><p class="form-error" aria-live="polite"></p>`}
+      <p class="muted">Accepting does not start paid work. The team sends the agreement and payment details first. Prices come from our pricing rules${p.textSource && p.textSource.kind === 'ai' ? '; the overview text was drafted with AI and reviewed by the team' : ''}.</p></section>`;
+  box.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { try { const r = await api('/api/p/' + encodeURIComponent(t) + '/respond', { method: 'POST', body: { action: b.dataset.a, note: document.getElementById('note').value, package: (box.querySelector('[name=pk]:checked') || {}).value } });
+    box.querySelector('.pv-respond').innerHTML = `<h2 class="no-split">Thank you</h2><p>${esc(r.message)}</p><a class="btn" href="/book">Book a call</a>`; } catch (ex) { box.querySelector('.form-error').textContent = ex.message; } });
+} catch (ex) { box.innerHTML = `<h1>Proposal not available</h1><p class="lede">${esc(ex.message)}</p><a class="btn btn-taxi" href="/contact">Contact us</a>`; }
+await boot({ gate: false });
+</script>
+</body>
+</html>

@@ -6,7 +6,8 @@ const inr = n => '₹' + Math.round(n || 0).toLocaleString('en-IN');
 const inrShort = n => n >= 1e7 ? '₹' + (n / 1e7).toFixed(1) + 'Cr' : n >= 1e5 ? '₹' + (n / 1e5).toFixed(1) + 'L' : inr(n);
 const fc = e => e.forecast == null ? '—' : e.forecast;
 const SRC = { contact: 'Contact form', call: 'Call request', assistant: 'Assistant chat', voice: 'Voice assistant', 'start-page': 'Quote page', embed: 'Website widget', api: 'API / integration', portal: 'Client portal' };
-const STATUSES = ['new', 'contacted', 'qualified', 'won', 'lost', 'closed'];
+const STATUSES = ['new', 'contacted', 'interested', 'requirements', 'estimation', 'proposal_generated', 'proposal_sent', 'negotiation', 'won', 'lost'];
+const ST_LABEL = { new: 'New', contacted: 'Contacted', interested: 'Interested', requirements: 'Requirements collected', estimation: 'Estimation pending', proposal_generated: 'Proposal generated', proposal_sent: 'Proposal sent', negotiation: 'Negotiation', won: 'Won', lost: 'Lost' };
 
 function leadDrawer(q, team, isAdmin, onChange) {
   const L = q.lead || {}; const sec = q.sectorName || q.sector || '—';
@@ -21,7 +22,7 @@ function leadDrawer(q, team, isAdmin, onChange) {
     <h3>Why this score</h3><ul class="lead-why">${(L.signals || []).map(s => `<li><b>${s.points > 0 ? '+' : ''}${s.points}</b> ${esc(s.why)}</li>`).join('') || '<li class="muted">No signals</li>'}</ul>
     <h3>Message</h3><p class="lead-msg">${esc(q.message || '—')}</p>
     ${(q.notes || []).length ? `<h3>Notes</h3>${q.notes.map(n => `<p class="muted">${esc(n.by)}, ${ago(n.at)} ago: ${esc(n.text)}</p>`).join('')}` : ''}
-    <form class="form" id="lf"><div class="row"><label>Status<select name="status">${STATUSES.map(s => `<option ${s === q.status ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+    <form class="form" id="lf"><div class="row"><label>Status<select name="status">${STATUSES.map(s => `<option value="${s}" ${s === q.status ? 'selected' : ''}>${ST_LABEL[s]}</option>`).join('')}</select></label>
       ${isAdmin ? `<label>Assigned to<select name="assignedTo"><option value="">—</option>${team.map(u => `<option value="${u.id}" ${q.assignedTo === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select></label>` : ''}</div>
       <label>Add a note<textarea name="note" style="min-height:70px" placeholder="Called, sending quote Friday"></textarea></label><button class="btn btn-ink">Save</button></form>`);
   d.el.querySelector('#lf').onsubmit = async e => { e.preventDefault(); const b = Object.fromEntries(new FormData(e.target)); if (!b.note) delete b.note;
@@ -42,7 +43,7 @@ export async function leadsSection(ctx) {
     <div class="toolbar"><input type="search" id="lq" placeholder="Search name, email, message" aria-label="Search leads">
       <select id="lg" aria-label="Grade"><option value="">All grades</option><option>Hot</option><option>Warm</option><option>Cold</option></select>
       <select id="ls" aria-label="Sector"><option value="">All sectors</option>${Object.entries(names).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select>
-      <select id="lt" aria-label="Status"><option value="open">Open</option><option value="">All</option>${STATUSES.map(s => `<option>${s}</option>`).join('')}</select></div>
+      <select id="lt" aria-label="Status"><option value="open">Open</option><option value="">All</option>${STATUSES.map(s => `<option value="${s}">${ST_LABEL[s]}</option>`).join('')}</select></div>
     <div class="panel"><div class="table-wrap"><table class="data"><thead><tr><th>Score</th><th>Lead</th><th>Sector · budget · timeline</th><th>Likely value</th><th>Next step</th><th>Source</th><th>Status</th></tr></thead><tbody id="lb"></tbody></table></div></div>`;
   const draw = () => {
     const q = document.getElementById('lq').value.toLowerCase(), g = document.getElementById('lg').value, sc = document.getElementById('ls').value, st = document.getElementById('lt').value;
@@ -52,7 +53,7 @@ export async function leadsSection(ctx) {
       <td><strong>${esc(x.name)}</strong>${x.company ? `<br>${esc(x.company)}` : ''}<br><span class="muted">${esc(x.email || x.phone || '')} · ${ago(x.createdAt)} ago</span></td>
       <td>${esc(x.sectorName || '—')}<br><span class="muted">${esc(x.budget || '—')} · ${esc(x.timeline || '—')}</span></td>
       <td>${x.lead && x.lead.value ? esc(x.lead.value.label) : '—'}</td><td style="max-width:200px">${esc(x.lead ? x.lead.nextAction : '')}</td>
-      <td>${esc(SRC[x.source] || x.source || x.kind)}${x.touches > 1 ? `<br><span class="muted">${x.touches}×</span>` : ''}</td><td>${status(x.status)}</td></tr>`).join('') || '<tr><td colspan="7">No leads match.</td></tr>';
+      <td>${esc(SRC[x.source] || x.source || x.kind)}${x.touches > 1 ? `<br><span class="muted">${x.touches}×</span>` : ''}</td><td><span class="status ${esc(x.status)}">${esc(ST_LABEL[x.status] || x.status)}</span></td></tr>`).join('') || '<tr><td colspan="7">No leads match.</td></tr>';
     document.querySelectorAll('[data-l]').forEach(r => { const open = () => leadDrawer(leads.find(x => x.id === r.dataset.l), team, isAdmin, ctx.refresh); r.onclick = open; r.onkeydown = e => { if (e.key === 'Enter') open(); }; });
   };
   ['lq', 'lg', 'ls', 'lt'].forEach(i => document.getElementById(i).addEventListener(i === 'lq' ? 'input' : 'change', draw)); draw();

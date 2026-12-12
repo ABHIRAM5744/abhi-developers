@@ -15,6 +15,29 @@ const linkify = s => esc(s).replace(/(https?:\/\/[^\s)]+)/g, '<a href="$1" targe
   .replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>')
   .replace(/\b(Projects page|Careers page|Contact page)\b/g, m => `<a href="/${m.split(' ')[0].toLowerCase()}.html">${m}</a>`);
 
+// Query box → the agency chat agent (streams; local AI when the server has it, built-in rules otherwise)
+let agentReady = false, sending = false;
+async function askAgent(message) {
+  if (sending) return; sending = true;
+  history.push({ role: 'user', text: message }); const msg = { role: 'assistant', text: '', streaming: true }; history.push(msg); render();
+  try {
+    const r = await fetch('/api/chat-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message }) });
+    if (!r.ok || !(r.headers.get('content-type') || '').includes('event-stream')) { let e = ''; try { e = (await r.json()).error; } catch { /* ignore */ } throw new Error(e || t('toast.error')); }
+    const dec = new TextDecoder(); let buf = '';
+    for await (const chunk of r.body) {
+      buf += dec.decode(chunk, { stream: true }); let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) { const raw = buf.slice(0, i).replace(/^data: /, ''); buf = buf.slice(i + 2); let ev; try { ev = JSON.parse(raw); } catch { continue; }
+        if (ev.type === 'token') { msg.text = ev.replace ? ev.t : msg.text + ev.t; renderSoon(); }
+        if (ev.type === 'done') { msg.text = ev.text; msg.source = ev.source; msg.options = ev.options && ev.options.length ? ev.options : null; msg.streaming = false; agentReady = ev.ready; } }
+    }
+    if (msg.streaming) throw new Error('The answer was cut off.');
+  } catch (e) { msg.streaming = false; msg.error = true; msg.text = e.message || t('toast.error'); msg.retry = message; }
+  sending = false; render(); updateTools();
+  return msg.text;
+}
+let rsTimer; const renderSoon = () => { if (!rsTimer) rsTimer = requestAnimationFrame(() => { rsTimer = null; render(); }); };
+function updateTools() { const b = queryEl && queryEl.querySelector('[data-tool="estimate"]'); if (b) { b.disabled = !agentReady; b.classList.toggle('pulse', agentReady); } }
+async function restore() { try { const d = await (await fetch('/api/chat-agent/history')).json(); if (d.messages && d.messages.length) { history.length = 0; d.messages.forEach(m => history.push({ role: m.role, text: m.text, source: m.source ? { kind: m.source, model: m.model } : null })); agentReady = d.ready; render(); updateTools(); } } catch { /* fresh start */ } }
 async function ask(message, { voice = false } = {}) {
   history.push({ role: 'user', text: message, voice });
   render();
@@ -105,6 +128,8 @@ function build() {
       <div class="as-chips">
         <button type="button" data-q="services" data-i18n="as.chip.services"></button><button type="button" data-q="price" data-i18n="as.chip.price"></button>
         <button type="button" data-q="projects" data-i18n="as.chip.projects"></button><button type="button" data-q="contact" data-i18n="as.chip.contact"></button><button type="button" data-q="quote" class="as-chip-quote">Get a quote</button></div>
+      <div class="as-tools"><button type="button" data-tool="estimate" disabled title="Available once you have described the project">See estimate</button><button type="button" data-tool="human">Talk to a person</button><button type="button" data-tool="clear">Clear</button></div>
+      <div class="as-sheet" hidden></div>
       <form class="as-form"><input type="text" name="q" autocomplete="off" data-i18n-ph="as.placeholder" aria-label="Your question" maxlength="1000">
         <button type="button" class="as-form-mic" aria-label="Speak your question">🎤</button>
         <button class="as-send" data-i18n="as.send"></button></form>
@@ -136,11 +161,19 @@ function build() {
   };
   queryEl.querySelector('.as-form-mic').onclick = () => listen(queryEl);
 
-  queryEl.querySelectorAll('[data-q]').forEach(b => b.onclick = () => ask(b.textContent.trim()));
-  queryEl.querySelector('.as-form').onsubmit = e => { e.preventDefault(); const i = e.target.q; const v = i.value.trim(); if (!v) return; i.value = ''; ask(v); };
+  queryEl.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
+    if (b.dataset.q === 'quote') { history.push({ role: 'assistant', text: 'Tell me about your project: what it should do, who it is for, any must-have features, your budget and when you need it. When you are done, tap "See estimate".', source: { kind: 'rules' } }); render(); queryEl.querySelector('.as-form input').focus(); return; }
+    askAgent(b.textContent.trim()); });
+  queryEl.querySelector('.as-form').onsubmit = e => { e.preventDefault(); const i = e.target.q; const v = i.value.trim(); if (!v) return; i.value = ''; askAgent(v); };
+  const sheet = queryEl.querySelector('.as-sheet');
+  queryEl.querySelectorAll('[data-tool]').forEach(b => b.onclick = async () => {
+    if (b.dataset.tool === 'clear') { if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tap again to delete'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Clear'; }, 4000); return; } delete b.dataset.armed; b.textContent = 'Clear'; await fetch('/api/chat-agent/clear', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {}); history.length = 0; history.push({ role: 'assistant', text: t('as.welcome') }); agentReady = false; sheet.hidden = true; render(); updateTools(); return; }
+    const m = await import('./agent-sheet.js'); m.openSheet(sheet, b.dataset.tool, { onClose: () => { sheet.hidden = true; } });
+  });
+  queryEl.querySelector('.as-msgs').addEventListener('click', e => { const r = e.target.closest('[data-retry]'); if (r) { const i = history.findIndex(m => m.retry === r.dataset.retry); if (i > 0) history.splice(i - 1, 2); askAgent(r.dataset.retry); } });
   if (!SR) { queryEl.querySelector('.as-form-mic').hidden = true; }
   history.push({ role: 'assistant', text: t('as.welcome') });
-  render();
+  render(); restore();
   addEventListener('langchange', () => { applyI18n(voiceEl); applyI18n(queryEl); if (history.length === 1) { history[0].text = t('as.welcome'); render(); } });
 }
 
@@ -148,10 +181,11 @@ function render() {
   if (!queryEl) return;
   const box = queryEl.querySelector('.as-msgs');
   const last = history.length - 1;
-  box.innerHTML = history.map((m, i) => `<div class="as-msg ${m.role}${i === last ? ' new' : ''}${m.done ? ' done' : ''}">${m.voice ? '<span aria-label="spoken">🎤</span> ' : ''}${m.role === 'assistant' ? linkify(m.text) : esc(m.text)}</div>`
+  const tag = m => m.role !== 'assistant' || !m.source || m.streaming ? '' : `<small class="as-src ${m.source.kind === 'ai' ? 'ai' : 'auto'}">${m.source.kind === 'ai' ? 'AI assistant' + (m.source.model ? ' · ' + esc(m.source.model) : '') : 'Automatic reply'}</small>`;
+  box.innerHTML = history.map((m, i) => `<div class="as-msg ${m.role}${i === last ? ' new' : ''}${m.done ? ' done' : ''}${m.error ? ' err' : ''}">${m.voice ? '<span aria-label="spoken">🎤</span> ' : ''}${m.role === 'assistant' ? (m.streaming && !m.text ? '<span class="typing"><i></i><i></i><i></i></span>' : linkify(m.text)) : esc(m.text)}${tag(m)}${m.error && m.retry ? `<button type="button" class="as-retry" data-retry="${esc(m.retry)}">Retry</button>` : ''}</div>`
     + (i === last && m.options ? `<div class="as-opts" role="group" aria-label="Choose an answer">${m.options.map(o => `<button type="button" data-opt>${esc(o)}</button>`).join('')}<button type="button" data-opt="cancel" class="as-opt-x">Cancel</button></div>` : '')).join('')
     + (history.length && history[history.length - 1].role === 'user' ? `<div class="as-msg assistant typing"><i></i><i></i><i></i></div>` : '');
-  box.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => ask(b.dataset.opt === 'cancel' ? 'cancel' : b.textContent));
+  box.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => askAgent(b.dataset.opt === 'cancel' ? 'cancel' : b.textContent));
   box.scrollTop = box.scrollHeight;
 }
 

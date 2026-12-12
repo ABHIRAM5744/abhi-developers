@@ -11,6 +11,10 @@ if "%MSG%"=="" set /p MSG=What did you change? (Enter = "Update"):
 if "%MSG%"=="" set MSG=Update
 for /f "tokens=1-2 delims= " %%a in ('powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd HH:mm'"') do set STAMP=%%a %%b
 
+rem copy your published projects, team and contact details (public content only) so the live site shows them
+node server.js --export-public
+if errorlevel 1 (echo Could not export the website content. & pause & exit /b 1)
+
 git add -A
 git diff --cached --name-only | findstr /i /r "^\.env$ ^data/" >nul && (echo STOP: .env or data\ is staged. Check .gitignore. & git reset -q & pause & exit /b 1)
 git diff --cached --quiet && (echo Nothing changed since the last update.) || git commit -q -m "%MSG% (%STAMP%)"

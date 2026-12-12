@@ -190,7 +190,9 @@ const PERMISSIONS = ['site.edit', 'projects.edit', 'chat', 'orders', 'agent', 'i
     const pw = process.env.ADMIN_PASSWORD || (ON_HOST ? crypto.randomBytes(9).toString('base64url') + 'a1!' : 'ChangeMe!2026'); // never the public default on a server
     db.users.push({ id: id('u_'), role: 'admin', name: 'Admin', email: adminEmail, pw: hashPw(pw),
       permissions: PERMISSIONS, active: true, createdAt: now(), title: 'Administrator' });
-    console.log(`\n[seed] Admin account: ${adminEmail} / ${pw}  (change it in .env before first run, or from the admin portal)\n`);
+    // a password you set yourself (ADMIN_PASSWORD) is never written to logs; only a generated one is shown, once
+    console.log(process.env.ADMIN_PASSWORD ? `\n[seed] Admin account created: ${adminEmail} (password from ADMIN_PASSWORD; you will be asked to change it at first sign-in)\n`
+      : `\n[seed] Admin account: ${adminEmail} / ${pw}  (temporary: you must change it at first sign-in)\n`);
   }
   for (const u of db.users) if (u.role === 'admin' && !u.mustChangePw && checkPw(process.env.ADMIN_PASSWORD || 'ChangeMe!2026', u.pw)) u.mustChangePw = true; // still the starter password
   if (!db.projects.length) {

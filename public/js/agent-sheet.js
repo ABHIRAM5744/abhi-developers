@@ -14,6 +14,7 @@ export async function openSheet(el, kind, { onClose }) {
     const s = d.srs, e = d.estimate;
     el.innerHTML = `<div class="sh"><header><strong>Your project summary</strong><button type="button" class="as-x" aria-label="Back to chat" data-x>✕</button></header>
       <div class="sh-est"><span>Preliminary estimate</span><b>${money(e.min, e.symbol)} – ${money(e.max, e.symbol)}</b><small>${esc(e.typeLabel)} · about ${esc(e.durationLabel)} · ${e.totalHours} hours · confidence ${e.confidence}%</small>
+        ${e.budgetFit ? `<span class="sh-fit ${e.budgetFit.fits ? 'ok' : 'no'}">${esc(e.budgetFit.text)}</span>` : ''}
         <span class="sh-tag rules">Calculated by our pricing rules, not by AI. The team confirms the final quote.</span></div>
       <div class="sh-pk">${e.packages.map(p => `<div><b>${esc(p.label)}</b><span>${money(p.price, e.symbol)}</span><small>${p.weeks} wk</small></div>`).join('')}</div>
       <form class="sh-form" novalidate><p class="sh-h">Check the details ${srcTag(s.source)}</p>

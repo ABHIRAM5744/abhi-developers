@@ -9,7 +9,7 @@ services:
     buildCommand: "echo no build step"
     startCommand: node server.js
     healthCheckPath: /healthz
-    autoDeploy: true
+    autoDeployTrigger: commit   # enable-ci.bat switches this to checksPass (deploy only after GitHub Actions tests pass)
     envVars:
       - key: NODE_VERSION
         value: "22"
@@ -28,6 +28,8 @@ services:
       - key: ASSISTANT_PROVIDER
         sync: false
       - key: ASSISTANT_API_KEY
+        sync: false
+      - key: AI_API_KEY        # free key from openrouter.ai or aistudio.google.com; pick the provider in Admin → AI model settings
         sync: false
       - key: LEAD_API_KEY
         sync: false

@@ -1,0 +1,19 @@
+# Fast Anything (github.com/EL4CTEO/fast-anything) — profiles the site's CPU-heavy code and only keeps
+# changes that are measurably faster AND give identical output AND pass the smoke tests.
+#   fast-anything scan --quick -- node test/bench.mjs
+#   fast-anything go --native
+#   fast-anything diff      then   fast-anything apply   (or undo)
+[[workload]]
+name = "site"
+run = ["node", "test/bench.mjs"]
+warmup = 1
+timeout = "120s"
+
+[checks]
+smoke = ["node", "test/smoke.mjs"]
+
+[proof]
+runs = 7
+max_runs = 21
+min_gain = "3%"
+max_memory_growth = "15%"

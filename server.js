@@ -44,7 +44,7 @@ for (const d of [DATA, UPLOADS, TTS_CACHE]) fs.mkdirSync(d, { recursive: true })
 const DB_FILE = path.join(DATA, 'db.json');
 const COLLECTIONS = ['files', 'agentRuns', 'users', 'projects', 'visitors', 'events', 'threads', 'messages',
   'careers', 'applications', 'inquiries', 'orders', 'tasks', 'sessions', 'mlReports',
-  'conversations', 'requirements', 'proposals', 'followups', 'meetings', 'prospects', 'agentJobs', 'notifications'];
+  'conversations', 'requirements', 'proposals', 'followups', 'meetings', 'prospects', 'agentJobs', 'notifications', 'apiTokens'];
 // ---------- encryption at rest (AES-256-GCM) ----------
 // Everything in data/db.json (accounts, chats, clients, projects, logs) is stored encrypted.
 // The key lives in .env as DATA_KEY. It is created on first run. Back it up: without it the data can't be read.
@@ -289,6 +289,14 @@ const hashTok = t => crypto.createHash('sha256').update(String(t)).digest('hex')
 const IDLE_MS = { admin: 12 * 3600e3, employee: 12 * 3600e3, client: 7 * 864e5 }; // signed out after this long without activity
 const uaHash = req => crypto.createHash('sha256').update(String(req.headers['user-agent'] || '')).digest('hex').slice(0, 16);
 function currentUser(req) {
+  const auth = req.headers.authorization || '';
+  if (/^Bearer adk_[A-Za-z0-9_-]{30,}$/.test(auth)) { // personal API token for the agent CLI (admin only, expiring, revocable)
+    const t = db.apiTokens.find(x => x.hash === hashTok(auth.slice(7)));
+    if (!t || t.revoked || new Date(t.expires) < new Date()) return null;
+    const u = db.users.find(x => x.id === t.userId && x.active && x.role === 'admin'); if (!u) return null;
+    if (!t.lastUsed || Date.now() - Date.parse(t.lastUsed) > 5 * 60e3) { t.lastUsed = now(); save(); }
+    req._token = t; return u;
+  }
   const tok = cookies(req).sid;
   if (!tok) return null;
   const s = db.sessions.find(x => x.token === hashTok(tok));
@@ -1669,6 +1677,19 @@ route('GET', '/api/admin/capture', (req, res, { query }) => { // share links + Q
   const base = baseUrl(req), src = clean(query.get('src') || '', 30).replace(/[^\w-]/g, ''), link = `${base}/start${src ? '?src=' + src : ''}`;
   ok(res, { link, qr: qr.toSvg(link), embed: `<script src="${base}/embed.js" data-label="Get a quote" async></script>`, api: `${base}/api/lead` });
 }, { perm: 'inquiries' });
+
+// ===== API tokens for the agent CLI (cli/abhidev.py) =====
+route('GET', '/api/admin/tokens', (req, res, { user }) => ok(res, db.apiTokens.filter(t => t.userId === user.id && !t.revoked).map(({ hash, ...t }) => t)), { role: 'admin' });
+route('POST', '/api/admin/tokens', async (req, res, { user }) => {
+  if (req._token) return fail(res, 403, 'Create tokens from the admin portal, not with another token');
+  const b = await json(req), days = Math.max(1, Math.min(180, parseInt(b.days) || 90)), raw = 'adk_' + crypto.randomBytes(24).toString('base64url');
+  const t = { id: id('tk_'), userId: user.id, name: clean(b.name, 60) || 'Agent CLI', hash: hashTok(raw), createdAt: now(), expires: new Date(Date.now() + days * 864e5).toISOString(), lastUsed: null };
+  db.apiTokens.push(t); save(); logEvent('security.token_created', { name: t.name, days }, user, req);
+  const { hash, ...pub } = t; ok(res, { ...pub, token: raw, note: 'Shown once. Store it like a password.' });
+}, { role: 'admin' });
+route('DELETE', '/api/admin/tokens/:id', (req, res, { params, user }) => { const t = db.apiTokens.find(x => x.id === params.id && x.userId === user.id); if (!t) return fail(res, 404, 'Not found');
+  t.revoked = true; t.revokedAt = now(); save(); logEvent('security.token_revoked', { name: t.name }, user, req); ok(res); }, { role: 'admin' });
+route('GET', '/api/admin/whoami', (req, res, { user }) => ok(res, { name: user.name, email: user.email, role: user.role, via: req._token ? 'token' : 'session', site: baseUrl(req) }), { role: 'admin' });
 
 // ===== agency system: chat agent, requirements, estimates, proposals, CRM, meetings, discovery, projects =====
 const ORCH = require('./lib/agency').createOrchestrator({ db, save, broadcast, id, now });

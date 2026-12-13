@@ -142,6 +142,25 @@ Optional: self-hosted 3D libraries `npm i three@0.170.0 gsap@3.12.5 --no-save &&
 
 Nothing is ever sent to a client or prospect automatically: proposals need your approval, outreach drafts need your approval and you send them yourself.
 
+## 6d. Free services, CI/CD, speed tools and the agent CLI
+
+**CI/CD (GitHub Actions, free for public repos).** Double-click `enable-ci.bat` once. After that every push runs `.github/workflows/ci.yml`: syntax check, a scan for committed secrets, and `test/smoke.mjs` (33 checks: pages, lead capture, chat agent without AI, prompt-injection block, estimates, admin login, API tokens, pricing). Render deploys only when it passes (`autoDeployTrigger: checksPass`). Run the same tests on your PC with `node test/smoke.mjs`.
+
+**No more 50-second first load.** `.github/workflows/keep-warm.yml` pings `/healthz` every 10 minutes so Render's free instance stays awake (GitHub may delay scheduled runs a little).
+
+**Free AI on the live site.** Render can't reach Ollama on your PC. To get AI there too, create a free key at openrouter.ai (Free Models Router, rate-limited) or aistudio.google.com (Gemini, small daily quota). Put it in Render → Environment as `AI_API_KEY` (and in `.env` on your PC), then Admin → AI model settings → Hosted provider → pick OpenRouter or Gemini → Save → Test. Leave Model empty to use `openrouter/free` or `gemini-flash-latest`. Prices still come from the pricing rules.
+
+**Fast Anything (profiler).** `npm i -g @el4cteo/fast-anything`, then `fast-anything scan --quick -- node test/bench.mjs`. It found that the estimator re-read `pricing.json` on every call; caching it made lead scoring and estimates **4.58× faster** (verified: identical output, same memory). `fast-anything.toml` holds the workload and uses the smoke test as the safety check.
+
+**Agent CLI (CLI-Anything style).** `cli/abhidev.py` (Python 3.10+, no installs) controls the site from a terminal or an AI agent: `status`, `leads`, `lead`, `estimate`, `proposals`, `proposal show|pdf|approve`, `followups`, `meetings`, `discover`, `prospects`, `ai`, `pricing`, `export-public`, `deploy`. Every command takes `--json`; no command opens an interactive shell. Create a token in Admin → Integrations → Agent CLI tokens, then `python cli/abhidev.py config --url http://localhost:8080 --token adk_...`. Agents read `skills/abhidev/SKILL.md`. Changing commands need `--yes`.
+
+**Free domain and email (from the free-for-dev list).**
+1. Domain: a free subdomain from DigitalPlat (domain.digitalplat.org), DNSHE or isroot.in. Add it in Render → Settings → Custom Domains, create the CNAME it shows, set `SITE_URL` to the new address. (A real `.in`/`.com` costs about ₹500–900 a year and looks more professional to clients.)
+2. Email on that domain: forwarding with ImprovMX or forwardemail.net to your Gmail (free).
+3. Sending proposals and reminders from the site: Resend (3,000 emails a month free). Set `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=465`, `SMTP_USER=resend`, `SMTP_PASS=<Resend API key>`, `SMTP_FROM=you@yourdomain`. Or use Gmail with an app password.
+
+**Rust.** Not used: rewriting the server would take a long time and risk breaking working features, and the code is not what made the site slow (Render's cold start and the pricing-file read were). Fast Anything can test Rust ports of a hot function later if one appears.
+
 ## 7. Project structure
 
 ```

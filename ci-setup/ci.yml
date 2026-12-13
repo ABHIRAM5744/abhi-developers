@@ -1,0 +1,30 @@
+name: CI
+# Runs on every push and pull request. Render deploys only after this passes (render.yaml: autoDeployTrigger: checksPass).
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax check every JavaScript file
+        run: |
+          set -e
+          for f in server.js lib/*.js; do node --check "$f"; done
+          for f in $(find public/js -name '*.js'); do node --input-type=module --check < "$f" 2>/dev/null || node --check "$f"; done
+      - name: No secrets or private data committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$|^data/|\.enc$|\.pem$'; then echo "Secret or private file is tracked"; exit 1; fi
+          if git grep -nE 'adk_[A-Za-z0-9_-]{30,}|sk-[A-Za-z0-9]{32,}|AKIA[0-9A-Z]{16}' -- . ':!test/*'; then echo "Something that looks like a key is in the code"; exit 1; fi
+      - name: Smoke test (server, pages, agents, pricing, security)
+        env:
+          CI: 'true'
+        run: node test/smoke.mjs

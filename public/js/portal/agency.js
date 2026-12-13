@@ -248,7 +248,7 @@ export async function aiSection(ctx) {
 
 export async function integrationsSection(ctx) {
   const [list, tokens] = await Promise.all([api('/api/agency/integrations'), api('/api/admin/tokens')]);
-  ctx.view.innerHTML = `<div class="integ">${list.map(i => `<div class="panel"><h2>${esc(i.name)} <span class="pill pill-${/connected|configured|always|available|links/.test(i.status) ? 'approved' : 'draft'}">${esc(i.status)}</span></h2><p>${esc(i.detail || '')}</p><p class="form-note">${i.free ? 'Free. ' : 'Paid service, optional. '}${esc(i.how)}</p></div>`).join('')}</div>
+  ctx.view.innerHTML = `<div class="integ">${list.map(i => `<div class="panel"><h2>${esc(i.name)} <span class="pill pill-${/^(connected|configured|always on|available|links only|built-in|on your PC only)$/.test(i.status) ? 'approved' : 'draft'}">${esc(i.status)}</span></h2><p>${esc(i.detail || '')}</p><p class="form-note">${i.free ? 'Free. ' : 'Paid service, optional. '}${esc(i.how)}</p></div>`).join('')}</div>
     <div class="panel"><h2>Agent CLI tokens <small>for cli/abhidev.py and AI agents (Claude Code, Cursor)</small></h2>
       <p class="form-note">A token lets the command-line tool act as you (admin). It expires, can be revoked here, and cannot create other tokens. Keep it like a password.</p>
       <table class="data"><thead><tr><th>Name</th><th>Created</th><th>Expires</th><th>Last used</th><th></th></tr></thead><tbody>${tokens.map(t => `<tr><td>${esc(t.name)}</td><td>${fmtTime(t.createdAt)}</td><td>${fmtTime(t.expires)}</td><td>${t.lastUsed ? ago(t.lastUsed) + ' ago' : 'never'}</td><td><button class="btn btn-xs" data-rv="${t.id}">Revoke</button></td></tr>`).join('') || '<tr><td colspan="5">No tokens.</td></tr>'}</tbody></table>

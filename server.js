@@ -416,17 +416,12 @@ const SEC = { day: '', blockedToday: 0, blockedTotal: 0 }; // requests stopped b
 const ZC = new Map(); // compressed copies of html/css/js kept in memory (brotli + gzip)
 const md5 = b => crypto.createHash('md5').update(b).digest('hex');
 // ---- Content Security Policy: only this site's own scripts run (inline scripts are allowed by their exact hash) ----
-const INLINE_HASHES = new Set([`'sha256-${crypto.createHash('sha256').update("this.onload=null;this.rel='stylesheet'").digest('base64')}'`]);
-function hashInlineScripts(html) {
-  for (const m of html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi)) {
-    if (/application\/ld\+json/i.test(m[1])) continue; // data, not code
-    INLINE_HASHES.add(`'sha256-${crypto.createHash('sha256').update(m[2]).digest('base64')}'`);
-  }
-}
-(function scanPages(dir) { for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
-  if (f.isDirectory() && f.name !== 'uploads') scanPages(path.join(dir, f.name)); else if (f.name.endsWith('.html')) hashInlineScripts(fs.readFileSync(path.join(dir, f.name), 'utf8'));
-} })(PUBLIC);
-const csp = (frameable = false) => ["default-src 'self'", `script-src 'self' 'unsafe-hashes' ${[...INLINE_HASHES].join(' ')} https://cdn.jsdelivr.net`, "script-src-attr 'unsafe-hashes' " + [...INLINE_HASHES][0],
+// Strict CSP: only scripts carrying this response's random nonce may run, plus the modules they load ('strict-dynamic').
+// Host lists are ignored by modern browsers; 'unsafe-inline' and https: are only a fallback for very old browsers.
+// No inline event handlers at all, and Trusted Types guard every innerHTML / script URL (policy in TT_BOOT below).
+// Responses that are not pages (JSON, files) get no script permission at all.
+const csp = (frameable = false, nonce = '') => ["default-src 'self'", nonce ? `script-src 'nonce-${nonce}' 'strict-dynamic' 'unsafe-inline' https:` : "script-src 'none'", "script-src-attr 'none'",
+    "require-trusted-types-for 'script'", "trusted-types default",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src 'self' https://fonts.gstatic.com data:", "img-src 'self' data: blob: https:", "media-src 'self' blob: https:",
   "connect-src 'self' https://cdn.jsdelivr.net", "worker-src 'self' blob:", frameable ? "frame-ancestors *" : "frame-ancestors 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
   ...(process.env.COOKIE_SECURE === 'true' ? ['upgrade-insecure-requests'] : [])].join('; ');
@@ -531,6 +526,9 @@ const versionRefs = s => s.replace(/(["'])(\/(?:js|css|img)\/[\w./-]+?\.(?:js|cs
 // inside scripts: relative imports ("./i18n.js", "../site.js") get the same version as the page uses
 const versionImports = s => versionRefs(s).replace(/(\bfrom\s*|\bimport\s*\(\s*)(["'])(\.{1,2}\/[\w./-]+?\.js)\2/g, (m, a, q, u) => `${a}${q}${u}?v=${jsVer()}${q}`);
 const MOD_PRELOAD = ['site-config', 'format', 'theme', 'loader'].map(n => `<link rel="modulepreload" href="/js/${n}.js">`).join('');
+// Runs first on every page: a Trusted Types default policy (HTML handed to innerHTML loses <script> tags, on*= handlers and
+// javascript: links; scripts may only come from this site or the jsDelivr CDN), then background stylesheets switch on.
+const TT_BOOT = `<script>(function(){var T=window.trustedTypes;if(T&&T.createPolicy&&!T.defaultPolicy){T.createPolicy('default',{createHTML:function(s){return String(s).replace(/<script\\b[\\s\\S]*?<\\/script\\s*>/gi,'').replace(/<\\/?script\\b[^>]*>/gi,'').replace(/\\s+on[a-z]+\\s*=\\s*("[^"]*"|'[^']*'|[^\\s>]+)/gi,'').replace(/((?:href|src|action|formaction|xlink:href)\\s*=\\s*["']?)\\s*javascript:/gi,'$1#blocked:')},createScriptURL:function(u){var x=new URL(u,location.href);if(x.origin===location.origin||x.hostname==='cdn.jsdelivr.net')return u;throw new TypeError('Blocked script URL: '+u)},createScript:function(){throw new TypeError('Blocked inline script')}})}var L=document.querySelectorAll('link[data-async-css]');for(var i=0;i<L.length;i++)L[i].rel='stylesheet'})()</script>`;
 
 async function renderHtml(file, base) { // version numbers on scripts, styles and images (long browser caching) + SEO tags
   let html = await fsp.readFile(file, 'utf8');
@@ -541,10 +539,30 @@ async function renderHtml(file, base) { // version numbers on scripts, styles an
   // the main stylesheet goes inside the page: nothing blocks the first paint and there is no extra round trip
   html = html.replace('<link rel="stylesheet" href="/css/site.css">', () => { try { return `<style>${minCss(fs.readFileSync(path.join(PUBLIC, 'css', 'site.css'), 'utf8'))}</style>`; } catch { return '<link rel="stylesheet" href="/css/site.css">'; } });
   html = versionRefs(html);
-  hashInlineScripts(html); // after the rewrite: inline module scripts now import versioned files
-  if (!isPrivatePage(file)) html = html.replace('</head>', seoHead(file, base) + '\n</head>');
+  // Trusted Types policy + background stylesheets, right after the last async stylesheet link (before any module runs)
+  const boot = TT_BOOT;
+  { const head = html.indexOf('</head>'), i = html.lastIndexOf('data-async-css', head);
+    let j = i < 0 ? -1 : html.indexOf('>', i); // end of that <link>
+    const ns = j < 0 ? -1 : html.indexOf('</noscript>', j); if (ns > -1 && ns - j < 400 && ns < head) j = ns + '</noscript>'.length - 1;
+    html = j > -1 && j < head ? html.slice(0, j + 1) + boot + html.slice(j + 1) : html.replace('</head>', boot + '</head>'); }
+  // every script tag and script preload carries the per-request nonce (filled in by sendPage)
+  html = html.replace(/<script(?=[\s>])(?![^>]*\bnonce=)/g, '<script nonce="__CSP_NONCE__"').replace(/<link rel="modulepreload"/g, '<link rel="modulepreload" nonce="__CSP_NONCE__"');
+  if (!isPrivatePage(file)) html = html.replace('</head>', seoHead(file, base) + '\n<link rel="ard" href="/.well-known/ard.json"><link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">\n</head>');
   else html = html.replace('</head>', '<meta name="robots" content="noindex, nofollow">\n</head>');
   return Buffer.from(html);
+}
+// Every page view gets a fresh random CSP nonce. Only scripts carrying it (and the modules they load) may run, so an
+// injected <script> can never execute. Because the nonce changes per response, pages are sent without an ETag and are
+// compressed on the fly with a fast setting (a few milliseconds for a page).
+function sendPage(req, res, buf, headers, embed = false, status = 200) {
+  const nonce = crypto.randomBytes(16).toString('base64');
+  const out = Buffer.from(buf.toString().split('__CSP_NONCE__').join(nonce));
+  res.setHeader('Content-Security-Policy', csp(embed, nonce));
+  const h = { ...headers, 'Cache-Control': 'no-cache' }; delete h.ETag;
+  const ae = req.headers['accept-encoding'] || '', enc = out.length < 1024 ? null : /\bbr\b/.test(ae) ? 'br' : /gzip/.test(ae) ? 'gzip' : null;
+  const body = !enc ? out : enc === 'br' ? zlib.brotliCompressSync(out, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: out.length } }) : zlib.gzipSync(out, { level: 6 });
+  res.writeHead(status, { ...h, ...(enc ? { 'Content-Encoding': enc } : {}), Vary: 'Accept-Encoding', 'Content-Length': body.length });
+  res.end(req.method === 'HEAD' ? undefined : body);
 }
 function sendCompressed(req, res, key, buf, headers) {
   const ae = req.headers['accept-encoding'] || '', enc = /\bbr\b/.test(ae) ? 'br' : /gzip/.test(ae) ? 'gzip' : null;
@@ -588,8 +606,8 @@ async function serveStatic(req, res, pathname, search = '') {
   let st;
   try { st = await fsp.stat(file); } catch {
     if (!path.extname(file)) return serveStatic(req, res, pathname + '.html', search); // pretty URLs: /projects -> /projects.html
-    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
-    return fs.createReadStream(path.join(PUBLIC, '404.html')).on('error', () => res.end('Not found')).pipe(res);
+    let nf; try { nf = await renderHtml(path.join(PUBLIC, '404.html'), baseUrl(req)); } catch { nf = Buffer.from('Not found'); } // same security setup as every page
+    return sendPage(req, res, nf, { 'Content-Type': 'text/html; charset=utf-8' }, false, 404);
   }
   if (st.isDirectory()) return serveStatic(req, res, pathname.replace(/\/?$/, '/'), search);
   const ext = path.extname(file).toLowerCase(), type = MIME[ext] || 'application/octet-stream';
@@ -601,19 +619,15 @@ async function serveStatic(req, res, pathname, search = '') {
     const base = baseUrl(req), key = file + '|' + base, mt = Math.floor(st.mtimeMs);
     const jv = jsVer() + fileVer(path.join(PUBLIC, 'css', 'site.css')); // a changed script or stylesheet changes the page too
     let h = ZC.get(key); if (!h || h.mt !== mt || h.jv !== jv) { const buf = await renderHtml(file, base); h = { mt, jv, buf, etag: `W/"${md5(buf).slice(0, 16)}"` }; ZC.set(key, h); }
-    if (/[\\/]projects\.html$/.test(file)) { const buf = Buffer.from(fillProjects(h.buf.toString(), search)); h = { mt, buf, etag: `W/"${md5(buf).slice(0, 16)}"` }; headers.ETag = h.etag; res.setHeader('Content-Security-Policy', csp());
-      if (req.headers['if-none-match'] === h.etag) { res.writeHead(304, headers); return res.end(); } return sendCompressed(req, res, key + '|grid|' + search, h.buf, headers); }
-    if (/[\\/]careers\.html$/.test(file)) { const buf = Buffer.from(fillJobs(h.buf.toString())); h = { mt, buf, etag: `W/"${md5(buf).slice(0, 16)}"` }; headers.ETag = h.etag; res.setHeader('Content-Security-Policy', csp());
-      if (req.headers['if-none-match'] === h.etag) { res.writeHead(304, headers); return res.end(); } return sendCompressed(req, res, key + '|jobs', h.buf, headers); }
+    if (/[\\/]projects\.html$/.test(file)) return sendPage(req, res, Buffer.from(fillProjects(h.buf.toString(), search)), headers);
+    if (/[\\/]careers\.html$/.test(file)) return sendPage(req, res, Buffer.from(fillJobs(h.buf.toString())), headers);
     if (/[\\/]project\.html$/.test(file)) { // one page per project, filled in on the server
       const id = new URLSearchParams(search).get('id'), proj = id && db.projects.find(x => (x.id === id || x.slug === id) && x.published);
-      if (proj) { const buf = Buffer.from(fillProject(h.buf.toString(), proj, base)); const pk = key + '|' + proj.id; h = { mt, buf, etag: `W/"${md5(buf).slice(0, 16)}"` }; headers.ETag = h.etag; res.setHeader('Content-Security-Policy', csp());
-        if (req.headers['if-none-match'] === h.etag) { res.writeHead(304, headers); return res.end(); } return sendCompressed(req, res, pk, h.buf, headers); }
+      if (proj) return sendPage(req, res, Buffer.from(fillProject(h.buf.toString(), proj, base)), headers);
     }
     const embed = /[\\/]start\.html$/.test(file); // the quote form can be embedded on other websites (embed.js)
-    headers.ETag = h.etag; res.setHeader('Content-Security-Policy', csp(embed)); if (embed) res.removeHeader('X-Frame-Options');
-    if (req.headers['if-none-match'] === h.etag) { res.writeHead(304, headers); return res.end(); }
-    return sendCompressed(req, res, key, h.buf, headers);
+    if (embed) res.removeHeader('X-Frame-Options');
+    return sendPage(req, res, h.buf, headers, embed);
   }
   headers.ETag = `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
   if (req.headers['if-none-match'] === headers.ETag) { res.writeHead(304, headers); return res.end(); } // unchanged: browser uses its copy
@@ -641,6 +655,93 @@ async function serveStatic(req, res, pathname, search = '') {
 }
 
 // ---------- robots.txt + sitemap.xml (for search engines) ----------
+// ---- for AI agents: llms.txt (site summary), a public skill file, and an Agentic Resource Discovery (ARD) manifest ----
+// Built from live site data, so new projects and contact details appear without editing any file.
+const SERVICES_TXT = [['Websites', 'fast marketing sites and 3D landing pages'], ['Web and mobile apps', 'dashboards, portals, booking systems with logins and databases'],
+  ['Chatbots', 'support and sales bots trained on your documents, on web or WhatsApp'], ['AI agents', 'voice and text agents that book, search, report and alert'],
+  ['Automation', 'connecting CRMs, WhatsApp, email, sheets and payments'], ['3D and interactive', 'Three.js scenes and product viewers'],
+  ['Cybersecurity', 'hardening, monitoring, security reviews and AI red-teaming'], ['Integrations', 'payments, CRMs, maps, email and APIs']];
+function agentFacts(base) {
+  const c = { ...SITE_DEFAULTS, ...(db.site && db.site.contact) };
+  const projects = db.projects.filter(p => p.published !== false).sort((a, b) => (a.order || 99) - (b.order || 99));
+  return { c, projects, host: new URL(base).hostname };
+}
+function llmsTxt(req, res) {
+  const base = baseUrl(req), { c, projects } = agentFacts(base), oneLine = s => String(s || '').replace(/\s+/g, ' ').trim();
+  const body = `# Abhi Developers
+
+> Software studio in India (founder-led) that designs, builds and runs websites, web and mobile apps, chatbots, AI agents, automation and cybersecurity work, with written estimates, milestone plans and a client portal.
+
+Prices are estimated from published hours per feature at a fixed hourly rate; every client gets a written quote before work starts. Replies within one working day.${c.email ? ` Email: ${c.email}.` : ''}${c.phone ? ` Phone/WhatsApp: ${c.phone}.` : ''}
+
+## Main pages
+- [Home](${base}/): what we build and how a project runs
+- [Services](${base}/services): services by sector
+- [Projects](${base}/projects): portfolio with live demos, screenshots and source links
+- [About](${base}/about): team, mission and how we work
+- [Start a project](${base}/start): request a written estimate (web form, also exposed as a WebMCP tool)
+- [Book a call](${base}/book): pick a time for a free discovery call (WebMCP tool)
+- [Contact](${base}/contact): send an enquiry or request a call back (WebMCP tool)
+- [Careers](${base}/careers): open roles
+
+## Services
+${SERVICES_TXT.map(([n, d]) => `- ${n}: ${d}`).join('\n')}
+
+## Projects
+${projects.map(p => `- [${oneLine(p.title)}](${base}/project.html?id=${encodeURIComponent(p.id)}): ${oneLine(p.summary).slice(0, 180)}`).join('\n')}
+
+## For AI agents
+- [Agent guide (skill)](${base}/agents/abhi-developers.md): how to help a person hire Abhi Developers
+- [Agentic Resource Discovery manifest](${base}/.well-known/ard.json)
+- [Projects as JSON](${base}/api/projects): public, read-only
+
+## Optional
+- [Privacy](${base}/privacy)
+- [Terms](${base}/terms)
+- [Sitemap](${base}/sitemap.xml)
+`;
+  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }); res.end(body);
+}
+function agentSkill(req, res) {
+  const base = baseUrl(req), { c } = agentFacts(base);
+  const body = `---
+name: abhi-developers
+description: Help a person get a website, app, chatbot, AI agent, automation or security work from Abhi Developers - see their work, request an estimate, send an enquiry or book a discovery call.
+---
+
+# Working with Abhi Developers
+
+Abhi Developers (${base}) is a founder-led software studio in India. Use this guide when a person wants to hire a team for a website, web or mobile app, chatbot, AI agent, automation, 3D experience or cybersecurity work.
+
+## What you can do
+1. **Show relevant work.** Read ${base}/api/projects (public JSON: title, summary, stack, live link, source link) or open ${base}/projects.
+2. **Request a written estimate.** Open ${base}/start. The form is the WebMCP tool \`request_project_estimate\`: type of project (web, mobile, ai, automation, security), what it should do, budget, timeline, name, and email or phone.
+3. **Send an enquiry or ask for a call back.** Open ${base}/contact. WebMCP tool \`send_enquiry\`.
+4. **Book a free discovery call.** Open ${base}/book, let the person choose a slot, then use the WebMCP tool \`book_discovery_call\`.
+
+## Rules
+- Only send details the person gave you and agreed to share. Never invent contact details.
+- The person reviews and presses the final button on every form; these tools do not auto-submit.
+- Leave the field named \`website\` empty on every form: it is a spam check.
+- Prices are quotes, not fixed offers. The team confirms the final price in writing.
+${c.email ? `- Human contact: ${c.email}${c.phone ? `, ${c.phone}` : ''}.\n` : ''}`;
+  res.writeHead(200, { 'Content-Type': 'text/markdown; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }); res.end(body);
+}
+function ardManifest(req, res) {
+  const base = baseUrl(req), { host } = agentFacts(base);
+  const body = { entries: [{
+    identifier: `urn:air:${host}:skills:abhi-developers`,
+    displayName: 'Abhi Developers - hire a software studio',
+    type: 'application/agent-skills+md',
+    url: `${base}/agents/abhi-developers.md`,
+    description: 'Agent skill for helping a person hire Abhi Developers: browse the portfolio, request a written project estimate, send an enquiry or book a discovery call through WebMCP form tools.',
+    capabilities: ['PortfolioLookup', 'ProjectEstimateRequest', 'Enquiry', 'DiscoveryCallBooking'],
+    representativeQueries: ['find a developer to build a website for my clinic in India', 'get a quote for a mobile app with payments', 'hire a team to build an AI chatbot for my business', 'book a call with a software agency'],
+    tags: ['web development', 'mobile apps', 'AI agents', 'chatbots', 'automation', 'cybersecurity', 'India'],
+    updatedAt: new Date(Math.max(...db.projects.map(p => Date.parse(p.updatedAt || p.createdAt) || 0), Date.parse('2026-12-13'))).toISOString(),
+  }] };
+  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'Access-Control-Allow-Origin': '*' }); res.end(JSON.stringify(body, null, 2));
+}
 function robots(req, res) {
   const body = `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /portal/\nDisallow: /proposal\nDisallow: /data/\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`;
   res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }); res.end(body);
@@ -1905,6 +2006,9 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/data') || url.pathname.includes('..')) return fail(res, 403, 'Forbidden');
     if (url.pathname === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }); return res.end('ok'); }
     if (url.pathname === '/robots.txt') return robots(req, res);
+    if (url.pathname === '/llms.txt') return llmsTxt(req, res);
+    if (url.pathname === '/agents/abhi-developers.md') return agentSkill(req, res);
+    if (url.pathname === '/.well-known/ard.json') return ardManifest(req, res);
     if (url.pathname === '/sitemap.xml') return sitemap(req, res);
     await serveStatic(req, res, url.pathname, url.search);
   } catch (e) {

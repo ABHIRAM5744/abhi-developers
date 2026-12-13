@@ -9,10 +9,10 @@
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" data-async-css><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap"></noscript>
 <link rel="modulepreload" href="/js/site.js"><link rel="modulepreload" href="/js/i18n.js">
 <link rel="stylesheet" href="/css/site.css">
-<link rel="preload" as="style" href="/css/showcase.css" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/css/showcase.css"></noscript>
+<link rel="preload" as="style" href="/css/showcase.css" data-async-css><noscript><link rel="stylesheet" href="/css/showcase.css"></noscript>
 <script>(function(h){h.classList.add("is-loading");try{if(sessionStorage.getItem("ad.loaded"))h.classList.add("quick-load");var p=localStorage.getItem("ad.palette"),t=localStorage.getItem("ad.theme");if(p)h.dataset.palette=p;if(t)h.dataset.theme=t}catch(e){}})(document.documentElement)</script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Abhi Developers"><meta property="og:title" content="Book a call — Abhi Developers"><meta property="og:description" content="Pick a free time for a short call about your project. Times shown are real openings in our calendar."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Book a call — Abhi Developers"><meta name="twitter:description" content="Pick a free time for a short call about your project. Times shown are real openings in our calendar.">
 <script type="importmap">
@@ -35,14 +35,14 @@
   <div class="start-form book" id="book">
     <div id="manage" hidden></div>
     <div id="picker"><h2 class="no-split book-h">Pick a time</h2><div id="days" class="book-days" role="tablist" aria-label="Days"></div><div id="times" class="book-times" aria-live="polite"></div></div>
-    <form class="form" id="bf" hidden novalidate>
+    <form class="form" id="bf" hidden novalidate toolname="book_discovery_call" tooldescription="Request a free discovery call with Abhi Developers at the time slot the person picked on this page. A slot must be chosen in the calendar first. The team confirms by email with a calendar invite.">
       <p class="book-chosen" id="chosen"></p>
-      <div class="row"><label><span>Name</span><input name="name" required autocomplete="name"></label><label><span>Company <small>(optional)</small></span><input name="company" autocomplete="organization"></label></div>
-      <div class="row"><label><span>Email</span><input name="email" type="email" required autocomplete="email"></label><label><span>Phone / WhatsApp</span><input name="phone" type="tel" autocomplete="tel"></label></div>
-      <label><span>What would you like to discuss?</span><input name="purpose" maxlength="120" placeholder="New website for my clinic"></label>
-      <label><span>Anything we should read first? <small>(optional)</small></span><textarea name="notes" rows="3" maxlength="1000"></textarea></label>
-      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-      <label class="consent"><input type="checkbox" name="consent"> <span>Store my details for this meeting and contact me about it.</span></label>
+      <div class="row"><label><span>Name</span><input name="name" required autocomplete="name" toolparamdescription="Full name of the person booking the call"></label><label><span>Company <small>(optional)</small></span><input name="company" autocomplete="organization" toolparamdescription="Optional company or organisation name"></label></div>
+      <div class="row"><label><span>Email</span><input name="email" type="email" required autocomplete="email" toolparamdescription="Email address for the meeting invite"></label><label><span>Phone / WhatsApp</span><input name="phone" type="tel" autocomplete="tel" toolparamdescription="Optional phone or WhatsApp number with country code"></label></div>
+      <label><span>What would you like to discuss?</span><input name="purpose" maxlength="120" toolparamdescription="Short topic for the call, for example: new website for my clinic" placeholder="New website for my clinic"></label>
+      <label><span>Anything we should read first? <small>(optional)</small></span><textarea name="notes" rows="3" maxlength="1000" toolparamdescription="Optional background the team should read before the call"></textarea></label>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" toolparamdescription="Spam check: always leave this empty"></label>
+      <label class="consent"><input type="checkbox" name="consent" toolparamdescription="Must be ticked only if the person agrees that their details are stored for this meeting"> <span>Store my details for this meeting and contact me about it.</span></label>
       <p class="form-error" aria-live="polite"></p>
       <div class="form-foot step-nav"><button class="btn" type="button" id="bback">Other time</button><button class="btn btn-ink" type="submit">Request this time</button></div>
     </form>

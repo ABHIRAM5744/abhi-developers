@@ -119,15 +119,15 @@ async function gate() {
   document.body.classList.add('gated');
   const g = document.createElement('div'); g.className = 'gate'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-labelledby', 'gate-title');
   g.innerHTML = `<div class="gate-card"><header class="halftone"><h2 id="gate-title" data-i18n="gate.title"></h2><p data-i18n="gate.sub"></p></header>
-    <form class="form" novalidate>
-      <label><span data-i18n="form.name"></span><input name="name" required autocomplete="name"></label>
-      <div class="row"><label><span data-i18n="form.email"></span><input name="email" type="email" required autocomplete="email"></label>
-      <label><span data-i18n="form.phone"></span><input name="phone" type="tel" autocomplete="tel"></label></div>
-      <div class="row"><label><span data-i18n="form.company"></span><input name="company" autocomplete="organization"></label>
-      <label><span data-i18n="form.purpose"></span><select name="purpose">
+    <form class="form" novalidate toolname="introduce_visitor" tooldescription="Tell Abhi Developers who is visiting so the website opens: the person's name, email, optional phone and company, and why they are visiting. The person reviews it and presses Enter the site.">
+      <label><span data-i18n="form.name"></span><input name="name" required autocomplete="name" toolparamdescription="Full name of the visitor"></label>
+      <div class="row"><label><span data-i18n="form.email"></span><input name="email" type="email" required autocomplete="email" toolparamdescription="Visitor's email address"></label>
+      <label><span data-i18n="form.phone"></span><input name="phone" type="tel" autocomplete="tel" toolparamdescription="Optional phone or WhatsApp number with country code"></label></div>
+      <div class="row"><label><span data-i18n="form.company"></span><input name="company" autocomplete="organization" toolparamdescription="Optional company or organisation"></label>
+      <label><span data-i18n="form.purpose"></span><select name="purpose" toolparamdescription="Why they are visiting: Hire (wants to hire the team), Browsing, Job (looking for a job) or Partnership">
         <option value="Hire" data-i18n="purpose.hire"></option><option value="Browsing" data-i18n="purpose.browse"></option>
         <option value="Job" data-i18n="purpose.job"></option><option value="Partnership" data-i18n="purpose.partner"></option></select></label></div>
-      <label><span data-i18n="nav.home" class="sr-only"></span><select name="lang" id="gate-lang" aria-label="Language">${LANGS.map(l => `<option value="${l.code}">${l.name}</option>`).join('')}</select></label>
+      <label><span data-i18n="nav.home" class="sr-only"></span><select name="lang" id="gate-lang" aria-label="Language" toolparamdescription="Language for the website (en for English)">${LANGS.map(l => `<option value="${l.code}">${l.name}</option>`).join('')}</select></label>
       <p class="form-error" aria-live="polite"></p>
       <button class="btn btn-ink" type="submit" data-i18n="gate.enter"></button>
       <p class="form-note" data-i18n="gate.privacy"></p>

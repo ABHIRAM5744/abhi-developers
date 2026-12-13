@@ -9,10 +9,10 @@
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" data-async-css><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap"></noscript>
 <link rel="modulepreload" href="/js/site.js"><link rel="modulepreload" href="/js/i18n.js">
 <link rel="stylesheet" href="/css/site.css">
-<link rel="preload" as="style" href="/css/showcase.css" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/css/showcase.css"></noscript>
+<link rel="preload" as="style" href="/css/showcase.css" data-async-css><noscript><link rel="stylesheet" href="/css/showcase.css"></noscript>
 <script>(function(h){h.classList.add("is-loading");try{if(sessionStorage.getItem("ad.loaded"))h.classList.add("quick-load");var p=localStorage.getItem("ad.palette"),t=localStorage.getItem("ad.theme");if(p)h.dataset.palette=p;if(t)h.dataset.theme=t}catch(e){}})(document.documentElement)</script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Abhi Developers"><meta property="og:title" content="Contact — Abhi Developers"><meta property="og:description" content="Send a message or request a call."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Contact — Abhi Developers"><meta name="twitter:description" content="Send a message or request a call.">
 <script type="importmap">
@@ -38,19 +38,19 @@
     <div><span>WhatsApp</span><a id="c-wa" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
     <p style="color:#bbb;margin:0" data-i18n="home.ctaSub">Send a message or book a call. We reply within one working day.</p>
   </aside>
-  <form class="form contact-form" id="contact-form" novalidate>
+  <form class="form contact-form" id="contact-form" novalidate toolname="send_enquiry" tooldescription="Send a question or project enquiry to Abhi Developers, a software studio in India that builds websites, web and mobile apps, chatbots, AI agents, automation and security work. The team replies by email or phone within one working day. The person must review and press Send.">
     <div class="seg" role="radiogroup" aria-label="Contact type">
       <button type="button" role="radio" aria-checked="true" data-kind="message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg><span data-i18n="contact.send">Send message</span></button>
       <button type="button" role="radio" aria-checked="false" data-kind="call" id="call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span data-i18n="contact.call">Request a call</span></button>
     </div>
     <fieldset class="fs"><legend data-i18n="contact.details">Your details</legend>
-      <div class="row"><label><span data-i18n="form.name">Full name</span><input name="name" required autocomplete="name"></label><label><span data-i18n="form.email">Email</span><input name="email" type="email" required autocomplete="email"></label></div>
-      <div class="row"><label><span data-i18n="form.phone">Phone</span><input name="phone" type="tel" autocomplete="tel"></label><label><span data-i18n="form.company">Company (optional)</span><input name="company" autocomplete="organization"></label></div>
-      <label class="call-only" hidden><span data-i18n="form.time">Best time to call</span><input name="preferredTime" placeholder="Mon–Fri, 10:00–18:00 IST"></label>
+      <div class="row"><label><span data-i18n="form.name">Full name</span><input name="name" required autocomplete="name" toolparamdescription="Full name of the person sending the enquiry"></label><label><span data-i18n="form.email">Email</span><input name="email" type="email" required autocomplete="email" toolparamdescription="Email address where the team should reply"></label></div>
+      <div class="row"><label><span data-i18n="form.phone">Phone</span><input name="phone" type="tel" autocomplete="tel" toolparamdescription="Optional phone or WhatsApp number with country code, for example +91 98765 43210"></label><label><span data-i18n="form.company">Company (optional)</span><input name="company" autocomplete="organization" toolparamdescription="Optional company or organisation name"></label></div>
+      <label class="call-only" hidden><span data-i18n="form.time">Best time to call</span><input name="preferredTime" toolparamdescription="Only for call requests: the best day and time to call, in IST" placeholder="Mon–Fri, 10:00–18:00 IST"></label>
     </fieldset>
     <fieldset class="fs"><legend data-i18n="contact.project">Your project</legend>
-      <div class="row"><label><span data-i18n="form.service">Service</span><select name="service" id="svc"></select></label><label><span data-i18n="form.budget">Budget</span><select name="budget" id="bud"></select></label></div>
-      <label><span data-i18n="form.message">What do you want to build?</span><textarea name="message" rows="5" maxlength="4000" data-i18n-ph="contact.hint" placeholder="What should it do, who is it for, and is there a deadline?"></textarea><small class="char-count" aria-live="polite"><span id="mc">0</span> / 4000</small></label>
+      <div class="row"><label><span data-i18n="form.service">Service</span><select name="service" id="svc" toolparamdescription="The kind of work needed (website, app, chatbot, AI agent, automation, 3D, security or integrations)"></select></label><label><span data-i18n="form.budget">Budget</span><select name="budget" id="bud" toolparamdescription="Approximate budget range in Indian rupees"></select></label></div>
+      <label><span data-i18n="form.message">What do you want to build?</span><textarea name="message" rows="5" maxlength="4000" toolparamdescription="What should be built, who it is for, and any deadline. Plain language is fine." data-i18n-ph="contact.hint" placeholder="What should it do, who is it for, and is there a deadline?"></textarea><small class="char-count" aria-live="polite"><span id="mc">0</span> / 4000</small></label>
     </fieldset>
     <p class="form-error" aria-live="polite"></p>
     <div class="form-foot"><p class="form-note" data-i18n="contact.note">We only use your details to reply to you. No spam, no sharing.</p><button class="btn btn-ink" type="submit" id="send" data-i18n="contact.send">Send message</button></div>

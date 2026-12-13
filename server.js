@@ -1913,6 +1913,20 @@ const server = http.createServer(async (req, res) => {
   }
 });
 if (require.main === module) {
-  server.listen(PORT, () => console.log(`Abhi Developers running at http://localhost:${PORT}`));
+  server.listen(PORT, () => { console.log(`Abhi Developers running at http://localhost:${PORT}`); setTimeout(warmUp, 300); });
+// Prepare the main pages and their files once at start (render, minify, compress), so the first visitor after a
+// restart or a wake-up from sleep gets them as fast as everyone else.
+function warmUp() {
+  const get = (p, enc = 'br') => new Promise(r => { const q = http.get({ host: '127.0.0.1', port: PORT, path: p, headers: { 'accept-encoding': enc, 'x-warmup': '1' } }, res => { let b = ''; res.setEncoding('latin1'); res.on('data', d => { b += d; }); res.on('end', () => r({ status: res.statusCode, body: b })); }); q.on('error', () => r(null)); q.setTimeout(20000, () => { q.destroy(); r(null); }); });
+  (async () => {
+    const assets = new Set();
+    for (const p of ['/', '/projects.html', '/services.html', '/about.html', '/contact.html', '/start.html', '/careers.html']) {
+      const plain = await get(p, 'identity'); await get(p, 'br'); await get(p, 'gzip');
+      if (plain && plain.body) for (const m of plain.body.matchAll(/"(\/(?:js|css)\/[\w./-]+\.(?:js|css)\?v=\w+)"/g)) assets.add(m[1]);
+    }
+    for (const a of assets) { await get(a, 'br'); await get(a, 'gzip'); }
+    for (const p of ['/api/projects', '/api/projects?featured=1', '/api/site']) await get(p, 'br');
+  })().catch(() => {});
+}
 }
 module.exports = { server, tts, PORT };

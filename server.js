@@ -536,6 +536,10 @@ async function renderHtml(file, base) { // version numbers on scripts, styles an
   let html = await fsp.readFile(file, 'utf8');
   // the browser learns about every script the first screen needs at once, instead of one after another
   html = html.replace('<link rel="modulepreload" href="/js/i18n.js">', '<link rel="modulepreload" href="/js/i18n.js">' + MOD_PRELOAD);
+  // English pages only need two fonts; Telugu, Hindi and Arabic fonts (~400 KB) load when someone picks that language (i18n.js)
+  html = html.replace(/https:\/\/fonts\.googleapis\.com\/css2\?family=Anton&family=Manrope:wght@400;500;600;700;800&[^"]*?&display=swap/g, 'https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap');
+  // the main stylesheet goes inside the page: nothing blocks the first paint and there is no extra round trip
+  html = html.replace('<link rel="stylesheet" href="/css/site.css">', () => { try { return `<style>${minCss(fs.readFileSync(path.join(PUBLIC, 'css', 'site.css'), 'utf8'))}</style>`; } catch { return '<link rel="stylesheet" href="/css/site.css">'; } });
   html = versionRefs(html);
   hashInlineScripts(html); // after the rewrite: inline module scripts now import versioned files
   if (!isPrivatePage(file)) html = html.replace('</head>', seoHead(file, base) + '\n</head>');
@@ -595,7 +599,7 @@ async function serveStatic(req, res, pathname, search = '') {
   if (uploads) Object.assign(headers, { 'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox", 'Cross-Origin-Resource-Policy': 'same-origin' });
   if (ext === '.html') { // pages are rendered once per change, then served from memory
     const base = baseUrl(req), key = file + '|' + base, mt = Math.floor(st.mtimeMs);
-    const jv = jsVer(); // a changed script changes the version numbers inside the page too
+    const jv = jsVer() + fileVer(path.join(PUBLIC, 'css', 'site.css')); // a changed script or stylesheet changes the page too
     let h = ZC.get(key); if (!h || h.mt !== mt || h.jv !== jv) { const buf = await renderHtml(file, base); h = { mt, jv, buf, etag: `W/"${md5(buf).slice(0, 16)}"` }; ZC.set(key, h); }
     if (/[\\/]projects\.html$/.test(file)) { const buf = Buffer.from(fillProjects(h.buf.toString(), search)); h = { mt, buf, etag: `W/"${md5(buf).slice(0, 16)}"` }; headers.ETag = h.etag; res.setHeader('Content-Security-Policy', csp());
       if (req.headers['if-none-match'] === h.etag) { res.writeHead(304, headers); return res.end(); } return sendCompressed(req, res, key + '|grid|' + search, h.buf, headers); }

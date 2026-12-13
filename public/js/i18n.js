@@ -36,8 +36,16 @@ export function setOverrides(o) { OVR = o || {}; }
 export const DICT = T;
 export function t(key, lang = current) { return (OVR[lang] && OVR[lang][key]) || (T[lang] && T[lang][key]) || (OVR.en && OVR.en[key]) || T.en[key] || key; }
 
+// Fonts for Telugu, Hindi and Arabic are large, so they are only downloaded when one of those languages is shown.
+const SCRIPT_FONT = { te: 'Noto+Sans+Telugu', hi: 'Noto+Sans+Devanagari', ar: 'Noto+Sans+Arabic' };
+function loadScriptFont(code) {
+  const fam = SCRIPT_FONT[code]; if (!fam || document.getElementById('font-' + code)) return;
+  const l = document.createElement('link'); l.id = 'font-' + code; l.rel = 'stylesheet';
+  l.href = `https://fonts.googleapis.com/css2?family=${fam}:wght@500;700;800&display=swap`; document.head.appendChild(l);
+}
 export function applyI18n(root = document) {
   const info = langInfo();
+  loadScriptFont(info.code);
   document.documentElement.lang = info.code;
   document.documentElement.dir = info.rtl ? 'rtl' : 'ltr';
   // only touch text that actually changes (the pages already carry the English text), so the browser does less work

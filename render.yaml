@@ -23,8 +23,8 @@ services:
         sync: false
       - key: MFA_FOR_STAFF
         value: "true"
-      - key: SITE_URL          # e.g. https://abhi-developers.onrender.com, later your own domain
-        sync: false
+      - key: SITE_URL          # free domain from DigitalPlat (A record @ -> 216.24.57.1)
+        value: https://abhidevelopers.dpdns.org
       - key: ASSISTANT_PROVIDER
         sync: false
       - key: ASSISTANT_API_KEY

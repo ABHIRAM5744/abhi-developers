@@ -12,4 +12,4 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Ping the site
-        run: curl -fsS --max-time 90 -o /dev/null -w "%{http_code} in %{time_total}s\n" "${{ vars.LIVE_URL || 'https://abhi-developers-nqyy.onrender.com' }}/healthz"
+        run: curl -fsS --max-time 90 -o /dev/null -w "%{http_code} in %{time_total}s\n" "${{ vars.LIVE_URL || 'https://abhidevelopers.dpdns.org' }}/healthz"

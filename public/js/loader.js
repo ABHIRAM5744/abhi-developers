@@ -22,19 +22,20 @@ function finish() {
   if (leaving || !el) return; leaving = true;
   el.classList.add('out'); dispatchEvent(new Event('loader:leaving')); // popups can start while the curtain lifts
   try { sessionStorage.setItem('ad.loaded', '1'); } catch { /* ignore */ }
-  setTimeout(() => { html.classList.remove('is-loading'); dispatchEvent(new Event('loader:done')); }, reduce || quick ? 0 : 380);
-  setTimeout(() => el.remove(), reduce ? 0 : quick ? 450 : 800);
+  setTimeout(() => { html.classList.remove('is-loading'); dispatchEvent(new Event('loader:done')); }, reduce || quick ? 0 : 200);
+  setTimeout(() => el.remove(), reduce ? 0 : quick ? 400 : 550);
 }
 function tick() {
   if (!el || leaving) return;
   const elapsed = performance.now() - t0;
   // creep towards 90% while loading, then run to 100% once ready
   target = ready ? 1 : Math.min(.9, .25 + elapsed / 900 * .65);
-  shown += (target - shown) * (ready ? .14 : .06);
+  shown += (target - shown) * (ready ? .4 : .06);
   if (pct) pct.textContent = Math.round(shown * 100);
   if (bar) bar.style.transform = `scaleX(${shown.toFixed(3)})`;
   if (ready && elapsed < APPEAR - 40) return finishNow();
-  if (ready && shown > .985 && elapsed > (quick ? APPEAR + 250 : APPEAR + 650)) { if (pct) pct.textContent = '100'; return setTimeout(finish, quick ? 0 : 160); }
+  // once the page is ready the screen leaves at once: visitors (and speed tests) see the content without an extra wait
+  if (ready && shown > .95) { if (pct) pct.textContent = '100'; return finish(); }
   requestAnimationFrame(tick);
 }
 

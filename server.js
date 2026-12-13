@@ -486,7 +486,11 @@ function fillJobs(html) { // open roles are in the careers page HTML from the st
       <button class="btn btn-taxi" data-job="${esc(j.id)}" data-title="${esc(j.title)}" data-i18n="careers.apply">${esc(enText('careers.apply'))}</button></article>`).join('') : `<p class="empty" data-i18n="careers.none">${esc(enText('careers.none'))}</p>`;
   return html.replace('<div class="jobs" id="jobs"><div class="spinner"></div></div>', `<div class="jobs" id="jobs" data-ready="1">${inner}</div>`);
 }
-const thumbOf = u => { const m = /^\/uploads\/([\w.-]+)$/.exec(String(u || '')); return m && fs.existsSync(path.join(UPLOADS, m[1] + '.thumb.webp')) ? `/uploads/${m[1]}.thumb.webp` : (u || ''); };
+const thumbOf = u => { // smaller copy when there is one, with a version number so browsers keep it for a year
+  const m = /^\/uploads\/([\w.-]+)$/.exec(String(u || '')); if (!m) return u || '';
+  const name = fs.existsSync(path.join(UPLOADS, m[1] + '.thumb.webp')) ? m[1] + '.thumb.webp' : m[1], v = fileVer(path.join(UPLOADS, name));
+  return `/uploads/${name}${v ? '?v=' + v : ''}`;
+};
 const withThumb = p => ({ ...p, thumb: thumbOf(p.poster || (p.images && p.images[0])), posterThumb: thumbOf(p.poster) });
 function projectCardHtml(p, i) { // same card as projectCard() in public/js/site.js
   const media = thumbOf(p.poster || (p.images && p.images[0]));
@@ -511,10 +515,29 @@ function fillProject(html, p, base) {
     .replace('<div class="wrap page-head" id="detail"><div class="spinner"></div></div>', `<div class="wrap page-head" id="detail" data-ready="${esc(p.id)}">${projectMarkup(p)}</div>`)
     .replace('</head>', `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, description: desc, url, creator: { '@type': 'Organization', name: 'Abhi Developers' } }).replace(/</g, '\\u003c')}</script>\n</head>`);
 }
-async function renderHtml(file, base) { // add version numbers to CSS links (long browser caching) + SEO tags
+// ---- version numbers on local files, so browsers can keep them for a year and still get every update at once ----
+const FILEV = new Map(); // abs path -> { mt, v }
+function fileVer(abs) { try { const mt = Math.floor(fs.statSync(abs).mtimeMs), hit = FILEV.get(abs); if (hit && hit.mt === mt) return hit.v; const v = md5(fs.readFileSync(abs)).slice(0, 10); FILEV.set(abs, { mt, v }); return v; } catch { return ''; } }
+let JSV = { at: 0, v: '' }; // one version for all scripts: modules import each other, so a change in one must refresh them all
+function jsVer() {
+  if (JSV.v && Date.now() - JSV.at < 2000) return JSV.v;
+  const h = crypto.createHash('md5');
+  (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (f.name.endsWith('.js')) h.update(f.name).update(fs.readFileSync(p)); } })(path.join(PUBLIC, 'js'));
+  JSV = { at: Date.now(), v: h.digest('hex').slice(0, 10) }; return JSV.v;
+}
+const verFor = rel => (rel.endsWith('.js') && rel.startsWith('/js/') ? jsVer() : fileVer(path.join(PUBLIC, rel)));
+// quoted absolute paths like "/js/site.js", '/css/site.css' or "/img/x.webp" get ?v=...
+const versionRefs = s => s.replace(/(["'])(\/(?:js|css|img)\/[\w./-]+?\.(?:js|css|webp|png|jpe?g|svg|gif|avif|woff2?|ico))\1/g, (m, q, u) => { const v = verFor(u); return v ? `${q}${u}?v=${v}${q}` : m; });
+// inside scripts: relative imports ("./i18n.js", "../site.js") get the same version as the page uses
+const versionImports = s => versionRefs(s).replace(/(\bfrom\s*|\bimport\s*\(\s*)(["'])(\.{1,2}\/[\w./-]+?\.js)\2/g, (m, a, q, u) => `${a}${q}${u}?v=${jsVer()}${q}`);
+const MOD_PRELOAD = ['site-config', 'format', 'theme', 'loader'].map(n => `<link rel="modulepreload" href="/js/${n}.js">`).join('');
+
+async function renderHtml(file, base) { // version numbers on scripts, styles and images (long browser caching) + SEO tags
   let html = await fsp.readFile(file, 'utf8');
-  hashInlineScripts(html);
-  html = html.replace(/(href=")(\/css\/[\w.-]+\.css)(")/g, (m, a, u, z) => { try { return a + u + '?v=' + md5(fs.readFileSync(path.join(PUBLIC, u))).slice(0, 10) + z; } catch { return m; } });
+  // the browser learns about every script the first screen needs at once, instead of one after another
+  html = html.replace('<link rel="modulepreload" href="/js/i18n.js">', '<link rel="modulepreload" href="/js/i18n.js">' + MOD_PRELOAD);
+  html = versionRefs(html);
+  hashInlineScripts(html); // after the rewrite: inline module scripts now import versioned files
   if (!isPrivatePage(file)) html = html.replace('</head>', seoHead(file, base) + '\n</head>');
   else html = html.replace('</head>', '<meta name="robots" content="noindex, nofollow">\n</head>');
   return Buffer.from(html);
@@ -568,11 +591,12 @@ async function serveStatic(req, res, pathname, search = '') {
   const ext = path.extname(file).toLowerCase(), type = MIME[ext] || 'application/octet-stream';
   const uploads = file.startsWith(UPLOADS + path.sep), versioned = /[?&]v=/.test(search);
   const headers = { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'X-Content-Type-Options': 'nosniff',
-    'Cache-Control': versioned ? 'public, max-age=31536000, immutable' : /\.(html|js|css|json)$/.test(file) ? 'no-cache' : uploads ? 'public, max-age=604800' : 'public, max-age=86400' };
+    'Cache-Control': versioned ? 'public, max-age=31536000, immutable' : /\.(html|js|css|json)$/.test(file) ? 'no-cache' : 'public, max-age=2592000' };
   if (uploads) Object.assign(headers, { 'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox", 'Cross-Origin-Resource-Policy': 'same-origin' });
   if (ext === '.html') { // pages are rendered once per change, then served from memory
     const base = baseUrl(req), key = file + '|' + base, mt = Math.floor(st.mtimeMs);
-    let h = ZC.get(key); if (!h || h.mt !== mt) { const buf = await renderHtml(file, base); h = { mt, buf, etag: `W/"${md5(buf).slice(0, 16)}"` }; ZC.set(key, h); }
+    const jv = jsVer(); // a changed script changes the version numbers inside the page too
+    let h = ZC.get(key); if (!h || h.mt !== mt || h.jv !== jv) { const buf = await renderHtml(file, base); h = { mt, jv, buf, etag: `W/"${md5(buf).slice(0, 16)}"` }; ZC.set(key, h); }
     if (/[\\/]projects\.html$/.test(file)) { const buf = Buffer.from(fillProjects(h.buf.toString(), search)); h = { mt, buf, etag: `W/"${md5(buf).slice(0, 16)}"` }; headers.ETag = h.etag; res.setHeader('Content-Security-Policy', csp());
       if (req.headers['if-none-match'] === h.etag) { res.writeHead(304, headers); return res.end(); } return sendCompressed(req, res, key + '|grid|' + search, h.buf, headers); }
     if (/[\\/]careers\.html$/.test(file)) { const buf = Buffer.from(fillJobs(h.buf.toString())); h = { mt, buf, etag: `W/"${md5(buf).slice(0, 16)}"` }; headers.ETag = h.etag; res.setHeader('Content-Security-Policy', csp());
@@ -589,7 +613,13 @@ async function serveStatic(req, res, pathname, search = '') {
   }
   headers.ETag = `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
   if (req.headers['if-none-match'] === headers.ETag) { res.writeHead(304, headers); return res.end(); } // unchanged: browser uses its copy
-  if (!uploads && (ext === '.js' || ext === '.css')) return sendCompressed(req, res, file, await minified(file, Math.floor(st.mtimeMs)), headers);
+  if (!uploads && ext === '.js') { // imports inside scripts carry the same version numbers as the page
+    const out = Buffer.from(versionImports((await minified(file, Math.floor(st.mtimeMs))).toString()));
+    headers.ETag = `W/"${md5(out).slice(0, 16)}"`;
+    if (req.headers['if-none-match'] === headers.ETag) { res.writeHead(304, headers); return res.end(); }
+    return sendCompressed(req, res, file, out, headers);
+  }
+  if (!uploads && ext === '.css') return sendCompressed(req, res, file, Buffer.from(versionRefs((await minified(file, Math.floor(st.mtimeMs))).toString())), headers);
   if (!req.headers.range && /^(text\/|application\/(json|javascript)|image\/svg|model\/gltf\+json)/.test(type) && st.size > 1024 && st.size < 8e6)
     return sendCompressed(req, res, file, await fsp.readFile(file), headers);
   const range = req.headers.range;

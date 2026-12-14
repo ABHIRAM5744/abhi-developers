@@ -683,6 +683,7 @@ Prices are estimated from published hours per feature at a fixed hourly rate; ev
 - [Book a call](${base}/book): pick a time for a free discovery call (WebMCP tool)
 - [Contact](${base}/contact): send an enquiry or request a call back (WebMCP tool)
 - [Careers](${base}/careers): open roles
+- [Worldwide clients](${base}/hire/): working hours, privacy rules and payments for the USA and Canada, UK, Europe, Australia and New Zealand, UAE and the Gulf, and India
 
 ## Services
 ${SERVICES_TXT.map(([n, d]) => `- ${n}: ${d}`).join('\n')}
@@ -750,6 +751,7 @@ function sitemap(req, res) {
   const base = baseUrl(req), day = d => String(d || now()).slice(0, 10);
   const pages = [['/', 1.0, 'weekly'], ['/services', .9, 'monthly'], ['/projects', .9, 'weekly'], ['/about', .8, 'monthly'], ['/careers', .6, 'weekly'], ['/contact', .8, 'yearly'], ['/start', .8, 'monthly'], ['/book', .6, 'monthly'], ['/privacy', .2, 'yearly'], ['/terms', .2, 'yearly']]
     .map(([u, pr, f]) => `<url><loc>${base}${u}</loc><changefreq>${f}</changefreq><priority>${pr}</priority></url>`);
+  try { for (const f of fs.readdirSync(path.join(PUBLIC, 'hire'))) if (f.endsWith('.html')) pages.push(`<url><loc>${base}/hire/${f === 'index.html' ? '' : f.replace(/\.html$/, '')}</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>`); } catch { /* no region pages */ }
   for (const pj of db.projects.filter(x => x.published !== false)) pages.push(`<url><loc>${base}/project.html?id=${encodeURIComponent(pj.id)}</loc><lastmod>${day(pj.updatedAt || pj.createdAt)}</lastmod><priority>0.7</priority></url>`);
   res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
   res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.join('\n')}\n</urlset>\n`);
@@ -878,6 +880,19 @@ function leadSource(b, req) {
   return { source: SOURCES.includes(src) ? src : 'contact', utm };
 }
 // Creates a lead or merges it into the same person's open lead (same email or phone in the last 30 days).
+// Every new lead (and every new message from an existing one) is also emailed to the owner, so nothing is lost even when
+// the free hosting plan wipes the database on a restart. Uses the same SMTP settings as proposals; silent when not set.
+const MAILER = require('./lib/mailer');
+function leadAlert(q, merged, input) {
+  const to = process.env.LEAD_ALERT_EMAIL || process.env.SMTP_USER; if (!MAILER.configured() || !to) return;
+  const g = q.lead || {}, line = (k, v) => (v ? `${k}: ${v}\n` : '');
+  const text = `${merged ? 'Existing lead sent a new message' : 'New lead'} on the website (${input.source || q.source}).\n\n` +
+    line('Ref', q.ref) + line('Name', q.name) + line('Email', q.email) + line('Phone', q.phone) + line('Company', q.company) + line('Type', q.kind) +
+    line('Service', q.service) + line('Sector', q.sector) + line('Budget', q.budget) + line('Timeline', q.timeline) + line('Preferred time', q.preferredTime) +
+    line('Lead score', g.score != null ? `${g.score} (${g.grade || ''})` : '') + line('Country / time zone', (q.utm && q.utm.country) || '') +
+    `\nMessage:\n${(merged ? input.message : q.message) || '(none)'}\n\nOpen it: ${(process.env.SITE_URL || '').replace(/\/$/, '')}/portal/admin.html#inquiries\n`;
+  MAILER.sendMail({ to, subject: `${merged ? 'Lead update' : 'New lead'}: ${q.name}${q.company ? ' (' + q.company + ')' : ''} - ${q.service || q.kind}`, text }).catch(e => console.warn('[lead alert]', e.message));
+}
 function saveLead(input, req, actor = null) {
   const v = db.visitors.find(x => x.id === (input.visitorId || cookies(req).vid)) || (input.email && db.visitors.find(x => x.email === input.email)) || null;
   const sector = input.sector && LEADS.sectorById(input.sector) ? input.sector : (LEADS.sectorOfService(input.service) || LEADS.detectSector(`${input.service || ''} ${input.message || ''}`));
@@ -893,6 +908,7 @@ function saveLead(input, req, actor = null) {
     same.lead = LEADS.analyzeLead(same, v); save();
     logEvent('lead.merged', { inquiryId: same.id, name: same.name, score: same.lead.score, grade: same.lead.grade, source: input.source }, actor, req);
     broadcast({ kind: 'lead', id: same.id, grade: same.lead.grade }, u => u.role === 'admin' || (u.id === same.assignedTo));
+    if (input.message) leadAlert(same, true, input);
     return { q: same, merged: true };
   }
   const q = { id: id('q_'), ref: 'L-' + crypto.randomBytes(3).toString('hex').toUpperCase(), kind: input.kind || 'message', name: input.name || (v ? v.name : 'Website visitor'),
@@ -904,6 +920,7 @@ function saveLead(input, req, actor = null) {
   db.inquiries.push(q); save();
   logEvent('inquiry.created', { inquiryId: q.id, kind: q.kind, name: q.name, service: q.service, sector: q.sector, score: q.lead.score, grade: q.lead.grade, source: q.source }, actor, req);
   broadcast({ kind: 'lead', id: q.id, grade: q.lead.grade, name: q.name }, u => u.role === 'admin');
+  leadAlert(q, false, input);
   return { q, merged: false };
 }
 route('GET', '/api/sectors', (req, res) => ok(res, { sectors: LEADS.SECTORS.map(({ match, ...s }) => s), budgets: LEADS.BUDGETS, timelines: LEADS.TIMELINES }));

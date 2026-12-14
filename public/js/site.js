@@ -85,7 +85,7 @@ function footer() {
       <div class="foot-brand"><a class="brand" href="/"><span class="brand-mark">${esc(SITE.mark)}</span><span>${esc(SITE.brand)}</span></a>
         <p data-i18n="footer.tagline"></p><div class="foot-socials">${social}</div></div>
       <nav class="foot-col" aria-labelledby="fc-company"><h2 id="fc-company" data-i18n="footer.company"></h2>
-        ${PAGES.map(([href, key]) => `<a href="${href}" data-i18n="${key}"></a>`).join('')}</nav>
+        ${PAGES.map(([href, key]) => `<a href="${href}" data-i18n="${key}"></a>`).join('')}<a href="/hire/">Worldwide clients</a></nav>
       <nav class="foot-col" aria-labelledby="fc-services"><h2 id="fc-services" data-i18n="footer.services"></h2>
         ${SERVICE_LINKS.map(k => `<a href="/services.html" data-i18n="${k}"></a>`).join('')}</nav>
       <div class="foot-col foot-contact"><h2 data-i18n="footer.contact"></h2>

@@ -339,7 +339,7 @@ function broadcast(payload, filter) {
 // ---------- helpers ----------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+  '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json',
   '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.mp3': 'audio/mpeg', '.wav': 'audio/wav',
   '.ogg': 'audio/ogg', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.woff2': 'font/woff2', '.txt': 'text/plain' };
 
@@ -435,7 +435,7 @@ function seoHead(file, base) {
   let out = `<link rel="canonical" href="${base}${rel}"><meta property="og:url" content="${base}${rel}"><meta property="og:image" content="${base}/img/og.png"><meta name="twitter:image" content="${base}/img/og.png">`;
   if (/[\\/](index|about)\.html$/.test(file)) {
     const team = (db.site && db.site.members || []).filter(m => m.visible !== false && /founder/i.test(m.role));
-    const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: c.brand || 'Abhi Developers', url: base + '/', logo: base + '/img/og.png', image: base + '/img/og.png',
+    const org = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: c.brand || 'Abhi Developers', url: base + '/', logo: base + '/img/icon-512.png', image: base + '/img/og.png',
       description: 'Websites, web and mobile apps, chatbots, AI agents and automations — designed, built and run by one team.',
       email: c.email || undefined, telephone: c.phone || undefined, address: c.address ? { '@type': 'PostalAddress', streetAddress: c.address } : undefined,
       founder: team.map(m => ({ '@type': 'Person', name: m.name, jobTitle: m.role })), sameAs: [c.github, c.linkedin, c.instagram].filter(Boolean),
@@ -538,6 +538,8 @@ async function renderHtml(file, base) { // version numbers on scripts, styles an
   html = html.replace(/https:\/\/fonts\.googleapis\.com\/css2\?family=Anton&family=Manrope:wght@400;500;600;700;800&[^"]*?&display=swap/g, 'https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap');
   // the main stylesheet goes inside the page: nothing blocks the first paint and there is no extra round trip
   html = html.replace('<link rel="stylesheet" href="/css/site.css">', () => { try { return `<style>${minCss(fs.readFileSync(path.join(PUBLIC, 'css', 'site.css'), 'utf8'))}</style>`; } catch { return '<link rel="stylesheet" href="/css/site.css">'; } });
+  // logo icons for every page: browser tab, iPhone/Android home screen and the installable-app manifest
+  html = html.replace('<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">', '<link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">');
   html = versionRefs(html);
   // Trusted Types policy + background stylesheets, right after the last async stylesheet link (before any module runs)
   const boot = TT_BOOT;

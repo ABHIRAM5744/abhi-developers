@@ -15,7 +15,7 @@ const SERVICES = [
 
 const REGIONS = [
   { slug: 'usa-canada', name: 'USA and Canada', short: 'US and Canadian',
-    title: 'Software development for US and Canadian businesses',
+    title: 'Software development for US and Canadian businesses', seoTitle: 'Software development for the US and Canada',
     lede: 'A founder-led studio in India that builds websites, apps, AI agents and automations for businesses in the United States and Canada, with your mornings covered for live calls.',
     hours: 'Live calls in your morning: 8 to 11 a.m. Eastern (5 to 8 a.m. Pacific) overlaps with our evening in India. Work continues while you sleep, so updates are waiting when you start your day.',
     privacy: 'We build with privacy laws such as the CCPA/CPRA in mind: clear consent on forms, only the data you need, encryption and access control by default. We sign an NDA before you share anything confidential.',
@@ -31,7 +31,7 @@ const REGIONS = [
     extra: 'Plain-English updates, weekly demos in your client portal, and the same people from first call to launch and support.',
     tz: 'Europe/London' },
   { slug: 'europe', name: 'Europe', short: 'European',
-    title: 'Software development for businesses in Europe',
+    title: 'Software development for businesses in Europe', seoTitle: 'Software development for Europe',
     lede: 'A founder-led studio building websites, web and mobile apps, AI agents and automation for companies across the EU, with GDPR built into every project.',
     hours: 'Our working day overlaps with yours every morning: about 9 a.m. to 3 p.m. Central European Time.',
     privacy: 'GDPR by design: consent and lawful basis on every form, data minimisation, encryption at rest, access control, deletion on request, and a data processing agreement (DPA) when we process personal data for you.',
@@ -39,7 +39,7 @@ const REGIONS = [
     extra: 'Multilingual sites are part of what we do: this website itself runs in nine languages, including German, French and Spanish.',
     tz: 'Europe/Berlin' },
   { slug: 'australia', name: 'Australia and New Zealand', short: 'Australian and New Zealand',
-    title: 'Software development for Australian and New Zealand businesses',
+    title: 'Software development for Australian and New Zealand businesses', seoTitle: 'Software development for Australia and NZ',
     lede: 'Websites, apps, AI chatbots and automations for businesses in Australia and New Zealand, from a team whose morning is your afternoon.',
     hours: 'Your afternoon is our morning: from about 2 p.m. to 6 p.m. Sydney time we are online together, so questions are answered the same day.',
     privacy: 'We follow the Australian Privacy Principles and New Zealand Privacy Act 2020 in what we build: consent on forms, only the data you need, encryption and access control.',
@@ -47,7 +47,7 @@ const REGIONS = [
     extra: 'Weekly demos and progress in your own client portal, so you always know where the project stands.',
     tz: 'Australia/Sydney' },
   { slug: 'uae-gulf', name: 'UAE and the Gulf', short: 'UAE and Gulf',
-    title: 'Software development for businesses in the UAE and the Gulf',
+    title: 'Software development for businesses in the UAE and the Gulf', seoTitle: 'Software development for the UAE and Gulf',
     lede: 'Bilingual English and Arabic websites, apps, AI agents and IT security for companies in the UAE, Saudi Arabia, Qatar, Oman, Bahrain and Kuwait, from a founder who has worked on-site in Abu Dhabi.',
     hours: 'Almost the same working day: India is only 1.5 hours ahead of the UAE, so we are online through your whole business day.',
     privacy: 'Built with the UAE Personal Data Protection Law and Saudi PDPL in mind: consent, data minimisation, encryption and access control, plus security hardening and monitoring.',
@@ -55,7 +55,7 @@ const REGIONS = [
     extra: 'Experience in the region: we built and maintain the bilingual English/Arabic website and IT security for Red Sea Eagle Electromechanical Contracting in Abu Dhabi, and every site we build can run right-to-left in Arabic.',
     tz: 'Asia/Dubai' },
   { slug: 'india', name: 'India', short: 'Indian',
-    title: 'Website, app and AI development for businesses in India',
+    title: 'Website, app and AI development for businesses in India', seoTitle: 'Website, app and AI development in India',
     lede: 'Websites, web and mobile apps, WhatsApp chatbots, AI agents and automation for Indian businesses, with clear written quotes and the same team from start to finish.',
     hours: 'Same time zone: we work your hours, and calls in English, Telugu or Hindi are easy to arrange.',
     privacy: 'Built for the Digital Personal Data Protection Act, 2023: consent notices, purpose-limited data, encryption and access control.',
@@ -103,7 +103,7 @@ fs.mkdirSync(OUT, { recursive: true });
 for (const r of REGIONS) {
   const ld = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: 'Abhi Developers', description: r.lede, areaServed: r.name,
     serviceType: SERVICES.map(s => s[0]), url: `/hire/${r.slug}` };
-  const html = head(r.title, r.lede, `/hire/${r.slug}`) +
+  const html = head(r.seoTitle || r.title, r.lede, `/hire/${r.slug}`) +
 `<header class="page-head wrap"><div><p class="lede" style="margin:0 0 .5rem"><a href="/hire/">Work with us from anywhere</a> / ${esc(r.name)}</p><h1>${esc(r.title)}</h1><p class="lede">${esc(r.lede)}</p></div></header>
 <section class="block band-ink" aria-labelledby="h-why"><div class="wrap"><h2 id="h-why" style="color:var(--taxi)">Working together from ${esc(r.name)}</h2>
   <ul class="values">

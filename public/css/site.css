@@ -490,13 +490,14 @@ main > section.block, main > section.tagline { content-visibility: auto; contain
 /* ===== Loading screen ===== */
 .loader { --ld-appear: .45s; position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; pointer-events: none; opacity: 0; animation: ld-appear .2s var(--ld-appear) forwards, ld-safety .01s 7s forwards; }
 html.quick-load .loader { --ld-appear: .25s; }
+html:not(.quick-load) .loader { --ld-appear: 0s; } /* first page of a visit: the logo intro shows straight away */
 @keyframes ld-appear { to { opacity: 1; } }
 .ld-curtain { position: absolute; inset: 0; background: #0a0a0a; transition: transform .45s cubic-bezier(.76,0,.24,1); }
 .ld-curtain::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: var(--taxi); }
 .ld-inner { position: relative; display: grid; justify-items: center; gap: 1.1rem; color: #fff; transition: opacity .45s, transform .6s cubic-bezier(.76,0,.24,1); }
 .ld-mark { width: 92px; height: 92px; }
 .ld-box { fill: none; stroke: var(--taxi); stroke-width: 6; stroke-dasharray: 420; stroke-dashoffset: 420; animation: ld-draw .7s cubic-bezier(.22,1,.36,1) .5s forwards, ld-fill .35s 1.05s forwards; }
-.ld-ad { font: 400 46px Anton, Impact, sans-serif; fill: #000; opacity: 0; animation: ld-in .3s 1.1s forwards; }
+.ld-ad { fill: #000; opacity: 0; animation: ld-in .3s 1.1s forwards; }
 .ld-word { display: flex; gap: .02em; font: 400 clamp(1.6rem, 4vw, 2.6rem)/1 Anton, Impact, sans-serif; letter-spacing: .01em; overflow: hidden; padding-bottom: .08em; }
 .ld-word span { display: inline-block; transform: translateY(110%); animation: ld-rise .7s cubic-bezier(.22,1,.36,1) forwards; animation-delay: calc(.55s + var(--i) * 22ms); }
 .ld-word .sp { width: .28em; }

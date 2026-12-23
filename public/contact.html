@@ -12,6 +12,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" data-async-css><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap"></noscript>
 <link rel="modulepreload" href="/js/site.js"><link rel="modulepreload" href="/js/i18n.js">
 <link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/a3.css">
 <link rel="preload" as="style" href="/css/showcase.css" data-async-css><noscript><link rel="stylesheet" href="/css/showcase.css"></noscript>
 <script>(function(h){h.classList.add("is-loading");try{if(sessionStorage.getItem("ad.loaded"))h.classList.add("quick-load");var p=localStorage.getItem("ad.palette"),t=localStorage.getItem("ad.theme");if(p)h.dataset.palette=p;if(t)h.dataset.theme=t}catch(e){}})(document.documentElement)</script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Abhi Developers"><meta property="og:title" content="Contact — Abhi Developers"><meta property="og:description" content="Contact Abhi Developers about a website, app, chatbot or AI agent. Send a message or request a call to get a clear plan and price."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Contact — Abhi Developers"><meta name="twitter:description" content="Contact Abhi Developers about a website, app, chatbot or AI agent. Send a message or request a call to get a clear plan and price.">
@@ -30,39 +31,39 @@
 <header class="site-header"></header>
 
 <main id="main">
-<header class="page-head wrap has-3d"><div><h1 data-i18n="contact.title">Contact</h1><p class="lede" data-i18n="contact.sub">Tell us what you want to build. You can also request a call back.</p></div><canvas class="mini3d" data-3d="globe" aria-hidden="true"></canvas></header>
-<section class="block" style="padding-top:1rem"><div class="wrap contact-grid">
-  <aside class="contact-card halftone" style="background-color:#000">
-    <div><span data-i18n="contact.mail">Email</span><a id="c-mail"></a></div>
-    <div><span data-i18n="contact.phone">Phone</span><a id="c-phone"></a></div>
-    <div><span>WhatsApp</span><a id="c-wa" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
-    <p style="color:#bbb;margin:0" data-i18n="home.ctaSub">Send a message or book a call. We reply within one working day.</p>
-  </aside>
-  <form class="form contact-form" id="contact-form" novalidate toolname="send_enquiry" tooldescription="Send a question or project enquiry to Abhi Developers, a software studio in India that builds websites, web and mobile apps, chatbots, AI agents, automation and security work. The team replies by email or phone within one working day. The person must review and press Send.">
-    <div class="seg" role="radiogroup" aria-label="Contact type">
-      <button type="button" role="radio" aria-checked="true" data-kind="message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg><span data-i18n="contact.send">Send message</span></button>
-      <button type="button" role="radio" aria-checked="false" data-kind="call" id="call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span data-i18n="contact.call">Request a call</span></button>
-    </div>
-    <fieldset class="fs"><legend data-i18n="contact.details">Your details</legend>
-      <div class="row"><label><span data-i18n="form.name">Full name</span><input name="name" required autocomplete="name" toolparamdescription="Full name of the person sending the enquiry"></label><label><span data-i18n="form.email">Email</span><input name="email" type="email" required autocomplete="email" toolparamdescription="Email address where the team should reply"></label></div>
-      <div class="row"><label><span data-i18n="form.phone">Phone</span><input name="phone" type="tel" autocomplete="tel" toolparamdescription="Optional phone or WhatsApp number with country code, for example +91 98765 43210"></label><label><span data-i18n="form.company">Company (optional)</span><input name="company" autocomplete="organization" toolparamdescription="Optional company or organisation name"></label></div>
-      <label class="call-only" hidden><span data-i18n="form.time">Best time to call</span><input name="preferredTime" toolparamdescription="Only for call requests: the best day and time to call, in IST" placeholder="Mon–Fri, 10:00–18:00 IST"></label>
-    </fieldset>
-    <fieldset class="fs"><legend data-i18n="contact.project">Your project</legend>
-      <div class="row"><label><span data-i18n="form.service">Service</span><select name="service" id="svc" toolparamdescription="The kind of work needed (website, app, chatbot, AI agent, automation, 3D, security or integrations)"></select></label><label><span data-i18n="form.budget">Budget</span><select name="budget" id="bud" toolparamdescription="Approximate budget range in Indian rupees"></select></label></div>
-      <label><span data-i18n="form.message">What do you want to build?</span><textarea name="message" rows="5" maxlength="4000" toolparamdescription="What should be built, who it is for, and any deadline. Plain language is fine." data-i18n-ph="contact.hint" placeholder="What should it do, who is it for, and is there a deadline?"></textarea><small class="char-count" aria-live="polite"><span id="mc">0</span> / 4000</small></label>
-    </fieldset>
-    <p class="form-error" aria-live="polite"></p>
-    <div class="form-foot"><p class="form-note" data-i18n="contact.note">We only use your details to reply to you. No spam, no sharing.</p><button class="btn btn-ink" type="submit" id="send" data-i18n="contact.send">Send message</button></div>
-  </form>
+<section class="a3-hero"><div class="a3-wrap a3-simple"><div><h1 class="a3-h1" style="margin-bottom:14px" data-i18n="contact.title">Contact</h1><p class="a3-lede" data-i18n="contact.sub">Tell us what you want to build. You can also request a call back.</p></div><span class="a3-spinlogo a3-spin" aria-hidden="true"><span><svg viewBox="8 17 48 30" width="40" height="25" aria-hidden="true"><g fill="#000" fill-rule="evenodd"><path d="M10 45 L18.2 19 H23.8 L32 45 H25.6 L24.1 40 H17.9 L16.4 45 Z M19.63 34.5 H22.37 L21 30.15 Z"/><path d="M35 19 H41 A13 13 0 0 1 41 45 H35 Z M41.4 25.4 H41 A6.6 6.6 0 0 1 41 38.6 H41.4 Z"/></g></svg></span></span></div><div class="hazard" aria-hidden="true"></div></section>
+<section class="block"><div class="a3-wrap a3-two">
+<div class="a3-col" style="gap:16px">
+  <a class="a3-card a3-ccard a3-lift" id="c-mail-card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span><strong data-i18n="contact.mail">Email</strong><span id="c-mail"></span></span></a>
+  <a class="a3-card a3-ccard a3-lift" id="c-phone-card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></span><span><strong data-i18n="contact.phone">Phone</strong><span id="c-phone"></span></span></a>
+  <a class="a3-card a3-ccard a3-lift ink" id="c-wa" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 1.8 3.8 4 4.6"/></svg></span><span><strong>WhatsApp</strong><span>Chat on WhatsApp</span></span></a>
+  <p style="margin:6px 0 0;font-weight:700" data-i18n="home.ctaSub">Send a message or book a call. We reply within one working day.</p>
+</div>
+<form class="a3-card contact-form" id="contact-form" novalidate style="padding:34px;display:flex;flex-direction:column;gap:20px;min-width:0" toolname="send_enquiry" tooldescription="Send a question or project enquiry to Abhi Developers, a software studio in India that builds websites, web and mobile apps, chatbots, AI agents, automation and security work. The team replies by email or phone within one working day. The person must review and press Send.">
+  <div class="a3-seg" role="radiogroup" aria-label="Contact type"><button type="button" role="radio" aria-checked="true" data-kind="message"><span data-i18n="contact.send">Send message</span></button><button type="button" role="radio" aria-checked="false" data-kind="call" id="call"><span data-i18n="contact.call">Request a call</span></button></div>
+  <div class="a3-row">
+    <label class="a3-lbl"><span data-i18n="form.name">Full name</span><input class="a3-field" name="name" required autocomplete="name" toolparamdescription="Full name of the person sending the enquiry"></label>
+    <label class="a3-lbl"><span data-i18n="form.email">Email</span><input class="a3-field" name="email" type="email" required autocomplete="email" toolparamdescription="Email address where the team should reply"></label>
+    <label class="a3-lbl"><span data-i18n="form.phone">Phone</span><input class="a3-field" name="phone" type="tel" autocomplete="tel" toolparamdescription="Optional phone or WhatsApp number with country code, for example +91 98765 43210"></label>
+    <label class="a3-lbl"><span data-i18n="form.company">Company (optional)</span><input class="a3-field" name="company" autocomplete="organization" toolparamdescription="Optional company or organisation name"></label>
+  </div>
+  <label class="a3-lbl call-only" hidden><span data-i18n="form.time">Best time to call</span><input class="a3-field" name="preferredTime" toolparamdescription="Only for call requests: the best day and time to call, in IST" placeholder="Mon–Fri, 10:00–18:00 IST"></label>
+  <div class="a3-row">
+    <label class="a3-lbl"><span data-i18n="form.service">Service</span><select class="a3-field" name="service" id="svc" toolparamdescription="The kind of work needed (website, app, chatbot, AI agent, automation, 3D, security or integrations)"></select></label>
+    <label class="a3-lbl"><span data-i18n="form.budget">Budget</span><select class="a3-field" name="budget" id="bud" toolparamdescription="Approximate budget range in Indian rupees"></select></label>
+  </div>
+  <label class="a3-lbl"><span data-i18n="form.message">What do you want to build?</span><textarea class="a3-field" name="message" rows="5" maxlength="4000" toolparamdescription="What should be built, who it is for, and any deadline. Plain language is fine." data-i18n-ph="contact.hint" placeholder="What should it do, who is it for, and is there a deadline?"></textarea><small class="a3-muted" style="align-self:flex-end;font-weight:700" aria-live="polite"><span id="mc">0</span> / 4000</small></label>
+  <p class="form-error" aria-live="polite"></p>
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px"><p class="a3-muted" style="margin:0;font-size:14px" data-i18n="contact.note">We only use your details to reply to you. No spam, no sharing.</p><button class="a3-btn a3-btn-dark on-card" type="submit" id="send" data-i18n="contact.send">Send message</button></div>
+</form>
 </div></section>
 </main>
 <script type="module">
 import { boot, api, toast } from '/js/site.js';
 import { SITE } from '/js/site-config.js';
 import { t } from '/js/i18n.js';
-const m = document.getElementById('c-mail'); m.textContent = SITE.email; m.href = 'mailto:' + SITE.email;
-const p = document.getElementById('c-phone'); p.textContent = SITE.phone; p.href = 'tel:' + SITE.phoneHref;
+document.getElementById('c-mail').textContent = SITE.email; document.getElementById('c-mail-card').href = 'mailto:' + SITE.email;
+document.getElementById('c-phone').textContent = SITE.phone; document.getElementById('c-phone-card').href = 'tel:' + SITE.phoneHref;
 document.getElementById('c-wa').href = SITE.whatsapp;
 document.getElementById('svc').innerHTML = SITE.services.map(s => `<option>${s}</option>`).join('');
 document.getElementById('bud').innerHTML = SITE.budgets.map(s => `<option>${s}</option>`).join('');

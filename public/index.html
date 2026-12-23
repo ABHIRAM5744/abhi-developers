@@ -12,6 +12,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" data-async-css><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap"></noscript>
 <link rel="modulepreload" href="/js/site.js"><link rel="modulepreload" href="/js/i18n.js">
 <link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/a3.css">
 <link rel="preload" as="style" href="/css/showcase.css" data-async-css><noscript><link rel="stylesheet" href="/css/showcase.css"></noscript>
 <script>(function(h){h.classList.add("is-loading");try{if(sessionStorage.getItem("ad.loaded"))h.classList.add("quick-load");var p=localStorage.getItem("ad.palette"),t=localStorage.getItem("ad.theme");if(p)h.dataset.palette=p;if(t)h.dataset.theme=t}catch(e){}})(document.documentElement)</script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Abhi Developers"><meta property="og:title" content="Abhi Developers — Websites, apps, chatbots and AI agents"><meta property="og:description" content="Freelance product studio: websites, web and mobile apps, chatbots, AI agents, automation and 3D experiences."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Abhi Developers — Websites, apps, chatbots and AI agents"><meta name="twitter:description" content="Freelance product studio: websites, web and mobile apps, chatbots, AI agents, automation and 3D experiences.">
@@ -23,8 +24,7 @@
   "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js"
 } }
 </script>
-<link rel="preload" as="image" href="/img/hero-poster.webp" type="image/webp" media="(min-width: 700px)" fetchpriority="high">
-<link rel="preload" as="image" href="/img/hero-poster-m.webp" type="image/webp" media="(max-width: 699px)" fetchpriority="high">
+<link rel="preload" as="image" href="/img/hero-bg-poster.jpg" fetchpriority="high">
 </head>
 <body>
 <div class="loader" id="loader" aria-hidden="true"><div class="ld-curtain"></div><div class="ld-inner"><svg class="ld-mark" viewBox="0 0 120 120"><rect class="ld-box" x="6" y="6" width="108" height="108" rx="26"/><g class="ld-ad" fill-rule="evenodd" transform="translate(2.143 2.143) scale(1.9286) translate(-1 -2)"><path d="M10 45 L18.2 19 H23.8 L32 45 H25.6 L24.1 40 H17.9 L16.4 45 Z M19.63 34.5 H22.37 L21 30.15 Z"/><path d="M35 19 H41 A13 13 0 0 1 41 45 H35 Z M41.4 25.4 H41 A6.6 6.6 0 0 1 41 38.6 H41.4 Z"/></g></svg><div class="ld-word"><span style="--i:0">A</span><span style="--i:1">b</span><span style="--i:2">h</span><span style="--i:3">i</span><span style="--i:4" class=sp>&nbsp;</span><span style="--i:5">D</span><span style="--i:6">e</span><span style="--i:7">v</span><span style="--i:8">e</span><span style="--i:9">l</span><span style="--i:10">o</span><span style="--i:11">p</span><span style="--i:12">e</span><span style="--i:13">r</span><span style="--i:14">s</span></div><div class="ld-bar"><i></i></div><div class="ld-pct">0</div></div></div>
@@ -32,16 +32,36 @@
 <header class="site-header"></header>
 
 <main id="main">
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero-fallback" aria-hidden="true"></div>
-  <canvas class="hero-canvas hero-still" id="hero-still" aria-hidden="true"></canvas>
-  <canvas class="hero-canvas" id="hero-canvas" aria-label="An animated 3D core with orbiting service icons" role="img"></canvas>
-  <div class="wrap hero-copy">
-    <h1 id="hero-title" data-i18n="hero.title">Tell us the idea. We ship it.</h1>
-    <p class="lede" data-i18n="hero.sub">Websites, apps, chatbots, AI agents and automations — designed, built and deployed by one small team you can talk to directly.</p>
-    <div class="hero-actions">
-      <a class="btn btn-taxi" href="/contact.html" data-i18n="hero.cta1" data-track="hero.start" data-track-type="cta">Start a project</a>
-      <a class="btn" href="/projects.html" data-i18n="hero.cta2" data-track="hero.work" data-track-type="cta">See our work</a>
+<section class="a3-hero" aria-labelledby="hero-title">
+  <video class="a3-bgv" data-src="/video/hero-bg-loop.mp4" poster="/img/hero-bg-poster.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+  <div class="a3-wrap a3-grid">
+    <div class="a3-col">
+      <div class="a3-logo3d" role="img" aria-label="AD logo"><div class="a3-sway"><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i class="ink" style="--n:13"></i><i class="ink" style="--n:14"></i>
+        <div class="face"><svg viewBox="8 17 48 30" width="112" height="70" aria-hidden="true"><g fill="#000" fill-rule="evenodd"><path d="M10 45 L18.2 19 H23.8 L32 45 H25.6 L24.1 40 H17.9 L16.4 45 Z M19.63 34.5 H22.37 L21 30.15 Z"/><path d="M35 19 H41 A13 13 0 0 1 41 45 H35 Z M41.4 25.4 H41 A6.6 6.6 0 0 1 41 38.6 H41.4 Z"/></g></svg></div></div></div>
+      <h1 id="hero-title" class="a3-h1" style="font-size:clamp(58px,7.5vw,116px);line-height:.88" data-i18n="hero.title">Tell us the idea. We ship it.</h1>
+      <p class="a3-lede a3-r2">Two brothers, one team: websites, apps, chatbots and AI agents built and looked after by the people you talk to.</p>
+      <div class="a3-r3" style="display:flex;flex-wrap:wrap;gap:14px"><a class="a3-btn a3-btn-dark" href="/start.html" data-track="hero.start" data-track-type="cta">Start with your idea</a><a class="a3-btn a3-btn-light" href="/projects.html" data-track="hero.work" data-track-type="cta">See <span class="a3-count">20</span> projects</a></div>
+    </div>
+    <div id="a3-stage">
+      <div class="a3-floor" aria-hidden="true"></div>
+      <div id="a3-stage-in">
+        <a class="a3-scard" data-k="p0" href="/projects.html" hidden><img alt="" decoding="async"><span class="cap"><strong></strong><span class="a3-chip" style="background:var(--taxi)"></span></span></a>
+        <a class="a3-scard" data-k="p1" href="/projects.html" hidden><img alt="" decoding="async"><span class="cap"><strong></strong><span class="a3-chip" style="background:var(--taxi)"></span></span></a>
+        <button class="a3-scard" data-k="live" type="button" aria-label="Live build demo">
+          <span class="lb-top"><span class="d1"></span><span class="d2"></span><span id="lb-domain">smiledental.ae</span></span>
+          <span class="lb-body">
+            <span class="lb-say"><span id="lb-typed"></span><span class="a3-caret"></span></span>
+            <span id="lb-built" hidden style="flex-direction:column;gap:12px">
+              <span class="lb-site a3-pop"><span id="lb-brand">Smile Dental</span><span class="lb-tiles"><span id="lb-tile"></span><span style="display:grid;gap:10px"><span style="height:32px;border-radius:8px;background:#F1F1EE"></span><span style="height:32px;border-radius:8px;background:#000"></span></span></span></span>
+              <span id="lb-tags" class="a3-pop" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+            </span>
+            <span class="lb-steps"><span class="lbl"><span>Talk</span><span>Plan</span><span>Build</span><span id="lb-launch">Launch</span></span><span class="lb-track"><span id="lb-bar"></span></span></span>
+          </span>
+        </button>
+      </div>
+      <svg class="a3-badge a3-spin" viewBox="0 0 200 200" width="140" height="140" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#000"/><defs><path id="a3ring" d="M100,100 m-70,0 a70,70 0 1,1 140,0 a70,70 0 1,1 -140,0"/></defs><text style="fill:var(--taxi);font:800 19px Manrope,sans-serif;letter-spacing:3px"><textPath href="#a3ring">CEH CERTIFIED • SECURITY BUILT IN • </textPath></text><text x="100" y="114" text-anchor="middle" fill="#FFFFFF" style="font:400 40px Anton,sans-serif">AD</text></svg>
+      <span class="a3-sticker s1 a3-bob"><span class="a3-count">20</span> projects shipped</span>
+      <span class="a3-sticker s2 a3-bob2">Lighthouse 100</span>
     </div>
   </div>
   <div class="hazard" aria-hidden="true"></div>
@@ -65,6 +85,14 @@
   <div class="wrap">
     <div class="section-head" style="grid-template-columns:1fr auto;align-items:end"><h2 data-i18n="home.workTitle">Recent work</h2><a class="btn btn-sm" href="/projects.html" data-i18n="proj.back">All projects</a></div>
     <div class="project-grid" id="featured"><div class="spinner" aria-label="Loading"></div></div>
+  </div>
+</section>
+
+<section class="a3-core" aria-labelledby="core-title">
+  <canvas id="a3-core" aria-label="An animated 3D core with orbiting service icons" role="img"></canvas>
+  <div class="a3-wrap">
+    <h2 id="core-title" class="a3-h2">One team. Every layer.</h2>
+    <p data-a3rv>Design, code, AI, security and hosting meet in one core. Move your mouse over it, and click the core.</p>
   </div>
 </section>
 
@@ -120,34 +148,33 @@
 <script type="module">
 import { boot, api, projectCard } from '/js/site.js';
 import { applyI18n } from '/js/i18n.js';
-// still picture of the 3D scene, drawn at once so the hero never looks empty; the live 3D replaces it
-(function still() {
-  const c = document.getElementById('hero-still'); if (!c || document.documentElement.dataset.palette) return;
-  const img = new Image(); img.decoding = 'async';
-  img.src = matchMedia('(max-width: 699px)').matches ? '/img/hero-poster-m.webp' : '/img/hero-poster.webp';
-  const draw = () => { const r = c.getBoundingClientRect(), d = 1; /* a soft still picture: screen pixels are enough */ c.width = Math.round(r.width * d); c.height = Math.round(r.height * d);
-    const s = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
-    const g = c.getContext('2d'); g.fillStyle = '#050608'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h); };
-  img.decode().then(() => { draw(); addEventListener('resize', draw, { passive: true }); }).catch(() => {});
-})();
+import { homeStage, reveal, deal } from '/js/a3.js';
+homeStage(); reveal();
 await boot();
-const box = document.getElementById('featured');
+const box = document.getElementById('featured'); deal(box);
+// the two project cards on the hero stage and the project counts
+function stage(all) {
+  document.querySelectorAll('.a3-count').forEach(el => { el.textContent = all.length; });
+  const withImg = all.filter(p => p.thumb || p.poster || (p.images && p.images[0])), pick = (withImg.filter(p => p.featured).length >= 2 ? withImg.filter(p => p.featured) : withImg).slice(0, 2);
+  pick.forEach((p, i) => { const c = document.querySelector('.a3-scard[data-k="p' + i + '"]'); if (!c) return;
+    c.href = '/project.html?id=' + encodeURIComponent(p.id); c.querySelector('img').src = p.thumb || p.poster || p.images[0];
+    c.querySelector('strong').textContent = String(p.title).split(' — ')[0].split(' - ')[0]; c.querySelector('.a3-chip').textContent = (p.tags || [''])[0] || 'Project'; c.hidden = false; });
+}
 async function load() {
   try {
-    let list = await api('/api/projects?featured=1'); if (!list.length) list = await api('/api/projects');
+    const all = await api('/api/projects'); stage(all);
+    let list = all.filter(p => p.featured); if (!list.length) list = all;
     box.innerHTML = list.slice(0, 3).map(projectCard).join('') || '<p class="empty" data-i18n="projects.empty"></p>'; applyI18n(box);
   } catch { box.innerHTML = '<p class="empty" data-i18n="toast.error"></p>'; applyI18n(box); }
 }
 load(); addEventListener('langchange', load);
 // the demos below the first screen are built when the visitor gets near them
-const near = (el, fn) => { if (!el) return; const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(el); } }, { rootMargin: '900px 0px' }); io.observe(el); };
+const near = (el, fn, m = '900px 0px') => { if (!el) return; const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(el); } }, { rootMargin: m }); io.observe(el); };
 near(document.getElementById('showcase'), el => import('/js/showcase.js').then(m => m.initShowcase(el)).catch(e => console.warn('[showcase]', e.message)));
 near(document.getElementById('security-model'), el => import('/js/security3d.js').then(m => m.initSecurity(el)).catch(e => console.warn('[security]', e.message)));
-const afterLoader = import('/js/loader.js').then(m => m.finished); // resolves even if the loader already left
-// The live 3D starts on the visitor's first touch, key, wheel or mouse move (a still picture of it shows until then),
-// so the page is usable straight away even on slow phones.
-const engaged = new Promise(r => { const ev = ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart']; const go = () => { ev.forEach(e => removeEventListener(e, go, true)); r(); }; ev.forEach(e => addEventListener(e, go, { capture: true, passive: true })); });
-Promise.all([afterLoader, engaged]).then(() => import('/js/hero3d.js')).then(m => requestAnimationFrame(() => m.initHero(document.getElementById('hero-canvas')))).catch(e => { console.warn('3D hero unavailable:', e.message); });
+// the 3D core (the old hero) starts when its section comes near, after the loader has gone
+const afterLoader = import('/js/loader.js').then(m => m.finished);
+near(document.getElementById('a3-core'), c => afterLoader.then(() => import('/js/hero3d.js')).then(m => requestAnimationFrame(() => m.initHero(c))).catch(e => console.warn('3D core unavailable:', e.message)), '400px 0px');
 </script>
 </body>
 </html>

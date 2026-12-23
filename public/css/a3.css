@@ -1,0 +1,204 @@
+/* A3 parts (new design) inside the main site. Every colour comes from the site theme:
+   --taxi is the chosen palette accent; light/dark swap the card, line and shadow tokens below. */
+:root { --a3-line: #000; --a3-sh: #000; --a3-card: #fff; --a3-cardfg: #000; --a3-muted: #4A4D55;
+  --a3-soft: color-mix(in srgb, var(--taxi) 16%, #fff); }
+:root[data-theme="dark"] { --a3-line: #F1F1F1; --a3-sh: var(--taxi); --a3-card: var(--surface); --a3-cardfg: var(--fg); --a3-muted: var(--muted);
+  --a3-soft: color-mix(in srgb, var(--taxi) 14%, var(--surface)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --a3-line: #F1F1F1; --a3-sh: var(--taxi); --a3-card: var(--surface); --a3-cardfg: var(--fg); --a3-muted: var(--muted);
+  --a3-soft: color-mix(in srgb, var(--taxi) 14%, var(--surface)); } }
+
+.a3-wrap { width: min(100% - 2.5rem, 1280px); margin-inline: auto; }
+.a3-anton { font-family: var(--display); font-weight: 400; }
+.a3-h1 { margin: 0; font: 400 clamp(56px, 8vw, 120px)/.9 var(--display); }
+.a3-h2 { margin: 0; font: 400 clamp(40px, 5vw, 64px)/1 var(--display); }
+.a3-lede { margin: 0; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; font-weight: 600; max-width: 620px; }
+.a3-muted { color: var(--a3-muted); }
+
+/* hero band: always the accent colour with black ink, in every mode */
+.a3-hero { --a3-line: #000; --a3-sh: #000; --a3-card: #fff; --a3-cardfg: #000; --a3-muted: #2C2E33; --a3-soft: color-mix(in srgb, var(--taxi) 16%, #fff);
+  position: relative; background: var(--taxi); color: #000; border-bottom: 3px solid #000; overflow: hidden; isolation: isolate; }
+.a3-hero a:not(.a3-btn) { color: #000; }
+.a3-hero .a3-bgv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+:root[data-palette] .a3-hero .a3-bgv { display: none; } /* the video is yellow: other palettes get a plain accent gradient */
+:root[data-palette] .a3-hero { background: radial-gradient(120% 90% at 80% 20%, color-mix(in srgb, var(--taxi) 70%, #fff), var(--taxi) 55%, color-mix(in srgb, var(--taxi) 82%, #000)); }
+.a3-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 40px; align-items: center; padding-block: 36px 64px; }
+.a3-col { display: flex; flex-direction: column; gap: 20px; }
+.a3-simple { display: flex; flex-wrap: wrap; gap: 30px; align-items: end; justify-content: space-between; padding-block: clamp(40px, 6vw, 72px) 56px; }
+
+/* buttons */
+.a3-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 14px 26px; border: 2px solid #000; border-radius: 12px;
+  font: 800 17px var(--body); text-decoration: none; cursor: pointer; transition: transform .2s, box-shadow .2s; }
+.a3-btn-dark { background: #000; color: var(--taxi); box-shadow: 6px 6px 0 #fff; }
+.a3-btn-dark:hover { color: var(--taxi); transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #fff; }
+.a3-btn-dark.on-card { box-shadow: 6px 6px 0 var(--taxi); } .a3-btn-dark.on-card:hover { box-shadow: 8px 8px 0 var(--taxi); }
+.a3-btn-light { background: #fff; color: #000; box-shadow: 6px 6px 0 #000; }
+.a3-btn-light:hover { color: #000; transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #000; }
+.a3-btn[disabled] { opacity: .55; pointer-events: none; }
+.a3-chip { display: inline-block; padding: 5px 11px; border: 2px solid #000; border-radius: 999px; font: 800 12px var(--body); background: var(--a3-soft); color: #000; }
+
+/* cards */
+.a3-card { border: 3px solid var(--a3-line); border-radius: 20px; background: var(--a3-card); color: var(--a3-cardfg); box-shadow: 8px 8px 0 var(--a3-sh); }
+.a3-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 36px; align-items: start; }
+@media (max-width: 920px) { .a3-two { grid-template-columns: minmax(0, 1fr); } }
+@media (hover: hover) and (pointer: fine) { .a3-lift { transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s; }
+  .a3-lift:hover { transform: translate(-4px, -4px); box-shadow: 12px 12px 0 var(--a3-sh); } }
+
+/* forms */
+.a3-field { width: 100%; min-height: 50px; padding: 13px 15px; border: 2px solid var(--a3-line); border-radius: 12px; font: 600 16px var(--body); background: var(--a3-card); color: var(--a3-cardfg); }
+textarea.a3-field { resize: vertical; }
+.a3-lbl { display: flex; flex-direction: column; gap: 7px; font: 800 14px var(--body); }
+.a3-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; }
+.a3-seg { display: inline-flex; align-self: flex-start; border: 3px solid var(--a3-line); border-radius: 999px; overflow: hidden; }
+.a3-seg button { min-height: 48px; padding: 12px 22px; border: 0; font: 800 16px var(--body); cursor: pointer; background: var(--a3-card); color: var(--a3-cardfg); }
+.a3-seg button[aria-checked="true"], .a3-seg button[aria-selected="true"] { background: #000; color: var(--taxi); }
+:root[data-theme="dark"] .a3-seg button[aria-checked="true"] { background: var(--taxi); color: #000; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .a3-seg button[aria-checked="true"] { background: var(--taxi); color: #000; } }
+
+/* list buttons (regions) */
+.a3-tabbtn { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 58px; padding: 14px 18px; border: 3px solid var(--a3-line);
+  border-radius: 14px; font: 800 17px var(--body); text-align: left; cursor: pointer; background: var(--a3-card); color: var(--a3-cardfg); box-shadow: 4px 4px 0 var(--a3-sh); transition: transform .2s, box-shadow .2s, background .2s; }
+.a3-tabbtn[aria-selected="true"] { background: #000; color: var(--taxi); box-shadow: none; transform: translateX(8px); }
+:root[data-theme="dark"] .a3-tabbtn[aria-selected="true"] { background: var(--taxi); color: #000; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .a3-tabbtn[aria-selected="true"] { background: var(--taxi); color: #000; } }
+
+/* home: 3D logo, card stage, live build */
+.a3-logo3d { width: 190px; height: 190px; perspective: 700px; }
+.a3-logo3d > div { position: relative; width: 150px; height: 150px; margin: 20px; transform-style: preserve-3d; transform: rotateY(-24deg) rotateX(10deg); }
+.a3-logo3d i { position: absolute; inset: 0; border-radius: 30px; background: color-mix(in srgb, var(--taxi) calc(100% - var(--n) * 6%), #000); transform: translateZ(calc(var(--n) * -2.4px)); }
+.a3-logo3d i.ink { background: #000; }
+.a3-logo3d .face { position: absolute; inset: 0; border-radius: 30px; background: var(--taxi); border: 3px solid #000; display: grid; place-items: center; transform: translateZ(1px); box-shadow: inset 0 0 0 6px rgba(255,255,255,.25); }
+#a3-stage { position: relative; height: 620px; perspective: 1200px; }
+#a3-stage-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .2s ease-out; }
+.a3-scard { position: absolute; display: block; padding: 0; color: #000; text-decoration: none; background: #fff; border: 3px solid #000; border-radius: 18px; overflow: hidden; cursor: pointer;
+  font: inherit; text-align: left; transition: transform .35s, box-shadow .35s; -webkit-box-reflect: below 8px linear-gradient(transparent 72%, rgba(0,0,0,.22)); }
+.a3-scard img { width: 100%; aspect-ratio: 16/10; object-fit: cover; background: #F1F1EE; display: block; }
+.a3-scard .cap { padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.a3-floor { position: absolute; left: -15%; right: -15%; bottom: -30px; height: 360px; transform: perspective(700px) rotateX(70deg); transform-origin: 50% 100%;
+  background-image: linear-gradient(rgba(0,0,0,.4) 2px, transparent 2px), linear-gradient(90deg, rgba(0,0,0,.4) 2px, transparent 2px); background-size: 52px 52px;
+  -webkit-mask-image: linear-gradient(to top, #000 20%, transparent 95%); mask-image: linear-gradient(to top, #000 20%, transparent 95%); pointer-events: none; }
+.lb-top { display: flex; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 3px solid #000; background: #F4F4F1; }
+.lb-top .d1 { width: 12px; height: 12px; border-radius: 50%; background: #000; } .lb-top .d2 { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #000; }
+#lb-domain { flex: 1; margin-left: 10px; padding: 6px 12px; border: 2px solid #000; border-radius: 8px; font: 700 13px var(--body); background: #fff; }
+.lb-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; min-height: 330px; }
+.lb-say { align-self: flex-end; max-width: 88%; background: #000; color: #fff; padding: 12px 16px; border-radius: 16px 16px 4px 16px; font: 600 15px/1.45 var(--body); }
+#lb-built { display: flex; }
+.lb-site { border: 2px solid #000; border-radius: 14px; overflow: hidden; display: block; }
+#lb-brand { display: block; color: #fff; padding: 10px 14px; font: 400 20px var(--display); }
+.lb-tiles { padding: 12px; display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+#lb-tile { height: 74px; border-radius: 8px; opacity: .85; }
+.lb-steps { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.lb-steps .lbl { display: flex; justify-content: space-between; font: 800 13px var(--body); }
+.lb-track { height: 12px; border: 2px solid #000; border-radius: 999px; overflow: hidden; display: block; }
+#lb-bar { display: block; height: 100%; width: 0; background: #000; transition: width .2s; }
+.a3-badge { position: absolute; right: -10px; top: -20px; z-index: 5; }
+.a3-sticker { position: absolute; z-index: 5; padding: 12px 16px; border-radius: 999px; font: 800 15px var(--body); }
+.a3-sticker.s1 { left: 0; bottom: 6px; background: #fff; border: 2px solid #000; transform: rotate(-4deg); box-shadow: 3px 3px 0 #000; color: #000; }
+.a3-sticker.s2 { right: 2%; bottom: 0; background: #000; color: var(--taxi); transform: rotate(4deg); }
+@media (max-width: 640px) { #a3-stage { height: 680px; } .a3-sticker { font-size: 12px; padding: 8px 12px; } .a3-sticker.s1, .a3-sticker.s2 { bottom: -18px; } .a3-badge { width: 96px; height: 96px; } .a3-logo3d { width: 150px; height: 150px; } .a3-logo3d > div { width: 116px; height: 116px; margin: 17px; } }
+
+/* home: the 3D core section (the globe that used to be the hero) */
+.a3-core { position: relative; min-height: 620px; background: #050608 url(/img/hero-poster.webp) 70% 50% / cover no-repeat; color: #fff; overflow: hidden; isolation: isolate; }
+:root[data-palette] .a3-core { background-image: none; }
+.a3-core canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.a3-core::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.55) 38%, transparent 70%); }
+.a3-core .a3-wrap { position: relative; z-index: 2; min-height: 620px; display: flex; flex-direction: column; justify-content: center; gap: 16px; pointer-events: none; }
+.a3-core h2 { color: var(--taxi); max-width: 560px; }
+.a3-core p { margin: 0; max-width: 460px; color: #D9DAE0; font-size: 18px; line-height: 1.55; }
+
+/* services hero video card */
+.a3-vcard { position: relative; background: var(--taxi); box-shadow: 12px 12px 0 #000; overflow: hidden; max-width: 520px; justify-self: end; width: 100%; }
+.a3-vcard video { width: 100%; aspect-ratio: 880/858; object-fit: cover; display: block; }
+:root[data-palette] .a3-vcard video { filter: grayscale(1) contrast(1.1); mix-blend-mode: multiply; }
+.a3-vcard .tag { position: absolute; left: 16px; bottom: 16px; padding: 10px 14px; background: #000; color: var(--taxi); border-radius: 999px; font: 800 14px var(--body); }
+.a3-spinlogo { width: 120px; height: 120px; border-radius: 50%; background: #000; display: grid; place-items: center; flex: none; }
+.a3-spinlogo span { width: 66px; height: 66px; border-radius: 16px; background: var(--taxi); display: grid; place-items: center; }
+
+/* ticker */
+.a3-ticker-band { background: #000; color: var(--taxi); overflow: hidden; }
+.a3-ticker { display: flex; gap: 44px; width: max-content; padding: 16px 0; font: 400 28px var(--display); white-space: nowrap; animation: a3-slide 30s linear infinite; }
+
+/* about */
+.a3-floats { position: relative; height: 440px; }
+.a3-float { position: absolute; overflow: hidden; }
+.a3-float.f0 { left: 0; top: 30px; width: 56%; rotate: -5deg; } .a3-float.f1 { right: 0; top: 0; width: 50%; rotate: 5deg; }
+.a3-float .ph { aspect-ratio: 4/5; background: var(--taxi); display: grid; place-items: center; font: 400 88px var(--display); color: #000; }
+.a3-float img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; }
+.a3-float p { margin: 0; padding: 12px 14px; font-weight: 800; } .a3-float p span { display: block; font-weight: 600; font-size: 14px; color: var(--a3-muted); }
+.a3-flip { display: flex; flex-direction: column; gap: 14px; min-height: 250px; padding: 30px; text-align: left; cursor: pointer; border: 3px solid var(--a3-line); border-radius: 22px;
+  box-shadow: 8px 8px 0 var(--a3-sh); background: var(--taxi); color: #000; font: inherit; transition: background .3s, color .3s, transform .25s, box-shadow .25s; }
+.a3-flip[aria-pressed="true"] { background: #000; color: var(--taxi); }
+.a3-flip .t { font: 400 40px/1 var(--display); } .a3-flip .fb { font-size: 17px; line-height: 1.55; font-weight: 600; } .a3-flip .fh { margin-top: auto; font: 800 13px var(--body); }
+.a3-cards3 { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.a3-how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); border: 3px solid var(--a3-line); border-radius: 22px; overflow: hidden; }
+.a3-how > div { padding: 28px; border: 1.5px solid var(--a3-line); background: var(--a3-card); color: var(--a3-cardfg); }
+.a3-how > div:nth-child(2) { background: var(--a3-soft); } .a3-how > div:nth-child(4) { background: var(--taxi); color: #000; }
+.a3-how > div:nth-child(4) p { color: #2C2E33; }
+.a3-how h3 { margin: 0 0 8px; font-size: 21px; font-weight: 800; } .a3-how p { margin: 0; line-height: 1.55; color: var(--a3-muted); }
+
+/* team: medium cards */
+.a3-team-group { margin-top: 34px; }
+.a3-team-group h3 { display: flex; align-items: baseline; gap: .7rem; margin: 0 0 18px; font: 400 32px var(--display); }
+.a3-team-group h3 small { font: 800 .8rem var(--body); background: var(--ink); color: var(--taxi); border-radius: 99px; padding: .15rem .6rem; }
+.a3-team { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 210px)); gap: 22px; }
+.member.a3-member { border: 3px solid var(--a3-line); border-radius: 18px; background: var(--a3-card); box-shadow: 6px 6px 0 var(--a3-sh); overflow: hidden; }
+.member.a3-member .portrait { aspect-ratio: 1; font-size: 3.2rem; }
+.member.a3-member div:last-child { padding: .8rem 1rem 1rem; }
+.member.a3-member h3 { margin: 0 0 .15rem; font-size: 1rem; line-height: 1.25; }
+.member.a3-member p { font-size: .85rem; }
+
+/* card animation: cards are dealt in like a hand of cards when they scroll into view */
+.a3-deal > :not(.dealt) { opacity: 0; }
+.a3-deal > [data-reveal] { transform: none; } .a3-deal > [data-reveal].dealt { opacity: 1; }
+.a3-deal > .dealt { animation: a3-deal .75s cubic-bezier(.2,.8,.25,1.15) var(--d, 0s) backwards; }
+@keyframes a3-deal { from { opacity: 0; transform: perspective(900px) translate3d(var(--dx, 0), 90px, 0) rotate(var(--rot, -8deg)) rotateY(-35deg) scale(.86); } 60% { opacity: 1; } }
+
+/* hire */
+.a3-clockrow { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.a3-clock { padding: 24px; } .a3-clock .k { margin: 0; font: 800 13px var(--body); } .a3-clock .v { margin: 6px 0 0; font: 400 56px/1 var(--display); }
+.a3-clock.ink { background: #000; color: #fff; box-shadow: 8px 8px 0 #fff; } .a3-clock.ink .k { color: var(--taxi); }
+.a3-status { grid-column: span 2; padding: 18px 22px; font-weight: 800; display: flex; align-items: center; gap: 12px; }
+.a3-status .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; background: #C9CBD1; } .a3-status .dot.on { background: #1FA84F; }
+.a3-bar { display: flex; flex-direction: column; gap: 8px; }
+.a3-bar .scale { display: flex; justify-content: space-between; font: 800 12px var(--body); color: var(--a3-muted); }
+.a3-bar .track { position: relative; height: 44px; border: 2px solid var(--a3-line); border-radius: 12px;
+  background: repeating-linear-gradient(90deg, var(--a3-card) 0 calc(100%/24 - 1px), color-mix(in srgb, var(--a3-cardfg) 12%, var(--a3-card)) calc(100%/24 - 1px) calc(100%/24)); }
+.a3-bar .ours { position: absolute; top: 0; bottom: 0; left: 41.66%; width: 37.5%; background: color-mix(in srgb, var(--a3-cardfg) 14%, transparent); }
+.a3-bar .band { position: absolute; top: 6px; bottom: 6px; border-radius: 8px; background: var(--taxi); border: 2px solid #000; transition: left .4s, width .4s; }
+.a3-bar .now { position: absolute; top: -6px; bottom: -6px; width: 3px; background: #D0021B; }
+.a3-bar .key { display: flex; gap: 18px; flex-wrap: wrap; font: 700 13px var(--body); }
+.a3-bar .key i { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+.a3-pillr { padding: 8px 14px; background: #000; color: var(--taxi); border-radius: 999px; font: 800 14px var(--body); }
+.a3-build { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 18px; }
+.a3-build a { padding: 24px; box-shadow: 6px 6px 0 var(--a3-sh); text-decoration: none; }
+.a3-build a:nth-child(3) { background: var(--taxi); color: #000; } .a3-build a:nth-child(5) { background: #000; color: #fff; }
+.a3-build h3 { margin: 0 0 8px; font-size: 20px; font-weight: 800; } .a3-build p { margin: 0; line-height: 1.5; opacity: .85; }
+.a3-globe { width: 150px; height: 150px; border-radius: 50%; background: #0E0F12; border: 3px solid var(--a3-line); }
+.a3-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
+.a3-info > div { padding: 26px; box-shadow: 6px 6px 0 var(--a3-sh); } .a3-info > div:nth-child(2) { background: var(--a3-soft); }
+.a3-info h3 { margin: 0 0 8px; font-size: 21px; font-weight: 800; } .a3-info p { margin: 0; line-height: 1.55; color: var(--a3-muted); }
+
+/* contact */
+.a3-ccard { display: flex; gap: 16px; align-items: center; padding: 22px; box-shadow: 6px 6px 0 var(--a3-sh); text-decoration: none; }
+.a3-ccard .ic { width: 50px; height: 50px; flex: none; border-radius: 14px; background: var(--taxi); color: #000; border: 2px solid #000; display: grid; place-items: center; font-weight: 800; }
+.a3-ccard .ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
+.a3-ccard strong { display: block; } .a3-ccard.ink { background: #000; color: var(--taxi); } .a3-ccard.ink strong { color: #fff; }
+
+/* motion */
+@keyframes a3-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes a3-slide { to { transform: translateX(-50%); } }
+@keyframes a3-spin { to { transform: rotate(360deg); } }
+@keyframes a3-bob { 50% { translate: 0 -10px; } }
+@keyframes a3-pop { from { opacity: 0; transform: scale(.97) translateY(8px); } }
+@keyframes a3-blink { 50% { opacity: 0; } }
+@keyframes a3-sway { 0%, 100% { transform: rotateY(-30deg) rotateX(10deg); } 50% { transform: rotateY(30deg) rotateX(-6deg); } }
+.a3-r1 { animation: a3-rise .6s .05s both; } .a3-r2 { animation: a3-rise .6s .18s both; } .a3-r3 { animation: a3-rise .6s .31s both; }
+.a3-spin { animation: a3-spin 16s linear infinite; } .a3-bob { animation: a3-bob 4s ease-in-out infinite; } .a3-bob2 { animation: a3-bob 5s ease-in-out .8s infinite; }
+.a3-pop { animation: a3-pop .35s both; } .a3-sway { animation: a3-sway 7s ease-in-out infinite; }
+.a3-caret { display: inline-block; width: 9px; height: 18px; background: var(--taxi); vertical-align: -3px; margin-left: 2px; animation: a3-blink 1s steps(1) infinite; }
+[data-a3rv] { opacity: 0; transform: translateY(26px); }
+[data-a3rv].in { opacity: 1; transform: none; transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
+@media (prefers-reduced-motion: reduce) {
+  .a3-r1, .a3-r2, .a3-r3, .a3-spin, .a3-bob, .a3-bob2, .a3-pop, .a3-sway, .a3-caret, .a3-ticker, .a3-deal > .dealt { animation: none !important; }
+  .a3-deal > :not(.dealt), [data-a3rv] { opacity: 1; transform: none; }
+  .a3-lift, .a3-lift:hover { transition: none; transform: none; }
+}

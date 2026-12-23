@@ -538,6 +538,8 @@ async function renderHtml(file, base) { // version numbers on scripts, styles an
   html = html.replace(/https:\/\/fonts\.googleapis\.com\/css2\?family=Anton&family=Manrope:wght@400;500;600;700;800&[^"]*?&display=swap/g, 'https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap');
   // the main stylesheet goes inside the page: nothing blocks the first paint and there is no extra round trip
   html = html.replace('<link rel="stylesheet" href="/css/site.css">', () => { try { return `<style>${minCss(fs.readFileSync(path.join(PUBLIC, 'css', 'site.css'), 'utf8'))}</style>`; } catch { return '<link rel="stylesheet" href="/css/site.css">'; } });
+  // the new-design styles (pages that use them) go inside the page too: no extra request before the first paint
+  html = html.replace('<link rel="stylesheet" href="/css/a3.css">', () => { try { return `<style>${minCss(fs.readFileSync(path.join(PUBLIC, 'css', 'a3.css'), 'utf8'))}</style>`; } catch { return '<link rel="stylesheet" href="/css/a3.css">'; } });
   // logo icons for every page: browser tab, iPhone/Android home screen and the installable-app manifest
   html = html.replace('<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">', '<link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">');
   html = versionRefs(html);
@@ -2028,6 +2030,10 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/llms.txt') return llmsTxt(req, res);
     if (url.pathname === '/agents/abhi-developers.md') return agentSkill(req, res);
     if (url.pathname === '/.well-known/ard.json') return ardManifest(req, res);
+    if (url.pathname === '/.well-known/security.txt' || url.pathname === '/security.txt') { // RFC 9116: where to report a security problem
+      const base = `${req.headers['x-forwarded-proto'] || (process.env.COOKIE_SECURE === 'true' ? 'https' : 'http')}://${req.headers.host}`;
+      const body = `Contact: mailto:${SITE_DEFAULTS.email || 'security@localhost'}\nExpires: ${new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10)}T00:00:00.000Z\nPreferred-Languages: en, te, hi\nCanonical: ${base}/.well-known/security.txt\nPolicy: ${base}/privacy.html\n`;
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }); return res.end(req.method === 'HEAD' ? undefined : body); }
     if (url.pathname === '/sitemap.xml') return sitemap(req, res);
     await serveStatic(req, res, url.pathname, url.search);
   } catch (e) {

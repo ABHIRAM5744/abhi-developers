@@ -149,6 +149,17 @@ async function gate() {
   });
 }
 
+// Back-to-top arrow: shows once the visitor has scrolled down, smooth scroll to the top (instant with reduced motion)
+function toTop() {
+  if (document.getElementById('to-top')) return;
+  const b = Object.assign(document.createElement('button'), { id: 'to-top', type: 'button', className: 'to-top' });
+  b.setAttribute('aria-label', 'Back to top'); b.title = 'Back to top';
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  b.addEventListener('click', () => { scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); document.querySelector('.brand')?.focus({ preventScroll: true }); });
+  document.body.appendChild(b);
+  let raf = 0; const upd = () => { raf = 0; b.classList.toggle('show', scrollY > innerHeight * .8); };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true }); upd();
+}
 const yieldTask = () => new Promise(r => setTimeout(r, 0));
 export async function boot({ assistant = true, gate: useGate = true } = {}) {
   applyTheme();
@@ -157,7 +168,7 @@ export async function boot({ assistant = true, gate: useGate = true } = {}) {
   await Promise.all([loadSite(), langReady]); // site data (cached) + the visitor's language file, in parallel
   header(); await yieldTask(); footer(); applyI18n(); autoFormat(document); await yieldTask(); // short steps keep the page responsive while it starts
   addEventListener('site:updated', () => { document.querySelector('.site-footer')?.remove(); footer(); applyI18n(document.querySelector('.site-footer')); });
-  loaderDone();
+  loaderDone(); toTop();
   import('./motion.js').then(m => m.initMotion()).catch(e => console.warn('[motion]', e.message));
   if (useGate) await gate();
   if (!document.body.classList.contains('gated')) track('pageview');

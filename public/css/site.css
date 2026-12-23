@@ -605,3 +605,12 @@ html.embedded main { padding: 0 !important; }
 .pv-respond textarea { width: 100%; margin-bottom: .7rem; }
 @media (max-width: 760px) { .pv-sum, .pv-pk, .pv-two { grid-template-columns: 1fr; } }
 .pv-sum small { display: block; margin-top: .2rem; } .pv-sum b { display: block; }
+
+/* back-to-top arrow (every public page) */
+.to-top { position: fixed; z-index: 940; right: 20px; bottom: 20px; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--ink); background: var(--taxi); color: var(--ink); box-shadow: 4px 4px 0 var(--ink); cursor: pointer; opacity: 0; transform: translateY(16px) scale(.9); pointer-events: none; transition: opacity .3s, transform .3s, box-shadow .2s; }
+.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-top:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+.to-top:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.to-top svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 700px) { .to-top { bottom: 84px; right: 16px; width: 46px; height: 46px; } } /* above the chat button on phones */
+@media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }

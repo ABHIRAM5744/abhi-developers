@@ -233,30 +233,34 @@
    "tags": [
     "Client work",
     "Bilingual",
-    "Arabic RTL"
+    "Arabic RTL",
+    "Client portal"
    ],
    "stack": [
     "Node.js",
     "JavaScript",
     "SQLite"
    ],
-   "images": [],
+   "images": [
+    "/uploads/red-sea-eagle-website-2026.jpg",
+    "/uploads/red-sea-eagle-website-cover.jpg"
+   ],
    "published": true,
    "featured": false,
    "client": "Red Sea Eagle Electromechanical Contracting",
    "github": "",
-   "live": "https://redseaeagle.ae",
+   "live": "https://rse-preview.onrender.com/en",
    "video": "",
-   "poster": "/uploads/red-sea-eagle-website-cover.jpg",
+   "poster": "/uploads/red-sea-eagle-website-2026.jpg",
    "category": "client",
    "id": "red-sea-eagle-website",
    "title": "Red Sea Eagle — company website",
    "order": 23,
    "year": 2026,
    "createdAt": "2026-11-07T12:06:35Z",
-   "summary": "Bilingual English/Arabic website for an Abu Dhabi MEP contractor, with a staff admin dashboard, project portfolio, certificates and enquiry forms.",
-   "body": "A complete company website for Red Sea Eagle Electromechanical Contracting in Abu Dhabi: English and Arabic (right-to-left), a portfolio of 35 projects with a downloadable contract register, 20 certificates, careers and enquiry forms, and 3D pages that load only where the device supports them.\n\nStaff manage content from an admin dashboard. The build passed a CEO and third-party auditor acceptance review in November 2026, with refined design, self-hosted fonts and tested database backups. Built and maintained by Abhi Developers, including monthly maintenance and IT security.",
-   "updatedAt": "2026-12-13T10:51:17.935Z"
+   "summary": "New bilingual English/Arabic website for an Abu Dhabi MEP and district cooling contractor, with an RFQ flow, client portal, 51 project records and a staff admin dashboard.",
+   "body": "The new company website for Red Sea Eagle Electromechanical Contracting, an MEP and district cooling contractor in Abu Dhabi with a branch in Dubai. It is in English and Arabic (right-to-left) and covers their services, from district cooling plants and chilled-water networks to HVAC, electrical, plumbing and fire protection, and fit-out and maintenance.\n\nHighlights: a \"Send an RFQ\" flow and call-back form on every page, a project brief builder, 51 project records with case studies and 3D project views, ISO 9001, 14001 and 45001 credentials, a site search, a downloadable company profile, and a client portal where approved clients, consultants and contractors track queries and receive documents.\n\nStaff manage content from an admin dashboard. The new version is live in preview; the earlier version passed a CEO and third-party auditor acceptance review in November 2026. Built and maintained by Abhi Developers, including monthly maintenance and IT security.",
+   "updatedAt": "2026-12-23T05:24:24.000Z"
   },
   {
    "slug": "shl-assessment-recommender",

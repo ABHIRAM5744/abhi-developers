@@ -202,3 +202,13 @@ textarea.a3-field { resize: vertical; }
   .a3-deal > :not(.dealt), [data-a3rv] { opacity: 1; transform: none; }
   .a3-lift, .a3-lift:hover { transition: none; transform: none; }
 }
+
+/* careers: apply dialog follows the theme, with a close (X) button */
+.apply-dlg { position: relative; border: 3px solid var(--a3-line); border-radius: 22px; padding: 0; max-width: 560px; width: 94vw; background: var(--surface); color: var(--fg); box-shadow: 10px 10px 0 var(--a3-sh); }
+.apply-dlg::backdrop { background: rgba(0,0,0,.6); }
+.apply-dlg .btn[value="cancel"] { color: var(--fg); border-color: var(--fg); background: transparent; }
+.dlg-x { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--fg); background: var(--surface); color: var(--fg); cursor: pointer; transition: transform .2s, background .2s, color .2s; z-index: 2; }
+.dlg-x:hover { background: var(--taxi); color: #000; border-color: #000; transform: rotate(90deg); }
+.dlg-x:focus-visible { outline: 3px solid var(--taxi); outline-offset: 2px; }
+.dlg-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+[dir="rtl"] .dlg-x { right: auto; left: 14px; }

@@ -614,3 +614,7 @@ html.embedded main { padding: 0 !important; }
 .to-top svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 700px) { .to-top { bottom: 84px; right: 16px; width: 46px; height: 46px; } } /* above the chat button on phones */
 @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
+
+/* sign-in: long switch buttons wrap on small phones instead of widening the page */
+.login-switch .btn { white-space: normal; text-align: center; max-width: 100%; }
+.login-card { min-width: 0; max-width: 100%; }

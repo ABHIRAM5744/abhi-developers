@@ -447,7 +447,7 @@ function seoHead(file, base) {
     itemListElement: LEADS.SECTORS.map(x => ({ '@type': 'Offer', url: `${base}/start?sector=${x.id}`, itemOffered: { '@type': 'Service', name: x.name, description: x.blurb, serviceType: x.services.join(', '), provider: { '@type': 'Organization', name: c.brand || 'Abhi Developers', url: base + '/' } } })) }).replace(/</g, '\\u003c')}</script>`;
   return out;
 }
-const isPrivatePage = file => /[\\/](portal[\\/]|404\.html)/.test(file);
+const isPrivatePage = file => /[\\/](portal[\\/]|404\.html|login\.html|proposal\.html)/.test(file); // sign-in and private proposal pages stay out of Google
 // ---- project pages are filled in on the server: content, title and links are in the HTML from the first moment ----
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let EN_TEXT = null;

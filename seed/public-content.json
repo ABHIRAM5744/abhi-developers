@@ -679,6 +679,21 @@
  },
  "careers": [
   {
+   "id": "job_be5baa950fd3",
+   "title": "Frontend Developer (Three.js / React)",
+   "type": "Remote · Contract",
+   "location": "Remote",
+   "summary": null,
+   "description": "Build interactive 3D websites and dashboards with Three.js, GSAP and React.",
+   "requirements": [
+    "2+ years JavaScript",
+    "Three.js or WebGL experience",
+    "Portfolio of shipped work"
+   ],
+   "open": true,
+   "createdAt": "2026-12-27T17:28:55.613Z"
+  },
+  {
    "id": "job_df68fe69d5a1",
    "title": "AI Developers",
    "type": "Remote · Contract",

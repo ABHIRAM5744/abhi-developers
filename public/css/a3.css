@@ -118,11 +118,12 @@ textarea.a3-field { resize: vertical; }
 .a3-ticker { display: flex; gap: 44px; width: max-content; padding: 16px 0; font: 400 28px var(--display); white-space: nowrap; animation: a3-slide 30s linear infinite; }
 
 /* about */
-.a3-floats { position: relative; height: 440px; }
+.a3-floats { position: relative; height: 400px; }
+@media (max-width: 600px) { .a3-floats { height: 330px; } }
 .a3-float { position: absolute; overflow: hidden; }
-.a3-float.f0 { left: 0; top: 30px; width: 56%; rotate: -5deg; } .a3-float.f1 { right: 0; top: 0; width: 50%; rotate: 5deg; }
-.a3-float .ph { aspect-ratio: 4/5; background: var(--taxi); display: grid; place-items: center; font: 400 88px var(--display); color: #000; }
-.a3-float img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; }
+.a3-float.f0 { left: 4%; top: 40px; width: 44%; max-width: 270px; rotate: -5deg; } .a3-float.f1 { right: 4%; top: 6px; width: 40%; max-width: 250px; rotate: 5deg; }
+.a3-float .ph { aspect-ratio: 1; background: var(--taxi); display: grid; place-items: center; font: 400 72px var(--display); color: #000; }
+.a3-float img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
 .a3-float p { margin: 0; padding: 12px 14px; font-weight: 800; } .a3-float p span { display: block; font-weight: 600; font-size: 14px; color: var(--a3-muted); }
 .a3-flip { display: flex; flex-direction: column; gap: 14px; min-height: 250px; padding: 30px; text-align: left; cursor: pointer; border: 3px solid var(--a3-line); border-radius: 22px;
   box-shadow: 8px 8px 0 var(--a3-sh); background: var(--taxi); color: #000; font: inherit; transition: background .3s, color .3s, transform .25s, box-shadow .25s; }

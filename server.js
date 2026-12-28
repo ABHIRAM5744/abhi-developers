@@ -34,7 +34,7 @@ const PORT = +process.env.PORT || 8080;
 const PUBLIC = path.join(ROOT, 'public');
 // DATA_DIR lets a host mount a persistent disk (e.g. Render: DATA_DIR=/var/data). Default: ./data
 const DATA = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
-const ON_HOST = !!(process.env.RENDER || process.env.DYNO || process.env.FLY_APP_NAME); // running on a cloud host
+const ON_HOST = !!(process.env.RENDER || process.env.DYNO || process.env.FLY_APP_NAME || process.env.HOSTED === 'true'); // running on a cloud host (HOSTED=true for hosts with no flag of their own, e.g. Hostinger)
 const UPLOADS = path.join(PUBLIC, 'uploads');
 const TTS_CACHE = path.join(DATA, 'tts-cache');
 const MAX_UPLOAD = (+process.env.MAX_UPLOAD_MB || 500) * 1024 * 1024;

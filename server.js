@@ -48,6 +48,7 @@ const COLLECTIONS = ['files', 'agentRuns', 'users', 'projects', 'visitors', 'eve
 // ---------- encryption at rest (AES-256-GCM) ----------
 // Everything in data/db.json (accounts, chats, clients, projects, logs) is stored encrypted.
 // The key lives in .env as DATA_KEY. It is created on first run. Back it up: without it the data can't be read.
+let TEMP_KEY = false; // true when a host gave no DATA_KEY and a throwaway key is in use
 function dataKey() {
   let k = process.env.DATA_KEY || '';
   if (k && !/^[0-9a-f]{64}$/i.test(k)) {
@@ -56,7 +57,7 @@ function dataKey() {
   }
   if (!k) {
     k = crypto.randomBytes(32).toString('hex');
-    if (ON_HOST) { console.warn('[security] DATA_KEY is not set on this host. Using a temporary key: saved data will not survive a restart. Set DATA_KEY in the host settings.'); process.env.DATA_KEY = k; return Buffer.from(k, 'hex'); }
+    if (ON_HOST) { TEMP_KEY = true; console.warn('[security] DATA_KEY is not set on this host. Using a temporary key: saved data will not survive a restart. Set DATA_KEY in the host settings.'); process.env.DATA_KEY = k; return Buffer.from(k, 'hex'); }
     fs.appendFileSync(path.join(ROOT, '.env'), `\n# Encrypts data/db.json. Back this line up: without it the saved data cannot be read.\nDATA_KEY=${k}\n`);
     process.env.DATA_KEY = k;
     console.log('[security] Created a new encryption key (DATA_KEY) in .env. Keep a copy of it somewhere safe.');
@@ -94,7 +95,12 @@ if (fs.existsSync(DB_FILE)) {
   const raw = fs.readFileSync(DB_FILE, 'utf8');
   if (raw.startsWith(ENC_MAGIC)) {
     try { db = JSON.parse(decrypt(raw)); }
-    catch { console.error('[security] data/db.json could not be decrypted: the DATA_KEY in .env does not match this data. Put the original key back. Nothing was changed.'); process.exit(1); }
+    catch {
+      if (!TEMP_KEY) { console.error('[security] data/db.json could not be decrypted: the DATA_KEY in .env does not match this data. Put the original key back. Nothing was changed.'); process.exit(1); }
+      // No DATA_KEY on this host: the file was written with an earlier throwaway key and can never be read. Keep it aside and start fresh instead of crash-looping.
+      const aside = DB_FILE.replace(/\.json$/, `.unreadable-${Date.now()}.json`); fs.renameSync(DB_FILE, aside);
+      console.warn(`[security] data/db.json was written with an earlier temporary key and cannot be read. Moved it to ${path.basename(aside)} and started fresh. Set DATA_KEY in the host settings to keep data across restarts.`);
+    }
   } else if (raw.trim()) {
     try { db = JSON.parse(raw); needsMigration = true; }
     catch { console.error('[data] data/db.json is damaged. Restore it from data/backups. Nothing was changed.'); process.exit(1); }
@@ -2063,7 +2069,7 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) fail(res, e.status || 500, e.status ? e.message : 'Server error');
   }
 });
-if (require.main === module) {
+if (require.main === module || ON_HOST) { // some hosts (Hostinger) start the entry file through a wrapper, so require.main is not this module
   server.listen(PORT, () => { console.log(`Abhi Developers running at http://localhost:${PORT}`); setTimeout(warmUp, 300); });
 // Prepare the main pages and their files once at start (render, minify, compress), so the first visitor after a
 // restart or a wake-up from sleep gets them as fast as everyone else.

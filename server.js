@@ -1808,8 +1808,30 @@ route('POST', '/api/ml/train', (req, res, { user }) => {
 }, { auth: (u) => u && u.role !== 'client' });
 route('GET', '/api/ml/me', (req, res, { user }) => { if (!MODEL) trainModel('Automatic'); ok(res, { model: modelMeta(), me: mine(user) || null, teamAvg: MODEL.teamAvg }); }, { auth: (u) => u && u.role !== 'client' });
 route('GET', '/api/admin/ml', (req, res) => { if (!MODEL) trainModel('Automatic'); ok(res, { model: modelMeta(), clusters: MODEL.clusters, teamAvg: MODEL.teamAvg, employees: MODEL.employees, reports: [...db.mlReports].reverse().slice(0, 20) }); }, { role: 'admin' });
+// ---------- scheduled jobs ----------
+// Each job runs on a timer inside the server AND can be started from outside: a cron job on the host calls
+// /api/cron/tick with the CRON_KEY secret every minute. Hosts that stop or restart idle apps (shared hosting) still run every job on time;
+// a job never runs twice within its own interval, whichever of the two starts it.
+const JOBS = [];
+function every(name, ms, fn) {
+  const job = { name, ms, fn, last: 0, running: false }; JOBS.push(job);
+  setInterval(() => runJob(job), ms).unref();
+  return job;
+}
+async function runJob(job, force = false) {
+  if (job.running || (!force && Date.now() - job.last < job.ms * .9)) return false;
+  job.running = true; job.last = Date.now();
+  try { await job.fn(); return true; } catch (e) { console.warn(`[job ${job.name}]`, e.message); return false; } finally { job.running = false; }
+}
+route('POST', '/api/cron/tick', async (req, res) => {
+  const key = process.env.CRON_KEY || '', got = String(req.headers['x-cron-key'] || '');
+  if (key.length < 24 || got.length !== key.length || !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(key))) return fail(res, 404, 'Unknown API route'); // looks like any unknown route
+  const ran = []; for (const j of JOBS) if (await runJob(j)) ran.push(j.name);
+  ok(res, { ok: true, ran, jobs: JOBS.map(j => ({ name: j.name, last: j.last ? new Date(j.last).toISOString() : null })) });
+});
+
 setTimeout(() => { try { trainModel('Automatic (daily)'); } catch (e) { console.warn('[ml]', e.message); } }, 4000).unref();
-setInterval(() => { try { trainModel('Automatic (daily)'); } catch (e) { console.warn('[ml]', e.message); } }, 24 * 36e5).unref();
+every('ml-train', 24 * 36e5, () => trainModel('Automatic (daily)'));
 
 // ===== leads pipeline (admin) =====
 route('GET', '/api/admin/leads', (req, res) => {
@@ -1849,7 +1871,7 @@ route('GET', '/api/admin/whoami', (req, res, { user }) => ok(res, { name: user.n
 
 // ===== agency system: chat agent, requirements, estimates, proposals, CRM, meetings, discovery, projects =====
 const ORCH = require('./lib/agency').createOrchestrator({ db, save, broadcast, id, now });
-require('./lib/agency-routes')({ route, db, save, ok, fail, json, clean, isEmail, isName, normPhone, limited, clientIp, cookies, currentUser, logEvent, broadcast, id, now, saveLead, LEADS, AI, assistantCore, knowledge, BRAND, CONTACT, baseUrl, hashPw, ORCH });
+require('./lib/agency-routes')({ every, route, db, save, ok, fail, json, clean, isEmail, isName, normPhone, limited, clientIp, cookies, currentUser, logEvent, broadcast, id, now, saveLead, LEADS, AI, assistantCore, knowledge, BRAND, CONTACT, baseUrl, hashPw, ORCH });
 AI.status(true).then(s => console.log(s.ollama.reachable ? `[ai] Ollama connected: ${s.ollama.models.map(m => m.name).join(', ')} (agents use ${s.ollama.picks.chat})` : `[ai] Ollama not available (${s.ollama.error}). ${s.mode === 'hosted' ? 'Using the hosted AI provider.' : 'Using built-in rules.'}`)).catch(() => {});
 
 // ===== chat =====

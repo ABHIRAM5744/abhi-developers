@@ -496,7 +496,7 @@ function projectCardHtml(p, i) { // same card as projectCard() in public/js/site
       <div class="chips">${(p.tags || []).slice(0, 4).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></div></a>`;
 }
 function fillProjects(html, search) {
-  const cat = new URLSearchParams(search).get('category') || '';
+  const want = new URLSearchParams(search).get('category') || '', cat = ['personal', 'client'].includes(want) ? want : ''; // only real categories; anything else shows all
   const list = db.projects.filter(p => p.published && (!cat || p.category === cat)).sort((a, b) => (a.order || 99) - (b.order || 99) || b.createdAt.localeCompare(a.createdAt));
   const inner = list.length ? list.map(projectCardHtml).join('') : `<p class="empty" data-i18n="projects.empty">${esc(enText('projects.empty'))}</p>`;
   return html.replace('<div class="project-grid" id="grid" role="tabpanel"><div class="spinner"></div></div>', `<div class="project-grid" id="grid" role="tabpanel" data-ready="${esc(cat)}">${inner}</div>`);

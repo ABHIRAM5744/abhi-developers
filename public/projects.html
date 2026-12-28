@@ -48,7 +48,7 @@ import { applyI18n } from '/js/i18n.js';
 import { deal } from '/js/a3.js';
 await boot();
 const grid = document.getElementById('grid'); deal(grid); const tabs = [...document.querySelectorAll('[role=tab]')];
-let cat = new URLSearchParams(location.search).get('category') || '';
+let cat = new URLSearchParams(location.search).get('category') || ''; if (!['personal', 'client'].includes(cat)) cat = ''; // only real categories
 async function load() {
   tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.cat === cat));
   grid.innerHTML = '<div class="spinner"></div>';

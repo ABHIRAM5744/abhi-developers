@@ -369,10 +369,10 @@ function send(res, status, obj) {
   const body = JSON.stringify(obj);
   if (res._enc && body.length > 1024) { // compressed API responses = faster portals
     const z = res._enc === 'br' ? zlib.brotliCompressSync(body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }) : zlib.gzipSync(body, { level: 5 });
-    res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Content-Encoding': res._enc, Vary: 'Accept-Encoding', 'Content-Length': z.length });
+    res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': (status === 200 && res._cc) || 'no-store', 'Content-Encoding': res._enc, Vary: 'Accept-Encoding', 'Content-Length': z.length });
     return res.end(z);
   }
-  res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+  res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': (status === 200 && res._cc) || 'no-store' });
   res.end(body);
 }
 const ok = (res, obj = { ok: true }) => send(res, 200, obj);
@@ -887,6 +887,7 @@ route('POST', '/api/track', async (req, res) => {
   ok(res);
 });
 route('GET', '/api/projects', (req, res, { query }) => {
+  res._cc = PUBLIC_API_CACHE; // same for every visitor: let the CDN keep it briefly
   let list = db.projects.filter(p => p.published);
   if (query.get('category')) list = list.filter(p => p.category === query.get('category'));
   if (query.get('featured')) list = list.filter(p => p.featured);
@@ -1446,7 +1447,8 @@ function ensureGroup(name) {
 const publicSite = () => ({ contact: db.site.contact, text: db.site.text,
   groups: [...db.site.groups].sort((a, b) => a.order - b.order),
   members: [...db.site.members].filter(m => m.visible !== false).sort((a, b) => (a.order - b.order) || a.name.localeCompare(b.name)).map(({ userId, ...m }) => m) });
-route('GET', '/api/site', (req, res) => ok(res, publicSite()));
+const PUBLIC_API_CACHE = 'public, max-age=60, s-maxage=60, stale-while-revalidate=600'; // public data only: edits show within a minute
+route('GET', '/api/site', (req, res) => { res._cc = PUBLIC_API_CACHE; ok(res, publicSite()); });
 // Live security facts for the home page (no secrets, only what is switched on)
 route('GET', '/api/security/status', (req, res) => {
   let backups = []; try { backups = fs.readdirSync(BACKUPS).filter(f => f.endsWith('.enc')).sort(); } catch { /* none yet */ }

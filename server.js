@@ -31,7 +31,7 @@ const ROOT = __dirname;
   }
 })();
 const PORT = +process.env.PORT || 8080;
-const PUBLIC = path.join(ROOT, 'public');
+const PUBLIC = (d => fs.existsSync(d) ? d : path.join(ROOT, 'public'))(path.join(ROOT, process.env.PUBLIC_DIR || 'public')); // PUBLIC_DIR: hosts that serve a folder named public by themselves (Hostinger) get it renamed at build, so every page still goes through this server
 // DATA_DIR lets a host mount a persistent disk (e.g. Render: DATA_DIR=/var/data). Default: ./data
 const DATA = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
 const ON_HOST = !!(process.env.RENDER || process.env.DYNO || process.env.FLY_APP_NAME || process.env.HOSTED === 'true'); // running on a cloud host (HOSTED=true for hosts with no flag of their own, e.g. Hostinger)

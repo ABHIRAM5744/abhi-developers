@@ -835,7 +835,7 @@ route('POST', '/api/visitor', async (req, res) => {
   if (known) { // same email = same visitor: update, never duplicate
     Object.assign(known, { name, phone: phone || known.phone, company: clean(b.company, 80) || known.company, purpose: clean(b.purpose, 60) || known.purpose, lang: clean(b.lang, 5) || known.lang, lastSeen: now(), visits: (known.visits || 1) + 1 });
     save(); logEvent('visitor.returned', { visitorId: known.id, name, email }, null, req);
-    res.setHeader('Set-Cookie', `vid=${known.id}; Path=/; SameSite=Lax; HttpOnly; Max-Age=${60 * 60 * 24 * 180}`);
+    res.setHeader('Set-Cookie', `vid=${known.id}; Path=/; SameSite=Lax; HttpOnly; Max-Age=${60 * 60 * 24 * 180}${process.env.COOKIE_SECURE === 'true' ? '; Secure' : ''}`);
     return ok(res, { ok: true, visitorId: known.id, returning: true });
   }
   const v = { id: id('v_'), name, email, phone, company: clean(b.company, 80),
@@ -843,7 +843,7 @@ route('POST', '/api/visitor', async (req, res) => {
     ip: clientIp(req), ua: (req.headers['user-agent'] || '').slice(0, 160), firstSeen: now(), lastSeen: now(), pages: 0, clicks: 0 };
   db.visitors.push(v); save();
   logEvent('visitor.registered', { visitorId: v.id, name, email, purpose: v.purpose }, null, req);
-  res.setHeader('Set-Cookie', `vid=${v.id}; Path=/; SameSite=Lax; HttpOnly; Max-Age=${60 * 60 * 24 * 180}`);
+  res.setHeader('Set-Cookie', `vid=${v.id}; Path=/; SameSite=Lax; HttpOnly; Max-Age=${60 * 60 * 24 * 180}${process.env.COOKIE_SECURE === 'true' ? '; Secure' : ''}`);
   ok(res, { ok: true, visitorId: v.id });
 });
 route('GET', '/api/visitor/me', (req, res) => {

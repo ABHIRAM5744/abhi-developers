@@ -54,6 +54,10 @@ const UPLOADS = path.join(PUBLIC, 'uploads');
 const TTS_CACHE = path.join(DATA, 'tts-cache');
 const MAX_UPLOAD = (+process.env.MAX_UPLOAD_MB || 500) * 1024 * 1024;
 for (const d of [DATA, UPLOADS, TTS_CACHE]) fs.mkdirSync(d, { recursive: true });
+// When the data folder sits outside the app folder (Hostinger), each deploy gets a fresh app folder, so files uploaded in the
+// admin panel are also kept in the data folder and put back into the site folder at every start.
+const KEEP_UPLOADS = path.relative(ROOT, DATA).startsWith('..') ? path.join(DATA, 'uploads') : null;
+if (KEEP_UPLOADS) try { fs.mkdirSync(KEEP_UPLOADS, { recursive: true }); fs.cpSync(KEEP_UPLOADS, UPLOADS, { recursive: true, force: false, errorOnExist: false }); } catch (e) { console.warn('[uploads] Could not restore saved uploads:', e.message); }
 if (ON_HOST) console.log(`[data] Data folder: ${DATA}`);
 
 // ---------- tiny JSON database ----------
@@ -73,7 +77,13 @@ function dataKey() {
   }
   if (!k) {
     k = crypto.randomBytes(32).toString('hex');
-    if (ON_HOST) { TEMP_KEY = true; console.warn('[security] DATA_KEY is not set on this host. Using a temporary key: saved data will not survive a restart. Set DATA_KEY in the host settings.'); process.env.DATA_KEY = k; return Buffer.from(k, 'hex'); }
+    if (ON_HOST) {
+      // No DATA_KEY from the host: keep one in a private file in the data folder, so the data survives restarts and redeploys
+      // (works when DATA_DIR is outside the deploy folder, as on Hostinger). A DATA_KEY set in the host settings always wins.
+      const kf = path.join(DATA, '.data-key');
+      try { const saved = fs.readFileSync(kf, 'utf8').trim(); if (/^[0-9a-f]{64}$/i.test(saved)) { process.env.DATA_KEY = saved; console.log('[security] Using the saved key in the data folder. For extra safety copy it into DATA_KEY in the host settings.'); return Buffer.from(saved, 'hex'); } } catch {}
+      try { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(kf, k + '\n', { mode: 0o600, flag: 'wx' }); process.env.DATA_KEY = k; console.log('[security] Created a key file in the data folder (' + kf + '). Back it up.'); return Buffer.from(k, 'hex'); } catch (e) { console.warn('[security] Could not save a key file:', e.message); }
+      TEMP_KEY = true; console.warn('[security] DATA_KEY is not set on this host. Using a temporary key: saved data will not survive a restart. Set DATA_KEY in the host settings.'); process.env.DATA_KEY = k; return Buffer.from(k, 'hex'); }
     fs.appendFileSync(path.join(ROOT, '.env'), `\n# Encrypts data/db.json. Back this line up: without it the saved data cannot be read.\nDATA_KEY=${k}\n`);
     process.env.DATA_KEY = k;
     console.log('[security] Created a new encryption key (DATA_KEY) in .env. Keep a copy of it somewhere safe.');
@@ -168,6 +178,10 @@ function save() {
     } catch { /* backups are best effort */ }
   }, 150);
 }
+// On a restart or redeploy the host sends SIGTERM: write any change still waiting so nothing from the last moment is lost.
+function flushSave() { if (!saveTimer) return; clearTimeout(saveTimer); saveTimer = null; try { const tmp = DB_FILE + '.tmp'; fs.writeFileSync(tmp, encrypt(JSON.stringify(db))); fs.renameSync(tmp, DB_FILE); } catch (e) { console.error('[db] Could not save on exit:', e.message); } }
+for (const sig of ['SIGTERM', 'SIGINT']) process.once(sig, () => { flushSave(); process.exit(0); });
+process.once('beforeExit', flushSave);
 const id = (p = '') => p + crypto.randomBytes(6).toString('hex');
 const now = () => new Date().toISOString();
 
@@ -263,17 +277,25 @@ if (process.argv.includes('--export-public')) {
   process.exit(0);
 }
 (function applySeed() {
+  // The seed file carries the public content I ship with the code. It is applied piece by piece, and a piece is applied
+  // again only when that piece changed in the seed file since the last start. So edits made in the admin panel stay
+  // (and a seeded project deleted in the admin panel stays deleted) until that same piece is changed in the seed file.
   if (!fs.existsSync(SEED_FILE) || !(ON_HOST || process.env.APPLY_SEED === 'true')) return;
   let snap; try { snap = JSON.parse(fs.readFileSync(SEED_FILE, 'utf8')); } catch (e) { return console.warn('[seed] public-content.json unreadable:', e.message); }
-  const seededIds = new Set((snap.projects || []).map(p => p.id)); let n = 0;
-  if ((snap.projects || []).length) db.projects = db.projects.filter(p => seededIds.has(p.id) || !p.fromSeed && !['virus'].includes(p.id)); // the built-in example goes when real projects exist
-  for (const p of snap.projects || []) { const i = db.projects.findIndex(x => x.id === p.id); const keep = i >= 0 ? { views: db.projects[i].views || 0, clicks: db.projects[i].clicks || 0 } : { views: 0, clicks: 0 };
+  const hash = v => crypto.createHash('sha256').update(JSON.stringify(v === undefined ? null : v)).digest('hex').slice(0, 24);
+  const first = !db.seedState; const st = db.seedState = db.seedState || { projects: {}, site: {}, careers: {} };
+  const changed = (group, key, v) => { const h = hash(v); if (st[group][key] === h) return false; st[group][key] = h; return true; };
+  let n = 0, kept = 0;
+  if (first && (snap.projects || []).length) db.projects = db.projects.filter(p => !['virus'].includes(p.id) || (snap.projects || []).some(x => x.id === p.id)); // the built-in example goes once, when real projects first arrive
+  for (const p of snap.projects || []) {
+    if (!changed('projects', p.id, p)) { kept++; continue; }
+    const i = db.projects.findIndex(x => x.id === p.id); const keep = i >= 0 ? { views: db.projects[i].views || 0, clicks: db.projects[i].clicks || 0 } : { views: 0, clicks: 0 };
     if (i >= 0) db.projects[i] = { ...p, ...keep, fromSeed: true }; else db.projects.push({ ...p, ...keep, fromSeed: true }); n++; }
-  if (snap.site) db.site = { ...db.site, ...snap.site };
-  const seedJobs = snap.careers || []; // the built-in sample job is dropped when the site content has the same job under its own id (no duplicate cards)
-  db.careers = db.careers.filter(c => !seedJobs.some(j => j.id !== c.id && j.title === c.title) || db.applications.some(a => a.jobId === c.id));
-  for (const c of snap.careers || []) { const i = db.careers.findIndex(x => x.id === c.id); if (i >= 0) db.careers[i] = { ...db.careers[i], ...c }; else db.careers.push(c); }
-  save(); console.log(`[seed] Loaded ${n} projects and site content from seed/public-content.json (exported ${String(snap.exportedAt).slice(0, 16)})`);
+  let sk = 0; for (const [k, v] of Object.entries(snap.site || {})) if (changed('site', k, v)) { db.site = { ...db.site, [k]: v }; sk++; }
+  const seedJobs = snap.careers || [];
+  if (first) db.careers = db.careers.filter(c => !seedJobs.some(j => j.id !== c.id && j.title === c.title) || db.applications.some(a => a.jobId === c.id)); // drop the built-in sample job once
+  for (const c of seedJobs) { if (!changed('careers', c.id, c)) continue; const i = db.careers.findIndex(x => x.id === c.id); if (i >= 0) db.careers[i] = { ...db.careers[i], ...c }; else db.careers.push(c); }
+  save(); console.log(`[seed] ${n} projects and ${sk} site sections updated from seed/public-content.json; ${kept} unchanged projects left as they are`);
 })();
 
 // ---------- event log ----------
@@ -1388,6 +1410,7 @@ route('POST', '/api/admin/upload', async (req, res, { user }) => {
   }).catch(e => { fs.rmSync(dest, { force: true }); throw Object.assign(e, { status: 413 }); });
   const fd = fs.openSync(dest, 'r'), head = Buffer.alloc(64); fs.readSync(fd, head, 0, 64, 0); fs.closeSync(fd);
   if (!typeOk(ext, head)) { fs.rmSync(dest, { force: true }); return fail(res, 400, 'This file does not look like a real ' + ext.slice(1).toUpperCase() + ' file'); }
+  if (KEEP_UPLOADS) try { fs.copyFileSync(dest, path.join(KEEP_UPLOADS, fname)); } catch (e) { console.warn('[uploads] Could not keep a copy:', e.message); }
   logEvent('file.uploaded', { file: fname, bytes: size }, user, req);
   ok(res, { url: '/uploads/' + fname, bytes: size });
 }, { perm: ['projects.edit', 'site.edit'], raw: true });

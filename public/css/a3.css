@@ -253,7 +253,7 @@ textarea.a3-field { resize: vertical; }
 /* ---------- phone polish (home hero) ---------- */
 @media (max-width: 640px) {
   #a3-stage { height: 640px; }
-  #a3-stage-in .a3-scard[data-k="live"] { width: 90% !important; left: 5% !important; top: 96px !important; }
+  #a3-stage-in .a3-scard[data-k="live"] { width: 86% !important; left: 11% !important; top: 96px !important; } /* leaves 24px+ of the card behind it to tap */
   .a3-hero .a3-h1 { font-size: clamp(2.4rem, 11vw, 3.4rem); }
   .a3-lede { font-size: 17px; }
 }

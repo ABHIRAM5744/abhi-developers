@@ -645,26 +645,35 @@
     "visible": true,
     "linkedin": "https://www.linkedin.com/in/veera-siva-abhiram-666529255/",
     "profile": {
-     "headline": "SOC Analyst · VAPT & Application Security · Incident Response · AI/LLM Security",
-     "location": "Hyderabad / Bangalore, India",
-     "about": "Cybersecurity analyst focused on SOC operations, incident response and application security, with a strong interest in AI and LLM security. I lead the security and engineering work at Abhi Developers.",
+     "headline": "Penetration Tester · Red Team & Application Security · SOC · CEH",
+     "location": "India (open to relocate)",
+     "about": "CEH-certified cybersecurity professional with hands-on penetration testing, application security, vulnerability assessment and SOC work across web, cloud and infrastructure. He leads security and engineering at Abhi Developers, builds security tools and AI platforms, and turns technical risk into clear reports for technical and non-technical readers.",
      "skills": [
-      "SOC operations",
-      "Incident response",
+      "Web, API and infra pentesting",
+      "Red teaming",
       "VAPT",
-      "Application security",
-      "AI/LLM security",
-      "Penetration testing",
-      "Splunk ES",
+      "OWASP Top 10",
+      "Burp Suite Pro",
+      "Metasploit",
+      "Nmap",
+      "Wireshark",
+      "OWASP ZAP",
+      "CVSS reporting",
       "MITRE ATT&CK",
+      "Splunk ES",
+      "SIEM and SOC",
+      "Incident response",
+      "Malware removal",
       "AWS security",
+      "Firewalls (Fortinet)",
+      "PyTorch",
+      "LangGraph agents",
+      "Prompt engineering",
       "Python",
       "Node.js",
+      "React / Next.js",
       "Three.js",
-      "Prompt engineering",
-      "AI agents",
-      "Wireshark",
-      "Tailwind CSS"
+      "FastAPI"
      ],
      "experience": [
       {
@@ -673,10 +682,20 @@
        "period": "May 2026 – Nov 2026",
        "place": "Abu Dhabi, UAE",
        "points": [
-        "VAPT and security audits with CVSS-scored findings and fixes",
-        "Log monitoring, incident detection and malware removal; endpoint protection on all devices",
+        "Authorised VAPT and audits of company systems, network and the old WordPress site, with CVSS-scored findings and fixes",
         "Firewall rules, access control and hardening advice for management",
-        "Designed and built the secure bilingual company website: 2FA, AES-256, CSP, HSTS, role-based access and tamper-evident audit log"
+        "Log monitoring and incident response; removed Trojan/malware infections and put endpoint protection on every device",
+        "Authorised credential recovery, account restoration and backup/recovery of legacy systems",
+        "Built the secure bilingual company website: 2FA, AES-256, CSP, HSTS, role-based access, client and staff portals, tamper-evident audit log"
+       ]
+      },
+      {
+       "title": "Fullstack Cloud Security & Cybersecurity (8-month program)",
+       "org": "Networkers Home",
+       "period": "2026",
+       "place": "Training",
+       "points": [
+        "Splunk ES alert triage, MITRE ATT&CK threat hunting, AWS CloudTrail and Security Hub investigation, full incident-response capstone"
        ]
       },
       {
@@ -709,6 +728,46 @@
       }
      ],
      "certifications": [
+      {
+       "name": "Certified Ethical Hacker (CEH)",
+       "issuer": "EC-Council",
+       "issued": "Feb 2025",
+       "credentialId": "ECC9385147206",
+       "url": "https://aspen.eccouncil.org/Verify",
+       "skills": [
+        "Ethical hacking",
+        "Penetration testing",
+        "Social engineering",
+        "Malware analysis"
+       ],
+       "summary": "Ethical hacking and penetration testing. To verify, enter the credential ID on the EC-Council page."
+      },
+      {
+       "name": "AWS Certified Cloud Practitioner",
+       "issuer": "Amazon Web Services",
+       "issued": "2024",
+       "expires": "2027",
+       "credentialId": "",
+       "url": "",
+       "skills": [
+        "AWS",
+        "Cloud fundamentals",
+        "Cloud security"
+       ],
+       "summary": "AWS cloud concepts, core services, security and pricing."
+      },
+      {
+       "name": "Salesforce Certified AI Associate",
+       "issuer": "Salesforce",
+       "issued": "Oct 2024",
+       "credentialId": "",
+       "url": "https://sforce.co/verifycerts",
+       "skills": [
+        "AI fundamentals",
+        "Salesforce AI"
+       ],
+       "summary": "Foundations of AI in Salesforce. To verify, search his name on the Salesforce certification page."
+      },
       {
        "name": "Agentic AI: Autonomous Portfolio Rebalancing Agent",
        "issuer": "Zetheta Algorithms",
@@ -823,20 +882,6 @@
        "summary": "Claude 101 course with the final assessment passed at 100%."
       },
       {
-       "name": "Certified Ethical Hacker (CEH)",
-       "issuer": "EC-Council",
-       "issued": "Feb 2025",
-       "credentialId": "ECC9385147206",
-       "url": "https://aspen.eccouncil.org/Verify",
-       "skills": [
-        "Ethical hacking",
-        "Penetration testing",
-        "Social engineering",
-        "Malware analysis"
-       ],
-       "summary": "Ethical hacking and penetration testing. To verify, enter the credential ID on the EC-Council page."
-      },
-      {
        "name": "Red Hat Certified Enterprise Application Developer",
        "issuer": "Red Hat",
        "issued": "Jan 2025",
@@ -850,6 +895,106 @@
        ],
        "summary": "Open-source enterprise application development and hands-on Red Hat Linux administration."
       }
+     ],
+     "links": [
+      {
+       "label": "GitHub",
+       "url": "https://github.com/ABHIRAM5744"
+      },
+      {
+       "label": "Portfolio",
+       "url": "https://soft-bienenstitch-404ca9.netlify.app/"
+      }
+     ],
+     "projects": [
+      {
+       "name": "NeuroQueue – AI brain MRI triage",
+       "period": "Oct 2026",
+       "url": "/project.html?id=neuroqueue",
+       "summary": "Co-built as the web app developer: sorts brain MRI scans into Urgent, Review and Routine so urgent scans are read first. 98.67% accuracy on 901 unseen scans; doctor heatmaps, six safety checks, English and Arabic reports. 4th of 40 teams at the Alibaba Cloud × Qoder × ZAKA AI Hackathon.",
+       "tags": [
+        "Next.js",
+        "FastAPI",
+        "PyTorch",
+        "ONNX"
+       ]
+      },
+      {
+       "name": "VIRUS – voice security operations centre",
+       "period": "2026",
+       "url": "/project.html?id=virus",
+       "summary": "A SOC you can talk to in 12 Indian languages, with live threat-intel feeds on a 3D globe, MITRE ATT&CK mapping and human-in-the-loop blocking. Built for the Gnani.ai hackathon.",
+       "tags": [
+        "Flask",
+        "Three.js",
+        "Gnani",
+        "LLMs"
+       ]
+      },
+      {
+       "name": "CipherPulse – secure astronaut health monitor",
+       "period": "2026",
+       "url": "/project.html?id=cipherpulse",
+       "summary": "NASA Space Apps Challenge: every vital sign is signed and encrypted, explainable AI flags problems early, and it keeps working offline.",
+       "tags": [
+        "Python",
+        "FastAPI",
+        "Machine learning",
+        "Three.js"
+       ]
+      },
+      {
+       "name": "Multi-Agent Research Assistant",
+       "period": "",
+       "url": "",
+       "summary": "A 7-agent LangGraph pipeline (planner, search, summariser, writer, citations, fact-check, confidence score) with live web research and reports in Markdown, PDF and DOCX.",
+       "tags": [
+        "LangGraph",
+        "Gemini",
+        "Tavily",
+        "React"
+       ]
+      },
+      {
+       "name": "DocuMind – document intelligence",
+       "period": "",
+       "url": "",
+       "summary": "Upload, search and analyse documents, with OCR for scanned PDFs and automatic summaries and data extraction.",
+       "tags": [
+        "React",
+        "TypeScript",
+        "NLP",
+        "Supabase"
+       ]
+      },
+      {
+       "name": "SecurePortal – AI phishing detection",
+       "period": "2026",
+       "url": "",
+       "summary": "Checks URLs, emails and web content for phishing, fake logos, social engineering and manipulated media, and writes PDF reports with fixes.",
+       "tags": [
+        "React",
+        "Computer vision",
+        "NLP"
+       ]
+      },
+      {
+       "name": "GHOST – AI terminal security assistant",
+       "period": "",
+       "url": "",
+       "summary": "Open-source terminal assistant that automates recon: fingerprinting, DNS and TLS checks, security headers, CVE lookups and hash analysis.",
+       "tags": [
+        "Python",
+        "AI agents"
+       ]
+      }
+     ],
+     "achievements": [
+      "4th of 40 teams (Top 5), Alibaba Cloud × Qoder × ZAKA AI Hackathon, with NeuroQueue (Oct 2026)",
+      "Ranked 14th, SANS NetWars Demo CTF at GISEC Global 2026",
+      "Indian Army Terrier Cyber Quest 2026, Bug Hunting track: reported SQL injection, XSS and broken access control",
+      "NASA Space Apps Challenge 2026: built CipherPulse",
+      "Gnani.ai Hackathon 2026: built VIRUS, a multilingual voice SOC"
      ]
     }
    },

@@ -1457,7 +1457,7 @@ function cleanProfile(p) {
   return { headline: clean(p.headline, 200), location: clean(p.location, 100), about: clean(p.about, 1500), skills: words(p.skills, 40, 50),
     experience: (Array.isArray(p.experience) ? p.experience : []).slice(0, 20).map(e => ({ title: clean(e.title, 120), org: clean(e.org, 120), period: clean(e.period, 60), place: clean(e.place, 80), points: words(e.points, 10, 300) })).filter(e => e.title),
     links: (Array.isArray(p.links) ? p.links : []).slice(0, 8).map(l => ({ label: clean(l.label, 40), url: httpsUrl(l.url) })).filter(l => l.label && l.url),
-    projects: (Array.isArray(p.projects) ? p.projects : []).slice(0, 20).map(x => ({ name: clean(x.name, 120), period: clean(x.period, 40), url: httpsUrl(x.url), summary: clean(x.summary, 600), tags: words(x.tags, 8, 40) })).filter(x => x.name),
+    projects: (Array.isArray(p.projects) ? p.projects : []).slice(0, 20).map(x => ({ name: clean(x.name, 120), period: clean(x.period, 40), url: /^\/project\.html\?id=[\w-]{1,80}$/.test(String(x.url || '')) ? x.url : httpsUrl(x.url), summary: clean(x.summary, 600), tags: words(x.tags, 8, 40) })).filter(x => x.name),
     achievements: words(p.achievements, 20, 300),
     education: (Array.isArray(p.education) ? p.education : []).slice(0, 10).map(e => ({ school: clean(e.school, 120), degree: clean(e.degree, 160), period: clean(e.period, 60), grade: clean(e.grade, 40) })).filter(e => e.school),
     certifications: (Array.isArray(p.certifications) ? p.certifications : []).slice(0, 60).map(c => ({ name: clean(c.name, 160), issuer: clean(c.issuer, 100), issued: clean(c.issued, 30), expires: clean(c.expires, 30),

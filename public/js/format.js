@@ -1,6 +1,6 @@
 // Shared formatting for the website and portals:
 //  fmt()          — turns agent / chat text into clean HTML (bold, lists, headings, links, line breaks). Always escapes first.
-//  formatPhone()  — one international phone format everywhere: +91 93924 87768, +971 52 881 3637
+//  formatPhone()  — one international phone format everywhere: +91 93927 47366, +971 52 881 3637
 //  autoFormat()   — tidies phone and email fields when the person leaves the field, and shows what is wrong
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -58,7 +58,7 @@ function note(input, msg) {
 export function autoFormat(root = document) {
   if (root.__autoFormat) return; root.__autoFormat = true;
   const prep = el => {
-    if (el.matches('input[type=tel], input[name=phone]')) { el.type = 'tel'; el.inputMode = 'tel'; el.autocomplete = el.autocomplete || 'tel'; if (!el.placeholder) el.placeholder = '+91 93924 87768'; el.maxLength = 22; }
+    if (el.matches('input[type=tel], input[name=phone]')) { el.type = 'tel'; el.inputMode = 'tel'; el.autocomplete = el.autocomplete || 'tel'; if (!el.placeholder) el.placeholder = '+91 93927 47366'; el.maxLength = 22; }
     if (el.matches('input[type=email]')) { el.autocapitalize = 'off'; el.spellcheck = false; el.maxLength = 120; }
   };
   root.querySelectorAll('input').forEach(prep);
@@ -67,7 +67,7 @@ export function autoFormat(root = document) {
   root.addEventListener('focusout', e => {
     const el = e.target; if (!el.matches) return;
     if (el.matches('input[type=tel]')) { const v = el.value.trim(); if (!v) return note(el, ''); const f = formatPhone(v);
-      if (f) { el.value = f; note(el, ''); } else note(el, 'Use the country code, for example +91 93924 87768 or +971 52 881 3637'); }
+      if (f) { el.value = f; note(el, ''); } else note(el, 'Use the country code, for example +91 93927 47366 or +971 52 881 3637'); }
     if (el.matches('input[type=email]')) { el.value = el.value.trim().toLowerCase(); if (el.value && !isEmail(el.value)) note(el, 'Enter a valid email, for example name@company.com'); else note(el, ''); }
   });
 }

@@ -3,9 +3,9 @@ export const SITE = {
   brand: 'Abhi Developers',
   mark: 'AD',
   email: 'abhiportfolio7846@gmail.com',
-  phone: '+91 93924 87768',
-  phoneHref: '+919392487768',
-  whatsapp: 'https://wa.me/919392487768',
+  phone: '+91 93927 47366',
+  phoneHref: '+919392747366',
+  whatsapp: 'https://wa.me/919392747366?s=t',
   github: 'https://github.com/ABHIRAM5744',
   copyright: 'Veera Siva Abhiram',   // shown as © year <name> in the footer
   designer: 'Veera Siva Abhiram',    // main designer credit in the footer

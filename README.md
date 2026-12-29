@@ -173,7 +173,7 @@ public/
   uploads/
 ```
 
-Contact on the site: abhiportfolio7846@gmail.com · +91 93924 87768 (edit `public/js/site-config.js`).
+Contact on the site: abhiportfolio7846@gmail.com · +91 93927 47366 (edit `public/js/site-config.js`).
 
 ## Security and data
 
@@ -182,7 +182,7 @@ Contact on the site: abhiportfolio7846@gmail.com · +91 93924 87768 (edit `publi
 - **Readable export:** `node server.js --export` writes `data/export-<date>.json` (not encrypted, keep it private).
 - Passwords are hashed (scrypt), session tokens are stored hashed, cookies are HttpOnly + SameSite, logins are rate limited per network and per account, and every page is sent with strict security headers (CSP, nosniff, frame and referrer rules).
 - **No duplicates:** one account per email and per phone number, one visitor record per email, one application per person per job, repeated contact messages and repeated project requests are recognised.
-- **Formats:** names, emails, phone numbers (stored as `+91 93924 87768` / `+971 52 881 3637`), links, dates and page counts are checked on the page and again on the server.
+- **Formats:** names, emails, phone numbers (stored as `+91 93927 47366` / `+971 52 881 3637`), links, dates and page counts are checked on the page and again on the server.
 - **Roles:** employees use the studio agent and reply to clients; the admin watches agent activity and client chats (set `ADMIN_CAN_CHAT=true` to let the admin reply too); clients only see their own projects and chats.
 
 ### Sign-in security

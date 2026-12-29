@@ -421,8 +421,8 @@ const isName = s => /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,79}$/u.test(s);
 const strongPw = s => /^(?=.*[A-Za-z])(?=.*\d).{8,128}$/.test(s);
 const PW_RULE = 'Password must be at least 8 characters with at least one letter and one number';
 const NAME_RULE = 'Enter a real name (letters only, 2 to 80 characters)';
-const PHONE_RULE = 'Phone number looks wrong. Include the country code, for example +91 93924 87768 or +971 52 881 3637';
-// Phone numbers are stored in one international format: +91 93924 87768, +971 52 881 3637, +1 415 555 0101
+const PHONE_RULE = 'Phone number looks wrong. Include the country code, for example +91 93927 47366 or +971 52 881 3637';
+// Phone numbers are stored in one international format: +91 93927 47366, +971 52 881 3637, +1 415 555 0101
 function normPhone(s) {
   let d = String(s || '').replace(/[\s().\-\u00a0]/g, '');
   if (!d) return '';
@@ -1057,7 +1057,7 @@ route('GET', '/api/voice/status', (req, res) => { const pr = (process.env.VOICE_
 
 // ===== AI assistant (voice + query box) =====
 const BRAND = process.env.BRAND_NAME || 'Abhi Developers';
-const CONTACT = { email: process.env.CONTACT_EMAIL || 'abhiportfolio7846@gmail.com', phone: process.env.CONTACT_PHONE || '+91 93924 87768' };
+const CONTACT = { email: process.env.CONTACT_EMAIL || 'abhiportfolio7846@gmail.com', phone: process.env.CONTACT_PHONE || '+91 93927 47366' };
 const SERVICES = ['Websites and 3D landing pages', 'Web and mobile apps (dashboards, portals, booking systems)', 'Chatbots trained on your documents (web or WhatsApp)',
   'AI agents (voice and text) that take actions', 'Automation and integrations (payments, CRMs, maps, email, any API)', '3D / interactive experiences with Three.js', 'Security reviews and hardening'];
 function knowledge() {

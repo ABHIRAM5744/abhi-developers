@@ -582,11 +582,18 @@ async function renderHtml(file, base) { // version numbers on scripts, styles an
 // Every page view gets a fresh random CSP nonce. Only scripts carrying it (and the modules they load) may run, so an
 // injected <script> can never execute. Because the nonce changes per response, pages are sent without an ETag and are
 // compressed on the fly with a fast setting (a few milliseconds for a page).
+// Public pages for signed-out visitors may be kept by the CDN for two minutes, so they load from a nearby city instead
+// of the origin server. Those copies share one nonce that changes every two minutes; these pages hold no visitor data
+// (their content comes from the public API and is escaped), and Trusted Types still guard the page. Signed-in views,
+// private pages and errors always get a fresh nonce and are never shared.
+const EDGE_SECRET = crypto.randomBytes(32), EDGE_SECONDS = 120;
+const edgeNonce = () => crypto.createHmac('sha256', EDGE_SECRET).update(String(Math.floor(Date.now() / (EDGE_SECONDS * 1000)))).digest('base64').slice(0, 22);
 function sendPage(req, res, buf, headers, embed = false, status = 200) {
-  const nonce = crypto.randomBytes(16).toString('base64');
+  const shared = status === 200 && res._edgeCache === true && req.method !== 'POST';
+  const nonce = shared ? edgeNonce() : crypto.randomBytes(16).toString('base64');
   const out = Buffer.from(buf.toString().split('__CSP_NONCE__').join(nonce));
   res.setHeader('Content-Security-Policy', csp(embed, nonce));
-  const h = { ...headers, 'Cache-Control': 'no-cache' }; delete h.ETag;
+  const h = { ...headers, 'Cache-Control': shared ? `public, max-age=0, s-maxage=${EDGE_SECONDS}, stale-while-revalidate=600` : 'no-cache' }; delete h.ETag;
   const ae = req.headers['accept-encoding'] || '', enc = out.length < 1024 ? null : /\bbr\b/.test(ae) ? 'br' : /gzip/.test(ae) ? 'gzip' : null;
   const body = !enc ? out : enc === 'br' ? zlib.brotliCompressSync(out, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: out.length } }) : zlib.gzipSync(out, { level: 6 });
   res.writeHead(status, { ...h, ...(enc ? { 'Content-Encoding': enc } : {}), Vary: 'Accept-Encoding', 'Content-Length': body.length });
@@ -647,6 +654,7 @@ async function serveStatic(req, res, pathname, search = '') {
     const base = baseUrl(req), key = file + '|' + base, mt = Math.floor(st.mtimeMs);
     const jv = jsVer() + fileVer(path.join(PUBLIC, 'css', 'site.css')); // a changed script or stylesheet changes the page too
     let h = ZC.get(key); if (!h || h.mt !== mt || h.jv !== jv) { const buf = await renderHtml(file, base); h = { mt, jv, buf, etag: `W/"${md5(buf).slice(0, 16)}"` }; ZC.set(key, h); }
+    res._edgeCache = !isPrivatePage(file) && !cookies(req).sid && !/[?&](quality|preview|draft)=/.test(search); // see sendPage
     if (/[\\/]projects\.html$/.test(file)) return sendPage(req, res, Buffer.from(fillProjects(h.buf.toString(), search)), headers);
     if (/[\\/]careers\.html$/.test(file)) return sendPage(req, res, Buffer.from(fillJobs(h.buf.toString())), headers);
     if (/[\\/]project\.html$/.test(file)) { // one page per project, filled in on the server

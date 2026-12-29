@@ -68,7 +68,7 @@ const COLLECTIONS = ['files', 'agentRuns', 'users', 'projects', 'visitors', 'eve
 // ---------- encryption at rest (AES-256-GCM) ----------
 // Everything in data/db.json (accounts, chats, clients, projects, logs) is stored encrypted.
 // The key lives in .env as DATA_KEY. It is created on first run. Back it up: without it the data can't be read.
-let TEMP_KEY = false; // true when a host gave no DATA_KEY and a throwaway key is in use
+let TEMP_KEY = false, NEW_KEY_FILE = false; // true when a host gave no DATA_KEY and a throwaway key is in use
 function dataKey() {
   let k = process.env.DATA_KEY || '';
   if (k && !/^[0-9a-f]{64}$/i.test(k)) {
@@ -81,8 +81,8 @@ function dataKey() {
       // No DATA_KEY from the host: keep one in a private file in the data folder, so the data survives restarts and redeploys
       // (works when DATA_DIR is outside the deploy folder, as on Hostinger). A DATA_KEY set in the host settings always wins.
       const kf = path.join(DATA, '.data-key');
-      try { const saved = fs.readFileSync(kf, 'utf8').trim(); if (/^[0-9a-f]{64}$/i.test(saved)) { process.env.DATA_KEY = saved; console.log('[security] Using the saved key in the data folder. For extra safety copy it into DATA_KEY in the host settings.'); return Buffer.from(saved, 'hex'); } } catch {}
-      try { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(kf, k + '\n', { mode: 0o600, flag: 'wx' }); process.env.DATA_KEY = k; console.log('[security] Created a key file in the data folder (' + kf + '). Back it up.'); return Buffer.from(k, 'hex'); } catch (e) { console.warn('[security] Could not save a key file:', e.message); }
+      try { const saved = fs.readFileSync(kf, 'utf8').trim(); if (/^[0-9a-f]{64}$/i.test(saved)) { process.env.DATA_KEY = saved; try { NEW_KEY_FILE = fs.statSync(DB_FILE).mtimeMs < fs.statSync(kf).mtimeMs; } catch {} /* data older than the key file was written with an earlier throwaway key */ console.log('[security] Using the saved key in the data folder. For extra safety copy it into DATA_KEY in the host settings.'); return Buffer.from(saved, 'hex'); } } catch {}
+      try { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(kf, k + '\n', { mode: 0o600, flag: 'wx' }); process.env.DATA_KEY = k; NEW_KEY_FILE = true; console.log('[security] Created a key file in the data folder (' + kf + '). Back it up.'); return Buffer.from(k, 'hex'); } catch (e) { console.warn('[security] Could not save a key file:', e.message); }
       TEMP_KEY = true; console.warn('[security] DATA_KEY is not set on this host. Using a temporary key: saved data will not survive a restart. Set DATA_KEY in the host settings.'); process.env.DATA_KEY = k; return Buffer.from(k, 'hex'); }
     fs.appendFileSync(path.join(ROOT, '.env'), `\n# Encrypts data/db.json. Back this line up: without it the saved data cannot be read.\nDATA_KEY=${k}\n`);
     process.env.DATA_KEY = k;
@@ -122,7 +122,7 @@ if (fs.existsSync(DB_FILE)) {
   if (raw.startsWith(ENC_MAGIC)) {
     try { db = JSON.parse(decrypt(raw)); }
     catch {
-      if (!TEMP_KEY) { console.error('[security] data/db.json could not be decrypted: the DATA_KEY in .env does not match this data. Put the original key back. Nothing was changed.'); process.exit(1); }
+      if (!TEMP_KEY && !NEW_KEY_FILE) { console.error('[security] data/db.json could not be decrypted: the DATA_KEY in .env does not match this data. Put the original key back. Nothing was changed.'); process.exit(1); }
       // No DATA_KEY on this host: the file was written with an earlier throwaway key and can never be read. Keep it aside and start fresh instead of crash-looping.
       const aside = DB_FILE.replace(/\.json$/, `.unreadable-${Date.now()}.json`); fs.renameSync(DB_FILE, aside);
       console.warn(`[security] data/db.json was written with an earlier temporary key and cannot be read. Moved it to ${path.basename(aside)} and started fresh. Set DATA_KEY in the host settings to keep data across restarts.`);

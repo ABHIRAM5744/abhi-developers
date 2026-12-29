@@ -618,3 +618,37 @@ html.embedded main { padding: 0 !important; }
 /* sign-in: long switch buttons wrap on small phones instead of widening the page */
 .login-switch .btn { white-space: normal; text-align: center; max-width: 100%; }
 .login-card { min-width: 0; max-width: 100%; }
+
+/* ---------- phone polish ---------- */
+@media (max-width: 700px) {
+  .site-header .wrap { min-height: 58px; gap: .5rem; }
+  .brand { font-size: 1.12rem; white-space: nowrap; gap: .45rem; } .brand-mark { width: 32px; height: 32px; border-radius: 9px; }
+  .site-header select { max-width: 4.2rem; }
+  .block { padding-block: 44px; }
+  .flowline { height: 56px; margin: -6px 0; }
+  .tagline { padding-block: 3.5rem; }
+  .section-head { margin-bottom: 1.2rem; }
+  /* services: two compact columns instead of eight tall cards */
+  .services { grid-template-columns: 1fr 1fr !important; }
+  .service { min-height: 0; padding: 1rem .9rem 1.1rem; }
+  .service svg { width: 28px; height: 28px; margin-bottom: .5rem; }
+  .service h3 { font-size: 1rem; margin: 0 0 .3rem; line-height: 1.2; } .service p { font-size: .82rem; line-height: 1.45; }
+  /* small text stays readable */
+  .chip, .tag, .a3-chip, .badge { font-size: .78rem; }
+  /* floating buttons: smaller so they cover less of the page */
+  .as-voice-tab, .as-query-tab { padding: .45rem; } .as-voice-tab svg, .as-query-tab svg { width: 20px; height: 20px; }
+  .to-top { bottom: 72px; right: 14px; width: 40px; height: 40px; }
+  /* reveal animations finish faster on phones, so sections never look empty while scrolling */
+  [data-reveal], [data-a3rv] { transition-duration: .35s !important; }
+}
+@media (max-width: 360px) { .services { grid-template-columns: 1fr !important; } .brand { font-size: 1rem; } }
+/* touch screens have no hover: a tapped card should not stay highlighted */
+@media (hover: none) {
+  .service:hover { background: var(--surface); color: inherit; } .service:hover p { color: var(--muted); }
+  .service.feature:hover { background: var(--ink); color: #fff; } .service.feature:hover p { color: #ccc; }
+}
+@media (max-width: 700px) {
+  /* filter tabs: one row that scrolls sideways */
+  .tabs[role="tablist"] { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .tabs[role="tablist"]::-webkit-scrollbar { display: none; } .tabs[role="tablist"] > * { flex: none; white-space: nowrap; }
+}

@@ -3,6 +3,7 @@
 // accent-coloured requests (real customers) pass every check and reach the encrypted core.
 // Drag to turn it, pick a layer to see what it stops. Pauses off screen. Follows the colour theme.
 import { t, applyI18n } from './i18n.js';
+import { LOW, DPR, limiter } from './perf.js';
 
 const LAYERS = [ // radius, key — outside → inside
   { r: 3.35, k: 'l1' }, { r: 2.85, k: 'l2' }, { r: 2.35, k: 'l3' }, { r: 1.85, k: 'l4' }, { r: 1.38, k: 'l5' }, { r: .78, k: 'l6' },
@@ -78,9 +79,9 @@ async function build(root, pick, getSel, getUserAt) {
     import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/OutputPass.js'),
     import('three/addons/geometries/RoundedBoxGeometry.js'), import('./theme.js')]);
   const stage = root.querySelector('.sec-stage'), canvas = root.querySelector('.sec-canvas'), tag = root.querySelector('.sec-tag');
-  const low = matchMedia('(max-width: 700px)').matches || (navigator.hardwareConcurrency || 4) <= 4;
+  const low = LOW;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, low ? 1.25 : 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
+  renderer.setPixelRatio(DPR); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05060a); scene.fog = new THREE.FogExp2(0x05060a, .045);
   const cam = new THREE.PerspectiveCamera(38, 1, .1, 100); cam.position.set(0, 1.9, 13.2); cam.lookAt(0, 0, 0);
   scene.add(new THREE.AmbientLight(0xffffff, .35)); const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 6, 6); scene.add(key);
@@ -206,7 +207,9 @@ async function build(root, pick, getSel, getUserAt) {
 
   let wanted = false, selected = -1, running = false, raf = 0, last = performance.now(), atkT = 0, okT = 0, cycleT = 0;
   const v3 = new THREE.Vector3(), M = new THREE.Matrix4();
+  const due = limiter();
   const frame = now => {
+    if (!due(now)) { raf = running ? requestAnimationFrame(frame) : 0; return; } // at most 30 frames a second on phones
     const dt = Math.min(.05, (now - last) / 1000); last = now; const s = now / 1000;
     const idle = !drag && now - getUserAt() > 4000;
     if (idle && !reduce) { rotY += .0025 + vel; vel *= .95; cycleT += dt; if (cycleT > 3.2) { cycleT = 0; pick((getSel() + 1) % LAYERS.length); } } else { rotY += vel; vel *= .92; }
@@ -244,7 +247,7 @@ async function build(root, pick, getSel, getUserAt) {
     // tag next to the selected layer
     if (selected >= 0) { const r = canvas.getBoundingClientRect(); v3.set(LAYERS[selected].r * .72, LAYERS[selected].r * .72, 0).applyEuler(world.rotation).project(cam);
       tag.style.transform = `translate(${((v3.x + 1) / 2 * r.width).toFixed(0)}px, ${((1 - v3.y) / 2 * r.height).toFixed(0)}px)`; }
-    composer.render();
+    if (low) renderer.render(scene, cam); else composer.render(); // no bloom passes on phones
     raf = running ? requestAnimationFrame(frame) : 0;
   };
   const api = {

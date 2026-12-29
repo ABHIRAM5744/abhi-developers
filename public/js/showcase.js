@@ -4,6 +4,7 @@
 //  What if   — switches that change the same sample site live (phone, dark, Arabic, AI, bookings)
 // Runs on its own: tabs advance automatically while the section is on screen, until the visitor touches it.
 import { t, applyI18n } from './i18n.js';
+import { LOW, DPR, limiter } from './perf.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TABS = ['xray', 'explain', 'whatif'];
@@ -80,12 +81,14 @@ export function initShowcase(root) {
     const i = (TABS.indexOf(active) + (e.key === 'ArrowRight' ? 1 : 2)) % 3; select(TABS[i], true); tabs[i].focus(); });
   root.querySelector('.sc-stage').addEventListener('pointerdown', touch);
 
-  new IntersectionObserver(([e]) => { inView = e.isIntersecting; Object.entries(panels).forEach(([n, p]) => p.active(n === active && inView)); last = performance.now(); }, { threshold: .25 }).observe(root);
-  (function loop(now) { // automation: rotate through the demos while nobody is interacting
-    if (inView && !touched && !reduce) { cycle += now - last; const tab = tabs[TABS.indexOf(active)]; tab.style.setProperty('--p', Math.min(1, cycle / DUR));
+  let loopRaf = 0;
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; Object.entries(panels).forEach(([n, p]) => p.active(n === active && inView)); last = performance.now(); if (inView && !loopRaf) loopRaf = requestAnimationFrame(loop); }, { threshold: .25 }).observe(root);
+  function loop(now) { // automation: rotate through the demos while nobody is interacting; stops off screen
+    loopRaf = 0; if (!inView) return;
+    if (!touched && !reduce) { cycle += now - last; const tab = tabs[TABS.indexOf(active)]; tab.style.setProperty('--p', Math.min(1, cycle / DUR));
       if (cycle >= DUR) select(TABS[(TABS.indexOf(active) + 1) % 3]); }
-    last = now; requestAnimationFrame(loop);
-  })(performance.now());
+    last = now; loopRaf = requestAnimationFrame(loop);
+  }
   addEventListener('langchange', () => { applyI18n(root); hint.textContent = t(hint.dataset.i18n); panels.explain.lang(); });
   select('xray');
 }
@@ -120,7 +123,7 @@ function explain(el) {
   const boot = async () => {
     const THREE = await import('three');
     const canvas = el.querySelector('canvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: !LOW, alpha: true }); renderer.setPixelRatio(DPR);
     const scene = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(34, 1, .1, 100); cam.position.set(6.2, 4.6, 7.4); cam.lookAt(0, .2, 0);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x222222, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 2.2); dl.position.set(4, 8, 5); scene.add(dl);
     const { accentInt, recolor3D } = await import('./theme.js');
@@ -159,7 +162,9 @@ function explain(el) {
     const resize = () => { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.position.setLength(w < 640 ? 12 : 10.5); cam.updateProjectionMatrix(); };
     new ResizeObserver(resize).observe(el); resize();
     let on = false, raf = 0, t0 = performance.now();
+    const due = limiter();
     const frame = now => {
+      if (!due(now)) { raf = on ? requestAnimationFrame(frame) : 0; return; }
       const idle = now - userAt > 3000, s = (now - t0) / 1000;
       const target = reduce ? 1 : .55 + .45 * Math.sin(s * .55); explode += (target - explode) * .05; // breathe apart and back together
       if (idle && !drag) rotY += vel;

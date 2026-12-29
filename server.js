@@ -270,6 +270,8 @@ if (process.argv.includes('--export-public')) {
   for (const p of snap.projects || []) { const i = db.projects.findIndex(x => x.id === p.id); const keep = i >= 0 ? { views: db.projects[i].views || 0, clicks: db.projects[i].clicks || 0 } : { views: 0, clicks: 0 };
     if (i >= 0) db.projects[i] = { ...p, ...keep, fromSeed: true }; else db.projects.push({ ...p, ...keep, fromSeed: true }); n++; }
   if (snap.site) db.site = { ...db.site, ...snap.site };
+  const seedJobs = snap.careers || []; // the built-in sample job is dropped when the site content has the same job under its own id (no duplicate cards)
+  db.careers = db.careers.filter(c => !seedJobs.some(j => j.id !== c.id && j.title === c.title) || db.applications.some(a => a.jobId === c.id));
   for (const c of snap.careers || []) { const i = db.careers.findIndex(x => x.id === c.id); if (i >= 0) db.careers[i] = { ...db.careers[i], ...c }; else db.careers.push(c); }
   save(); console.log(`[seed] Loaded ${n} projects and site content from seed/public-content.json (exported ${String(snap.exportedAt).slice(0, 16)})`);
 })();

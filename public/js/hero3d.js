@@ -9,10 +9,12 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { accentInt, recolor3D } from './theme.js';
+import { LOW, DPR, limiter } from './perf.js';
 
 function pickQuality() {
   const q = new URLSearchParams(location.search).get('quality');
   if (q) return { low: 0, medium: 1, high: 2, ultra: 3 }[q] ?? 2;
+  if (LOW) return 0; // phones and weaker devices: the light version
   const cores = navigator.hardwareConcurrency || 4; const mobile = matchMedia('(max-width: 700px)').matches;
   if (mobile || cores <= 4) return 1;
   return cores >= 12 ? 3 : 2;
@@ -36,8 +38,8 @@ float snoise(vec3 v){ const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,
 
 export async function initHero(canvas) {
   const quality = pickQuality();
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality < 2, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, quality >= 3 ? 2 : 1.5));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality >= 1 && quality < 2, powerPreference: quality ? 'high-performance' : 'low-power' });
+  renderer.setPixelRatio(quality ? Math.min(devicePixelRatio, quality >= 3 ? 2 : 1.5) : DPR);
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
@@ -81,7 +83,7 @@ export async function initHero(canvas) {
         #include <colorspace_fragment>
       }`,
   });
-  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1, quality >= 2 ? 64 : 32), coreMat);
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1, quality >= 2 ? 64 : quality ? 32 : 18), coreMat);
   world.add(core);
   const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(1.55, 2), new THREE.MeshBasicMaterial({ color: ACC, wireframe: true, transparent: true, opacity: .22 }));
   world.add(shell);
@@ -130,14 +132,14 @@ export async function initHero(canvas) {
 
   // floor grid fading into the fog
   const grid = new THREE.GridHelper(60, 60, ACC, 0x2a2a30); grid.position.y = -2.4; grid.material.transparent = true; grid.material.opacity = .25; scene.add(grid);
-  const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 2400 }, () => (Math.random() - .5) * 60), 3)),
+  const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: quality ? 2400 : 900 }, () => (Math.random() - .5) * 60), 3)),
     new THREE.PointsMaterial({ color: 0xffffff, size: .03, transparent: true, opacity: .5, depthWrite: false }));
   scene.add(stars);
 
   // ---------- post ----------
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), quality >= 2 ? .6 : .45, .5, .8));
+  if (quality) composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), quality >= 2 ? .6 : .45, .5, .8)); // bloom is the heaviest part: skipped on the light version
   composer.addPass(new OutputPass());
 
   function resize() {
@@ -167,11 +169,14 @@ export async function initHero(canvas) {
   canvas.addEventListener('click', e => { ray.setFromCamera(ndc(e), camera); if (ray.intersectObject(core).length) coreMat.uniforms.uPulse.value = 1; });
 
   const clock = new THREE.Clock(); let visible = true;
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(canvas);
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; wake?.(); }).observe(canvas);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function frame() {
-    requestAnimationFrame(frame);
-    if (!visible || document.hidden) { clock.getDelta(); return; }
+  const due = limiter(quality ? 60 : 30); let raf = 0;
+  const wake = () => { if (visible && !document.hidden && !raf) { clock.getDelta(); raf = requestAnimationFrame(frame); } };
+  document.addEventListener('visibilitychange', wake);
+  function frame(now) {
+    raf = 0; if (!visible || document.hidden) return; // fully stopped off screen
+    raf = requestAnimationFrame(frame); if (!due(now || performance.now())) return;
     const dt = Math.min(.05, clock.getDelta()); const t = clock.elapsedTime * (reduce ? .2 : 1);
     if (!gsap) cam.p += ((scrollY / innerHeight) - cam.p) * .1;
     sm.lerp(mouse, .05);
@@ -185,7 +190,7 @@ export async function initHero(canvas) {
     rings.forEach(g => { g.rotation.y += dt * g.userData.speed * .3; g.userData.packets.forEach(m => { const ang = m.userData.o + t * g.userData.speed; m.position.set(Math.cos(ang) * g.userData.r, 0, Math.sin(ang) * g.userData.r); }); });
     icons.forEach((g, i) => { const u = g.userData; const ang = u.a + t * .22; g.position.set(Math.cos(ang) * 3.6, u.y + Math.sin(t * 1.3 + i) * .12, Math.sin(ang) * 3.6); g.rotation.y = t * .8 + i; });
     stars.rotation.y = t * .005;
-    composer.render();
+    if (quality) composer.render(); else renderer.render(scene, camera); // light version: one direct draw, no extra passes
   }
   frame();
   return { scene, camera, renderer };

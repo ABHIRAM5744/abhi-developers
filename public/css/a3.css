@@ -249,3 +249,19 @@ textarea.a3-field { resize: vertical; }
 .member-more { display: inline-block; margin-top: 8px; font-weight: 800; font-size: .85rem; color: inherit; }
 @media (max-width: 640px) { .pf-head { grid-template-columns: 1fr; padding-block: 32px; } .pf-count { grid-column: 1; } .pf-time > li { grid-template-columns: 1fr; gap: 6px; } }
 .a3-hero .pf-links .btn-ink { background: #000; color: var(--taxi); border-color: #000; } .a3-hero .pf-links .btn:not(.btn-ink) { background: #fff; color: #000; border-color: #000; }
+
+/* ---------- phone polish (home hero) ---------- */
+@media (max-width: 640px) {
+  #a3-stage { height: 640px; }
+  #a3-stage-in .a3-scard[data-k="live"] { width: 90% !important; left: 5% !important; top: 96px !important; }
+  .a3-hero .a3-h1 { font-size: clamp(2.4rem, 11vw, 3.4rem); }
+  .a3-lede { font-size: 17px; }
+}
+@media (hover: none) { #a3-stage-in { transform: none !important; } } /* no 3D tilt on touch screens */
+@media (max-width: 640px) {
+  /* simple page heroes: title and the spinning logo sit side by side instead of stacking */
+  .a3-simple { flex-wrap: nowrap; align-items: center; gap: 16px; padding-block: 28px 36px; }
+  .a3-simple .a3-spinlogo { width: 72px; height: 72px; } .a3-simple .a3-spinlogo span { width: 40px; height: 40px; border-radius: 10px; } .a3-simple .a3-spinlogo svg { width: 26px; height: auto; }
+  .a3-simple .a3-h1 { font-size: clamp(2.4rem, 12vw, 3.2rem); }
+}
+@media (max-width: 640px) { .a3-team { grid-template-columns: 1fr 1fr; gap: 14px; } .member.a3-member .portrait { font-size: 2.4rem; } .member.a3-member div:last-child { padding: .65rem .75rem .8rem; } }

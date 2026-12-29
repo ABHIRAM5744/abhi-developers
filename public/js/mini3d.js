@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 import { accentInt, recolor3D } from './theme.js';
+import { LOW, DPR, limiter } from './perf.js';
 let GOLD = 0xffc61a;
 const gold = () => new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: .6, roughness: .22, clearcoat: 1, emissive: GOLD, emissiveIntensity: .13 });
 const ink = () => new THREE.MeshPhysicalMaterial({ color: 0x15161a, metalness: .5, roughness: .3, clearcoat: 1 });
@@ -54,8 +55,8 @@ const SCENES = {
 };
 
 export function mount(canvas, kind = 'rings') {
-  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+  const r = new THREE.WebGLRenderer({ canvas, antialias: !LOW, alpha: true, powerPreference: LOW ? 'low-power' : 'default' });
+  r.setPixelRatio(DPR); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
   GOLD = accentInt();
   const scene = new THREE.Scene(); scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture;
   recolor3D(scene, THREE);
@@ -67,14 +68,17 @@ export function mount(canvas, kind = 'rings') {
   const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   new ResizeObserver(size).observe(canvas); size();
   let visible = true, mx = 0, my = 0;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }, { rootMargin: '100px' }).observe(canvas);
   canvas.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(); mx = (e.clientX - b.left) / b.width - .5; my = (e.clientY - b.top) / b.height - .5; });
   canvas.addEventListener('pointerleave', () => { mx = my = 0; });
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clock = new THREE.Clock();
-  (function loop() {
-    requestAnimationFrame(loop);
-    if (!visible || document.hidden) { clock.getDelta(); return; }
+  const due = limiter(); let raf = 0;
+  function wake() { if (visible && !document.hidden && !raf) raf = requestAnimationFrame(loop); }
+  document.addEventListener('visibilitychange', wake);
+  (function loop(now) {
+    raf = 0; if (!visible || document.hidden) return; // fully stopped off screen
+    raf = requestAnimationFrame(loop); if (!due(now || performance.now())) return;
     const t = clock.getElapsedTime() * (reduce ? .15 : 1);
     tick(t);
     cam.position.x += (mx * 1.6 - cam.position.x) * .06; cam.position.y += (.5 - my * 1.2 - cam.position.y) * .06; cam.lookAt(0, 0, 0);

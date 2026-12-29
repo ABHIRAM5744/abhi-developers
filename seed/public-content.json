@@ -861,7 +861,212 @@
     "photo": "",
     "order": 2,
     "visible": true,
-    "linkedin": ""
+    "linkedin": "https://www.linkedin.com/in/siva-abhishek-veera-6955a9250/",
+    "profile": {
+     "headline": "Penetration Tester · Application Security · Bug Bounty Researcher (Bugcrowd) · CEH",
+     "location": "Hyderabad, India",
+     "about": "Penetration tester and application security engineer focused on finding real vulnerabilities and explaining them clearly. He tests web apps, APIs and infrastructure for Abhi Developers clients, researches bugs on Bugcrowd, and works on SOC and blue-team monitoring.",
+     "skills": [
+      "Penetration testing",
+      "Web and API security",
+      "Burp Suite Pro",
+      "Metasploit",
+      "Nmap",
+      "Kali Linux",
+      "OWASP",
+      "MITRE ATT&CK",
+      "Bug bounty",
+      "SOC monitoring",
+      "Splunk",
+      "Incident response",
+      "Phishing simulation",
+      "AWS security",
+      "Java",
+      "Salesforce"
+     ],
+     "experience": [
+      {
+       "title": "Cyber Security & IT Specialist (Contract)",
+       "org": "Red Sea Eagle Electromechanical Contracting",
+       "period": "May 2026 – Nov 2026",
+       "place": "Abu Dhabi, UAE",
+       "points": [
+        "Authorised VAPT of company systems and the old WordPress site, with CVSS-scored findings and fixes",
+        "Log monitoring, malware removal and endpoint protection on all company devices",
+        "Firewall hardening, access and identity controls, backup and recovery",
+        "Built the secure bilingual company website with 2FA, AES-256, CSP, HSTS, role-based access, client and staff portals"
+       ]
+      },
+      {
+       "title": "SOC Analyst Intern",
+       "org": "Victor Chasex",
+       "period": "Nov 2025 – Apr 2026",
+       "place": "Hybrid",
+       "points": [
+        "Triaged SIEM alerts and escalated confirmed incidents with evidence",
+        "Correlated endpoint, firewall and network logs, mapped to MITRE ATT&CK",
+        "Wrote incident tickets and reports and followed response playbooks"
+       ]
+      },
+      {
+       "title": "Salesforce Developer Intern",
+       "org": "Tech Mahindra",
+       "period": "Mar 2025 – Jun 2025",
+       "place": "Hyderabad, India",
+       "points": [
+        "Salesforce LWC, Apex and admin tools, with Trailhead security modules"
+       ]
+      },
+      {
+       "title": "Ethical Hacking Virtual Intern",
+       "org": "EduSkills Foundation",
+       "period": "Jul 2024 – Dec 2024",
+       "place": "Remote",
+       "points": [
+        "Two 10-week ethical hacking internships: penetration testing and vulnerability finding"
+       ]
+      }
+     ],
+     "education": [
+      {
+       "school": "KL University",
+       "degree": "B.Tech, Computer Science and Engineering (minor: Cyber Security and Blockchain)",
+       "period": "2022 – 2026",
+       "grade": "CGPA 9.15"
+      }
+     ],
+     "certifications": [
+      {
+       "name": "Certified Phishing Prevention Specialist (CPPS)",
+       "issuer": "Hack & Fix",
+       "issued": "Dec 2025",
+       "credentialId": "2136-1683-1491-1470",
+       "url": "",
+       "skills": [
+        "Phishing prevention",
+        "Cybersecurity tools"
+       ],
+       "summary": "Spotting, preventing and responding to phishing attacks. The certificate is on his LinkedIn profile."
+      },
+      {
+       "name": "Datacom Cybersecurity Job Simulation",
+       "issuer": "Forage",
+       "issued": "Jul 2025",
+       "credentialId": "8u8t8okdxL4258Z6P",
+       "url": "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/gCW7Xki5Y3vNpBmnn/yTszJTvkHFBH6zAn3_gCW7Xki5Y3vNpBmnn_NfuTHpHPCWFQe7R4C_1753151032537_completion_certificate.pdf",
+       "skills": [
+        "Incident investigation",
+        "Risk assessment",
+        "Security reporting"
+       ],
+       "summary": "Investigated a simulated cyberattack, wrote a findings report with recommendations and ran a full risk assessment for a client."
+      },
+      {
+       "name": "Certified Ethical Hacker (CEH)",
+       "issuer": "EC-Council",
+       "issued": "Feb 2025",
+       "expires": "Mar 2027",
+       "credentialId": "ECC0813647529",
+       "url": "https://aspen.eccouncil.org/Verify",
+       "skills": [
+        "Ethical hacking",
+        "Social engineering",
+        "Malware analysis"
+       ],
+       "summary": "Ethical hacking and penetration testing. To verify, enter the credential ID on the EC-Council page."
+      },
+      {
+       "name": "Exam Prep SCS-C02: AWS Certified Security – Specialty",
+       "issuer": "Whizlabs (Coursera)",
+       "issued": "Jan 2025",
+       "credentialId": "FOD2NHU0856Q",
+       "url": "https://www.coursera.org/account/accomplishments/specialization/FOD2NHU0856Q",
+       "skills": [
+        "AWS security",
+        "Cloud security"
+       ],
+       "summary": "Specialization preparing for the AWS Certified Security – Specialty exam."
+      },
+      {
+       "name": "AWS: Threat Detection, Logging and Monitoring",
+       "issuer": "Whizlabs (Coursera)",
+       "issued": "Jan 2025",
+       "credentialId": "JS1WCGXWX0DQ",
+       "url": "https://www.coursera.org/account/accomplishments/verify/JS1WCGXWX0DQ",
+       "skills": [
+        "Threat detection",
+        "Logging",
+        "Monitoring"
+       ],
+       "summary": "Detecting threats on AWS with logging and monitoring services."
+      },
+      {
+       "name": "Red Hat Certified Enterprise Application Developer",
+       "issuer": "Red Hat",
+       "issued": "Nov 2024",
+       "credentialId": "240-198-432",
+       "url": "https://www.credly.com/go/X0DzD7W7",
+       "skills": [
+        "Java",
+        "Red Hat JBoss EAP",
+        "Enterprise apps"
+       ],
+       "summary": "Building secure enterprise Java applications with APIs and microservices on Red Hat JBoss EAP."
+      },
+      {
+       "name": "Salesforce Certified AI Specialist",
+       "issuer": "Salesforce",
+       "issued": "Nov 2024",
+       "credentialId": "5178603",
+       "url": "https://sforce.co/verifycerts",
+       "skills": [
+        "AI strategy",
+        "Agentforce",
+        "AI terminology"
+       ],
+       "summary": "Salesforce AI and Agentforce. To verify, search his name on the Salesforce certification page."
+      },
+      {
+       "name": "Salesforce Certified AI Associate",
+       "issuer": "Salesforce",
+       "issued": "Oct 2024",
+       "credentialId": "5105557",
+       "url": "https://sforce.co/verifycerts",
+       "skills": [
+        "AI fundamentals",
+        "AI terminology"
+       ],
+       "summary": "Foundations of AI in Salesforce. To verify, search his name on the Salesforce certification page."
+      },
+      {
+       "name": "Windows Penetration Testing Essentials",
+       "issuer": "EC-Council",
+       "issued": "Oct 2024",
+       "credentialId": "366553",
+       "url": "",
+       "skills": [
+        "Exploitation",
+        "EternalBlue",
+        "Persistence",
+        "Payload encoding",
+        "Service enumeration"
+       ],
+       "summary": "Hands-on Windows penetration testing, from enumeration to exploitation and persistence."
+      },
+      {
+       "name": "Power of Next Generation Firewalls",
+       "issuer": "EC-Council",
+       "issued": "Oct 2024",
+       "credentialId": "366546",
+       "url": "",
+       "skills": [
+        "Firewalls",
+        "Threat hunting"
+       ],
+       "summary": "How next-generation firewalls detect and block threats."
+      }
+     ]
+    }
    },
    {
     "id": "m_8c8a265bdeaf",

@@ -250,14 +250,24 @@ textarea.a3-field { resize: vertical; }
 @media (max-width: 640px) { .pf-head { grid-template-columns: 1fr; padding-block: 32px; } .pf-count { grid-column: 1; } .pf-time > li { grid-template-columns: 1fr; gap: 6px; } }
 .a3-hero .pf-links .btn-ink { background: #000; color: var(--taxi); border-color: #000; } .a3-hero .pf-links .btn:not(.btn-ink) { background: #fff; color: #000; border-color: #000; }
 
-/* ---------- phone polish (home hero) ---------- */
+/* ---------- phone polish (home hero) ----------
+   On phones the hero demo is a plain, flat card: no 3D stacking, no reflections, no perspective floor and no size jumps
+   while it types. That is what made it flicker; it now draws once per change and scrolls smoothly. */
 @media (max-width: 640px) {
-  #a3-stage { height: 640px; }
-  #a3-stage-in .a3-scard[data-k="live"] { width: 86% !important; left: 11% !important; top: 96px !important; } /* leaves 24px+ of the card behind it to tap */
-  .a3-hero .a3-h1 { font-size: clamp(2.4rem, 11vw, 3.4rem); }
-  .a3-lede { font-size: 17px; }
+  .a3-hero .a3-h1 { font-size: clamp(2.4rem, 11vw, 3.4rem); } .a3-lede { font-size: 17px; }
+  #a3-stage { height: auto; perspective: none; display: flex; flex-direction: column; gap: 14px; padding: 6px 0 4px; }
+  #a3-stage .a3-floor, #a3-stage-in .a3-scard[data-k="p0"], #a3-stage-in .a3-scard[data-k="p1"] { display: none !important; }
+  #a3-stage-in { position: relative; inset: auto; transform: none !important; transform-style: flat; transition: none; }
+  #a3-stage-in .a3-scard[data-k="live"] { position: relative; left: auto !important; right: auto !important; top: auto !important; width: 100% !important;
+    rotate: none !important; transform: none !important; box-shadow: 8px 8px 0 #000 !important; -webkit-box-reflect: unset !important; transition: none; cursor: default; }
+  .lb-body { min-height: 0; padding: 14px; gap: 10px; }
+  .lb-say { font-size: 14px; min-height: 4.4em; } /* room for the longest idea, so the card never changes height while typing */
+  #lb-built[hidden] { display: flex !important; visibility: hidden; } /* keeps its space before the result appears */
+  #lb-tile { height: 56px; } #lb-brand { font-size: 18px; padding: 8px 12px; } .lb-tiles { padding: 10px; gap: 8px; }
+  .a3-badge { position: absolute; right: -6px; top: -26px; width: 82px; height: 82px; animation: none !important; }
+  .a3-sticker { position: static; align-self: flex-start; transform: none !important; animation: none !important; font-size: 13px; padding: 8px 14px; }
+  .a3-sticker.s2 { align-self: flex-end; margin-top: -48px; }
 }
-@media (hover: none) { #a3-stage-in { transform: none !important; } } /* no 3D tilt on touch screens */
 @media (max-width: 640px) {
   /* simple page heroes: title and the spinning logo sit side by side instead of stacking */
   .a3-simple { flex-wrap: nowrap; align-items: center; gap: 16px; padding-block: 28px 36px; }
@@ -265,3 +275,4 @@ textarea.a3-field { resize: vertical; }
   .a3-simple .a3-h1 { font-size: clamp(2.4rem, 12vw, 3.2rem); }
 }
 @media (max-width: 640px) { .a3-team { grid-template-columns: 1fr 1fr; gap: 14px; } .member.a3-member .portrait { font-size: 2.4rem; } .member.a3-member div:last-child { padding: .65rem .75rem .8rem; } }
+@media (hover: none) { #a3-stage-in { transform: none !important; } } /* no 3D tilt on touch screens */

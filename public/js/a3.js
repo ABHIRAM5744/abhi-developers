@@ -65,7 +65,7 @@ export function homeStage() {
     new IntersectionObserver(es => { clearInterval(t); if (es[0].isIntersecting) t = setInterval(tick, 45); }).observe(stage); }
   // the yellow background video loads after the page has finished loading, so it never slows the first screen
   const v = document.querySelector('.a3-hero .a3-bgv[data-src]');
-  if (v && !reduce && !document.documentElement.dataset.palette && !(navigator.connection && navigator.connection.saveData)) {
+  if (v && !reduce && !matchMedia('(max-width: 640px)').matches && !document.documentElement.dataset.palette && !(navigator.connection && navigator.connection.saveData)) { // phones keep the still picture: less data, smoother scrolling
     const go = () => { v.src = v.dataset.src; v.play().catch(() => {}); };
     document.readyState === 'complete' ? setTimeout(go, 300) : addEventListener('load', () => setTimeout(go, 300), { once: true });
   }

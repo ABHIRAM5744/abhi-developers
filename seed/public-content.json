@@ -863,26 +863,32 @@
     "visible": true,
     "linkedin": "https://www.linkedin.com/in/siva-abhishek-veera-6955a9250/",
     "profile": {
-     "headline": "Penetration Tester · Application Security · Bug Bounty Researcher (Bugcrowd) · CEH",
+     "headline": "AI Solutions Engineer · Application Security · Penetration Tester · CEH Master",
      "location": "Hyderabad, India",
-     "about": "Penetration tester and application security engineer focused on finding real vulnerabilities and explaining them clearly. He tests web apps, APIs and infrastructure for Abhi Developers clients, researches bugs on Bugcrowd, and works on SOC and blue-team monitoring.",
+     "about": "Cybersecurity and AI engineer who builds AI-powered systems and works directly with clients to turn business problems into deployed solutions. CEH Master, with hands-on red teaming, application security and vulnerability assessment across web, cloud and infrastructure, a validated Bugcrowd record and a peer-reviewed VAPT paper. He explains technical risk in clear reports, proposals and live demos.",
      "skills": [
-      "Penetration testing",
-      "Web and API security",
+      "LLM and AI agents",
+      "Voice agents",
+      "PyTorch",
+      "FastAPI",
+      "Node.js",
+      "Next.js / React",
+      "Docker",
+      "AWS security",
+      "Web and API pentesting",
+      "Red teaming",
+      "OWASP Top 10",
       "Burp Suite Pro",
       "Metasploit",
       "Nmap",
       "Kali Linux",
-      "OWASP",
+      "CVSS reporting",
       "MITRE ATT&CK",
-      "Bug bounty",
-      "SOC monitoring",
-      "Splunk",
+      "Splunk ES",
       "Incident response",
-      "Phishing simulation",
-      "AWS security",
-      "Java",
-      "Salesforce"
+      "Python",
+      "TypeScript",
+      "SQL"
      ],
      "experience": [
       {
@@ -891,10 +897,19 @@
        "period": "May 2026 – Nov 2026",
        "place": "Abu Dhabi, UAE",
        "points": [
-        "Authorised VAPT of company systems and the old WordPress site, with CVSS-scored findings and fixes",
-        "Log monitoring, malware removal and endpoint protection on all company devices",
-        "Firewall hardening, access and identity controls, backup and recovery",
-        "Built the secure bilingual company website with 2FA, AES-256, CSP, HSTS, role-based access, client and staff portals"
+        "Single technical contact for management: scoped needs, proposed and delivered solutions, supported them after handover",
+        "Built the bilingual (English/Arabic) company website replacing WordPress: admin dashboard, backups, client and staff portals, 3D showcase, chatbot",
+        "Security by design: 2FA, AES-256, CSRF/CSP, HSTS, rate limiting, role-based access, tamper-evident log",
+        "Authorised VAPT and audits with CVSS-scored findings; firewall hardening; malware removal and endpoint protection"
+       ]
+      },
+      {
+       "title": "Independent Security Researcher",
+       "org": "Bugcrowd",
+       "period": "",
+       "place": "Fintech, cloud, networking",
+       "points": [
+        "Multiple validated reports: exposed AWS STS credentials, OAuth token leakage, unauthenticated APIs revealing cloud account details"
        ]
       },
       {
@@ -903,9 +918,18 @@
        "period": "Nov 2025 – Apr 2026",
        "place": "Hybrid",
        "points": [
-        "Triaged SIEM alerts and escalated confirmed incidents with evidence",
-        "Correlated endpoint, firewall and network logs, mapped to MITRE ATT&CK",
-        "Wrote incident tickets and reports and followed response playbooks"
+        "Triaged SIEM alerts, correlated logs and mapped findings to MITRE ATT&CK",
+        "Wrote incident tickets and followed response playbooks"
+       ]
+      },
+      {
+       "title": "Fullstack Cloud Security & Cybersecurity (8-month program)",
+       "org": "Networkers Home",
+       "period": "2026",
+       "place": "Training",
+       "points": [
+        "Red vs Blue exercises with CVSS-scored reports; enterprise lab with Cisco, Fortinet, Splunk and AWS",
+        "Splunk ES triage, YARA and Sigma rules, XSOAR playbooks, Docker and Kubernetes security"
        ]
       },
       {
@@ -914,7 +938,7 @@
        "period": "Mar 2025 – Jun 2025",
        "place": "Hyderabad, India",
        "points": [
-        "Salesforce LWC, Apex and admin tools, with Trailhead security modules"
+        "CRM objects, validation rules and workflow automation with global teams"
        ]
       },
       {
@@ -923,7 +947,7 @@
        "period": "Jul 2024 – Dec 2024",
        "place": "Remote",
        "points": [
-        "Two 10-week ethical hacking internships: penetration testing and vulnerability finding"
+        "Two 10-week ethical hacking internships"
        ]
       }
      ],
@@ -936,6 +960,111 @@
       }
      ],
      "certifications": [
+      {
+       "name": "Certified Ethical Hacker Master (CEH v13)",
+       "issuer": "EC-Council",
+       "issued": "Aug 2026",
+       "credentialId": "ECC3648295017",
+       "url": "https://aspen.eccouncil.org/Verify",
+       "skills": [
+        "Ethical hacking",
+        "Penetration testing",
+        "Practical exam"
+       ],
+       "summary": "EC-Council’s top CEH level: passed both the CEH knowledge exam and the hands-on CEH Practical. To verify, enter the credential ID or the name Siva Abhishek Veera on the EC-Council page."
+      },
+      {
+       "name": "CEH Practical (CEH v13)",
+       "issuer": "EC-Council",
+       "issued": "Aug 2026",
+       "credentialId": "ECC3852906417",
+       "url": "https://aspen.eccouncil.org/Verify",
+       "skills": [
+        "Hands-on hacking lab",
+        "Exploitation",
+        "Reconnaissance"
+       ],
+       "summary": "A 6-hour hands-on exam on real machines: finding and exploiting vulnerabilities across systems, networks and web apps."
+      },
+      {
+       "name": "Certified Ethical Hacker (CEH v12)",
+       "issuer": "EC-Council",
+       "issued": "Feb 2025",
+       "expires": "Mar 2027",
+       "credentialId": "ECC0813647529",
+       "url": "https://aspen.eccouncil.org/Verify",
+       "skills": [
+        "Ethical hacking",
+        "Social engineering",
+        "Malware analysis"
+       ],
+       "summary": "Ethical hacking and penetration testing. To verify, enter the credential ID on the EC-Council page."
+      },
+      {
+       "name": "AI Agent Security & Prompt Injection with IBM",
+       "issuer": "ProoV",
+       "issued": "Dec 2026",
+       "credentialId": "PRV-2026-69BBBC48",
+       "url": "https://goproov.com/verify/69bbbc48d9a45af27650dca277266f1f96a5ce7072a2713e0e4cb35c2bb4e25a",
+       "skills": [
+        "AI agent security",
+        "Prompt injection",
+        "IBM"
+       ],
+       "summary": "Project certificate: securing AI agents against prompt injection, with every evaluation criterion passed."
+      },
+      {
+       "name": "AWS Certified Cloud Practitioner",
+       "issuer": "Amazon Web Services",
+       "issued": "2024",
+       "expires": "2027",
+       "credentialId": "",
+       "url": "https://www.credly.com/badges/629189ef-e1c9-428f-b26b-7575ccbd6dc4/public_url",
+       "skills": [
+        "AWS",
+        "Cloud fundamentals",
+        "Cloud security"
+       ],
+       "summary": "AWS cloud concepts, core services, security and pricing."
+      },
+      {
+       "name": "Certified Network Security Practitioner (CNSP)",
+       "issuer": "The SecOps Group",
+       "issued": "Nov 2025",
+       "credentialId": "10774097",
+       "url": "https://candidate.speedexam.net/certificate.aspx?SSTATE=am4131EniU8ntjp4bO5mXbuXKLQFotYVLGz8PZO2xWDFrzZzQ8LXp5BTECsCdUwPNKQCIqiF0yJSY3MlXavRM9Yrk3Oz3vo6upO00OU8N2U=",
+       "skills": [
+        "Network security",
+        "Infrastructure testing"
+       ],
+       "summary": "Practical network security and infrastructure penetration testing exam."
+      },
+      {
+       "name": "Google Cybersecurity Professional Certificate V2",
+       "issuer": "Google",
+       "issued": "Jun 2024",
+       "credentialId": "",
+       "url": "https://www.credly.com/badges/42b34131-fd16-4bcd-b8c8-f81293a022cf/public_url",
+       "skills": [
+        "Security operations",
+        "SIEM",
+        "Linux",
+        "Python"
+       ],
+       "summary": "Google’s professional certificate in security operations, SIEM tools, Linux, SQL and Python for security."
+      },
+      {
+       "name": "Java Full Stack (Digital Skills Readiness Program)",
+       "issuer": "Wipro TalentNext",
+       "issued": "Oct 2025",
+       "credentialId": "TNext_SE_25_J_250890975",
+       "url": "",
+       "skills": [
+        "Java",
+        "Full stack"
+       ],
+       "summary": "Wipro’s Java full-stack readiness program, Jul – Oct 2025."
+      },
       {
        "name": "Certified Phishing Prevention Specialist (CPPS)",
        "issuer": "Hack & Fix",
@@ -960,20 +1089,6 @@
         "Security reporting"
        ],
        "summary": "Investigated a simulated cyberattack, wrote a findings report with recommendations and ran a full risk assessment for a client."
-      },
-      {
-       "name": "Certified Ethical Hacker (CEH)",
-       "issuer": "EC-Council",
-       "issued": "Feb 2025",
-       "expires": "Mar 2027",
-       "credentialId": "ECC0813647529",
-       "url": "https://aspen.eccouncil.org/Verify",
-       "skills": [
-        "Ethical hacking",
-        "Social engineering",
-        "Malware analysis"
-       ],
-       "summary": "Ethical hacking and penetration testing. To verify, enter the credential ID on the EC-Council page."
       },
       {
        "name": "Exam Prep SCS-C02: AWS Certified Security – Specialty",
@@ -1065,6 +1180,67 @@
        ],
        "summary": "How next-generation firewalls detect and block threats."
       }
+     ],
+     "links": [
+      {
+       "label": "GitHub",
+       "url": "https://github.com/v-s-abhishek"
+      },
+      {
+       "label": "Portfolio",
+       "url": "https://cyber-creator.netlify.app/"
+      }
+     ],
+     "projects": [
+      {
+       "name": "NeuroQueue – AI brain MRI triage",
+       "period": "Oct 2026",
+       "url": "https://neuroqueue-one.vercel.app",
+       "summary": "Sorts the radiology queue so urgent brain scans are read first, with a doctor approving every result. 98.7% accuracy and 99.1% tumour recall on 901 held-out scans. 4th place, Alibaba Cloud AI Everything Hackathon, Abu Dhabi.",
+       "tags": [
+        "PyTorch",
+        "FastAPI",
+        "Next.js",
+        "Explainable AI"
+       ]
+      },
+      {
+       "name": "RedLine – AI voice-phishing drills",
+       "period": "2026",
+       "url": "https://redline-mw58.onrender.com/",
+       "summary": "An AI voice agent calls your team as a social engineer, while a hidden coach scores the call live. Consent-first, with fake practice values only.",
+       "tags": [
+        "AssemblyAI",
+        "Node.js",
+        "WebSocket"
+       ]
+      },
+      {
+       "name": "GHOST – AI terminal security agent",
+       "period": "May – Jun 2026",
+       "url": "",
+       "summary": "Describe the task in plain English and it plans and runs recon on authorised targets, looks up CVEs and drafts bug-bounty reports.",
+       "tags": [
+        "Python",
+        "Security automation"
+       ]
+      },
+      {
+       "name": "CyberLock – security awareness platform",
+       "period": "Jun – Jul 2026",
+       "url": "https://cyberlock1.netlify.app/auth",
+       "summary": "Phishing simulations, awareness training, everyday security tools and hands-on labs for office teams.",
+       "tags": [
+        "React",
+        "TypeScript"
+       ]
+      }
+     ],
+     "achievements": [
+      "4th place, Alibaba Cloud AI Everything Hackathon, Abu Dhabi (Oct 2026), for NeuroQueue",
+      "Ranked 14th, SANS NetWars Demo CTF at GISEC Global 2026",
+      "Publication: “Vulnerability Assessment & Penetration Testing for Applications Security”, IJERT Vol. 14, Issue 11 (Nov 2025)",
+      "In progress: CompTIA Security+"
      ]
     }
    },

@@ -56,9 +56,17 @@ function header() {
     </div></div>`;
   const sel = h.querySelector('#lang-select'); sel.value = getLang();
   sel.addEventListener('change', () => { setLang(sel.value); track('lang.change', { target: sel.value }); });
-  h.querySelector('#menu-btn').addEventListener('click', e => {
-    const nav = h.querySelector('#site-nav'); const open = nav.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', open);
-  });
+  // phone menu: the ☰ button turns into ✕ while it is open; ✕ inside the menu, Esc, a tap outside or picking a page closes it
+  const nav = h.querySelector('#site-nav'), mb = h.querySelector('#menu-btn');
+  const close = Object.assign(document.createElement('button'), { type: 'button', className: 'nav-close', textContent: '✕' });
+  close.setAttribute('aria-label', 'Close menu'); nav.prepend(close);
+  const setMenu = open => { nav.classList.toggle('open', open); mb.setAttribute('aria-expanded', open); mb.textContent = open ? '✕' : '☰';
+    mb.setAttribute('aria-label', open ? 'Close menu' : 'Menu'); document.documentElement.classList.toggle('menu-open', open); };
+  mb.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  close.addEventListener('click', () => { setMenu(false); mb.focus(); });
+  nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); mb.focus(); } });
+  document.addEventListener('pointerdown', e => { if (nav.classList.contains('open') && !nav.contains(e.target) && !mb.contains(e.target)) setMenu(false); });
   mountPicker(h.querySelector('#theme-btn'));
   api('/api/auth/me').then(({ user }) => {
     if (user) { const a = h.querySelector('#portal-link'); a.href = `/portal/${user.role}.html`; a.dataset.i18n = 'nav.portal'; a.textContent = t('nav.portal'); }

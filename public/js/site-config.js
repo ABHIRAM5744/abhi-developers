@@ -11,8 +11,8 @@ export const SITE = {
   designer: 'Veera Siva Abhiram',    // main designer credit in the footer
   team: [
     // Fallback only. The live team is managed in the admin portal (Site content → Team).
-    { name: 'Veera Siva Abhiram', role: 'Founder & Developer' },
-    { name: 'Veera Siva Abhishek', role: 'Founder & Developer' },
+    { name: 'Veera Siva Abhiram', role: 'Co-Founder, COO & CEO' },
+    { name: 'Veera Siva Abhishek', role: 'Founder & CTO' },
   ],
   services: ['Website', 'Web app', 'Mobile app', 'Chatbot', 'AI agent', 'Automation', '3D / interactive', 'Security review', 'Other'],
   budgets: ['Under ₹50k', '₹50k – ₹2L', '₹2L – ₹5L', '₹5L+', 'Not sure yet'],

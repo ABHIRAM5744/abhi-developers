@@ -189,8 +189,8 @@ function defaultSite() {
     contact: {}, text: {},
     groups: [{ id: 'leadership', name: 'Leadership', order: 1 }],
     members: [
-      { id: 'm_abhiram', name: 'Veera Siva Abhiram', role: 'Founder & Developer', group: 'leadership', photo: '', order: 1 },
-      { id: 'm_abhishek', name: 'Veera Siva Abhishek', role: 'Founder & Developer', group: 'leadership', photo: '', order: 2 },
+      { id: 'm_abhiram', name: 'Veera Siva Abhiram', role: 'Co-Founder, COO & CEO', group: 'leadership', photo: '', order: 1 },
+      { id: 'm_abhishek', name: 'Veera Siva Abhishek', role: 'Founder & CTO', group: 'leadership', photo: '', order: 2 },
     ],
   };
 }

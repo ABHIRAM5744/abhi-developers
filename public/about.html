@@ -48,7 +48,8 @@ import { boot, esc, loadSite, initials } from '/js/site.js';
 import { flips, deal, reveal } from '/js/a3.js';
 const d = await loadSite();
 const pic = (m, cls) => m.photo ? `<div class="${cls} has-photo"><img src="${esc(m.photo)}" alt="${esc(m.name)}" loading="lazy" decoding="async"></div>` : `<div class="${cls} halftone" aria-hidden="true">${esc(initials(m.name))}</div>`;
-const member = m => `<article class="member a3-member">${pic(m, 'portrait')}<div><h3>${esc(m.name)}</h3><p>${esc(m.role)}</p>${m.linkedin ? `<a class="member-link" href="${esc(m.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>` : ''}</div></article>`;
+const member = m => { const n = (m.profile?.certifications || []).length, full = m.profile && (n || m.profile.about);
+  return `<article class="member a3-member">${pic(m, 'portrait')}<div><h3>${esc(m.name)}</h3><p>${esc(m.role)}</p>${n ? `<span class="pf-badge">${n} verified certificates</span><br>` : ''}${full ? `<a class="member-more" href="/profile.html?id=${encodeURIComponent(m.id)}">View profile<span class="sr-only"> of ${esc(m.name)}</span></a> ` : ''}${m.linkedin ? `<a class="member-link" href="${esc(m.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>` : ''}</div></article>`; };
 const float = (m, k) => `<div class="a3-card a3-float f${k} ${k ? 'a3-bob2' : 'a3-bob'}">${m.photo ? `<img src="${esc(m.photo)}" alt="" decoding="async">` : `<div class="ph">${esc(initials(m.name))}</div>`}<p>${esc(m.name)}<span>${esc(m.role)}</span></p></div>`;
 const render = d => {
   const lead = d.members.filter(m => m.group === 'leadership').slice(0, 2), two = lead.length ? lead : d.members.slice(0, 2);

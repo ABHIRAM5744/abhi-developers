@@ -778,6 +778,7 @@ function sitemap(req, res) {
   const pages = [['/', 1.0, 'weekly'], ['/services', .9, 'monthly'], ['/projects', .9, 'weekly'], ['/about', .8, 'monthly'], ['/careers', .6, 'weekly'], ['/contact', .8, 'yearly'], ['/start', .8, 'monthly'], ['/book', .6, 'monthly'], ['/privacy', .2, 'yearly'], ['/terms', .2, 'yearly']]
     .map(([u, pr, f]) => `<url><loc>${base}${u}</loc><changefreq>${f}</changefreq><priority>${pr}</priority></url>`);
   try { for (const f of fs.readdirSync(path.join(PUBLIC, 'hire'))) if (f.endsWith('.html')) pages.push(`<url><loc>${base}/hire/${f === 'index.html' ? '' : f.replace(/\.html$/, '')}</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>`); } catch { /* no region pages */ }
+  for (const m of (db.site && db.site.members || []).filter(x => x.visible !== false && x.profile)) pages.push(`<url><loc>${base}/profile.html?id=${encodeURIComponent(m.id)}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`); // team profiles with certificates
   for (const pj of db.projects.filter(x => x.published !== false)) pages.push(`<url><loc>${base}/project.html?id=${encodeURIComponent(pj.id)}</loc><lastmod>${day(pj.updatedAt || pj.createdAt)}</lastmod><priority>0.7</priority></url>`);
   res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
   res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.join('\n')}\n</urlset>\n`);
@@ -1438,6 +1439,17 @@ route('POST', '/api/admin/users/:id/reject', (req, res, { params, user }) => {
 }, { role: 'admin' });
 
 // ===== site content: team groups, members, contact details, text overrides =====
+// A member's public profile: headline, about, skills, experience, education and certificates (each with a link to verify it).
+const httpsUrl = u => /^https:\/\/[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(String(u || '')) ? clean(u, 400) : '';
+const words = (a, n, len) => (Array.isArray(a) ? a : []).slice(0, n).map(x => clean(x, len)).filter(Boolean);
+function cleanProfile(p) {
+  if (!p || typeof p !== 'object') return undefined;
+  return { headline: clean(p.headline, 200), location: clean(p.location, 100), about: clean(p.about, 1500), skills: words(p.skills, 40, 50),
+    experience: (Array.isArray(p.experience) ? p.experience : []).slice(0, 20).map(e => ({ title: clean(e.title, 120), org: clean(e.org, 120), period: clean(e.period, 60), place: clean(e.place, 80), points: words(e.points, 10, 300) })).filter(e => e.title),
+    education: (Array.isArray(p.education) ? p.education : []).slice(0, 10).map(e => ({ school: clean(e.school, 120), degree: clean(e.degree, 160), period: clean(e.period, 60), grade: clean(e.grade, 40) })).filter(e => e.school),
+    certifications: (Array.isArray(p.certifications) ? p.certifications : []).slice(0, 60).map(c => ({ name: clean(c.name, 160), issuer: clean(c.issuer, 100), issued: clean(c.issued, 30), expires: clean(c.expires, 30),
+      credentialId: clean(c.credentialId, 80), url: httpsUrl(c.url), skills: words(c.skills, 10, 50), summary: clean(c.summary, 500) })).filter(c => c.name) };
+}
 function ensureGroup(name) {
   name = clean(name, 60) || 'Team';
   let g = db.site.groups.find(x => x.id === slugify(name) || x.name.toLowerCase() === name.toLowerCase());
@@ -1467,7 +1479,8 @@ route('PUT', '/api/admin/site/team', async (req, res, { user }) => {
   const gids = new Set(groups.map(g => g.id));
   const members = b.members.slice(0, 300).map((m, i) => ({ id: clean(m.id, 40) || id('m_'), name: clean(m.name, 80), role: clean(m.role, 80), group: gids.has(m.group) ? m.group : groups[0]?.id,
     photo: /^(\/uploads\/|https:\/\/)/.test(m.photo || '') ? clean(m.photo, 300) : '', order: +m.order || i + 1, visible: m.visible !== false,
-    linkedin: /^https:\/\//.test(m.linkedin || '') ? clean(m.linkedin, 300) : '' })).filter(m => m.name);
+    linkedin: /^https:\/\//.test(m.linkedin || '') ? clean(m.linkedin, 300) : '',
+    ...(() => { const p = m.profile !== undefined ? cleanProfile(m.profile) : (db.site.members || []).find(x => x.id === m.id)?.profile; return p ? { profile: p } : {}; })() })).filter(m => m.name); // the team editor keeps each member's profile
   if (!groups.length) return fail(res, 400, 'Keep at least one team group');
   db.site.groups = groups; db.site.members = members; save();
   logEvent('site.team_updated', { groups: groups.length, members: members.length }, user, req);

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team profile — Abhi Developers</title>
+<meta name="description" content="Profile of an Abhi Developers team member: skills, experience, education and verified certificates.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" data-async-css><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap"></noscript>
+<link rel="modulepreload" href="/js/site.js"><link rel="modulepreload" href="/js/i18n.js">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/a3.css">
+<link rel="preload" as="style" href="/css/showcase.css" data-async-css><noscript><link rel="stylesheet" href="/css/showcase.css"></noscript>
+<script>(function(h){h.classList.add("is-loading");try{if(sessionStorage.getItem("ad.loaded"))h.classList.add("quick-load");var p=localStorage.getItem("ad.palette"),t=localStorage.getItem("ad.theme");if(p)h.dataset.palette=p;if(t)h.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Abhi Developers"><meta property="og:title" content="Team profile — Abhi Developers"><meta property="og:description" content="Profile of an Abhi Developers team member: skills, experience, education and verified certificates."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Team profile — Abhi Developers"><meta name="twitter:description" content="Profile of an Abhi Developers team member: skills, experience, education and verified certificates.">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js",
+  "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js"
+} }
+</script>
+</head>
+<body>
+<div class="loader" id="loader" aria-hidden="true"><div class="ld-curtain"></div><div class="ld-inner"><svg class="ld-mark" viewBox="0 0 120 120"><rect class="ld-box" x="6" y="6" width="108" height="108" rx="26"/><g class="ld-ad" fill-rule="evenodd" transform="translate(2.143 2.143) scale(1.9286) translate(-1 -2)"><path d="M10 45 L18.2 19 H23.8 L32 45 H25.6 L24.1 40 H17.9 L16.4 45 Z M19.63 34.5 H22.37 L21 30.15 Z"/><path d="M35 19 H41 A13 13 0 0 1 41 45 H35 Z M41.4 25.4 H41 A6.6 6.6 0 0 1 41 38.6 H41.4 Z"/></g></svg><div class="ld-word"><span style="--i:0">A</span><span style="--i:1">b</span><span style="--i:2">h</span><span style="--i:3">i</span><span style="--i:4" class=sp>&nbsp;</span><span style="--i:5">D</span><span style="--i:6">e</span><span style="--i:7">v</span><span style="--i:8">e</span><span style="--i:9">l</span><span style="--i:10">o</span><span style="--i:11">p</span><span style="--i:12">e</span><span style="--i:13">r</span><span style="--i:14">s</span></div><div class="ld-bar"><i></i></div><div class="ld-pct">0</div></div></div>
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="site-header"></header>
+
+<main id="main">
+<section class="a3-hero pf-hero" aria-labelledby="pf-name"><div class="a3-wrap pf-head" id="pf-head"><div class="spinner"></div></div><div class="hazard" aria-hidden="true"></div></section>
+<div id="pf-body"></div>
+<section class="block band-taxi halftone"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:2rem;align-items:end;justify-content:space-between">
+  <div><h2 data-i18n="home.ctaTitle">Have something in mind?</h2><p style="font-weight:700" data-i18n="home.ctaSub">Send a message or book a call. We reply within one working day.</p></div><a class="btn btn-ink" href="/contact.html" data-i18n="hero.cta1">Start a project</a></div></section>
+</main>
+<script type="module">
+import { boot, esc, loadSite, initials } from '/js/site.js';
+import { deal, reveal } from '/js/a3.js';
+const d = await loadSite();
+const id = new URLSearchParams(location.search).get('id') || '';
+const list = (a, f) => (a || []).map(f).join('');
+const chip = s => `<li>${esc(s)}</li>`;
+const cert = c => `<article class="pf-cert" data-issuer="${esc(c.issuer)}">
+  <p class="pf-issuer">${esc(c.issuer)}</p>
+  <h3>${esc(c.name)}</h3>
+  <p class="pf-when">Issued ${esc(c.issued)}${c.expires ? ` · valid until ${esc(c.expires)}` : ''}</p>
+  ${c.summary ? `<p class="pf-sum">${esc(c.summary)}</p>` : ''}
+  ${c.skills && c.skills.length ? `<ul class="pf-chips sm" aria-label="Skills">${list(c.skills, chip)}</ul>` : ''}
+  <div class="pf-verify">${c.credentialId ? `<span>Credential ID <b>${esc(c.credentialId)}</b></span>` : '<span></span>'}${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">Verify with ${esc(c.issuer)}<span class="sr-only"> (opens in a new tab)</span></a>` : ''}</div>
+</article>`;
+const job = e => `<li><p class="pf-period">${esc(e.period)}</p><div><h3>${esc(e.title)}</h3><p class="pf-org">${esc([e.org, e.place].filter(Boolean).join(' · '))}</p>${e.points && e.points.length ? `<ul>${list(e.points, p => `<li>${esc(p)}</li>`)}</ul>` : ''}</div></li>`;
+function render(d) {
+  const m = d.members.find(x => x.id === id), head = document.getElementById('pf-head'), body = document.getElementById('pf-body');
+  if (!m) { head.innerHTML = `<div><h1 id="pf-name" class="a3-h1">Profile not found</h1><p class="a3-lede">This team member isn't listed any more. <a href="/about.html">See the whole team</a>.</p></div>`; body.innerHTML = ''; return; }
+  const p = m.profile || {}, certs = p.certifications || [], issuers = [...new Set(certs.map(c => c.issuer))];
+  document.title = `${m.name} — Abhi Developers`;
+  head.innerHTML = `<div class="pf-photo">${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}" decoding="async">` : `<span aria-hidden="true">${esc(initials(m.name))}</span>`}</div>
+    <div class="pf-id"><p class="pf-role">${esc(m.role)}</p><h1 id="pf-name" class="a3-h1">${esc(m.name)}</h1>${p.headline ? `<p class="a3-lede">${esc(p.headline)}</p>` : ''}
+    <p class="pf-links">${p.location ? `<span>${esc(p.location)}</span>` : ''}${m.linkedin ? `<a class="btn btn-ink" href="${esc(m.linkedin)}" target="_blank" rel="noopener">LinkedIn profile</a>` : ''}<a class="btn" href="/about.html">Whole team</a></p></div>
+    ${certs.length ? `<p class="pf-count"><b>${certs.length}</b> verified certificates from ${issuers.length} issuer${issuers.length > 1 ? 's' : ''}</p>` : ''}`;
+  body.innerHTML = `${p.about ? `<section class="block"><div class="a3-wrap pf-about"><h2 class="a3-h2">About</h2><p>${esc(p.about)}</p></div></section>` : ''}
+  ${certs.length ? `<section class="block pf-certs-wrap" aria-labelledby="pf-c"><div class="a3-wrap"><div class="pf-sec-head"><h2 id="pf-c" class="a3-h2">Certificates</h2><p>Each one links to the issuer's own page, so you can check it yourself.</p></div>
+    ${issuers.length > 1 ? `<div class="pf-filter" role="group" aria-label="Show certificates from"><button type="button" aria-pressed="true" data-f="">All (${certs.length})</button>${list(issuers, i => `<button type="button" aria-pressed="false" data-f="${esc(i)}">${esc(i)} (${certs.filter(c => c.issuer === i).length})</button>`)}</div>` : ''}
+    <div class="pf-certs a3-deal" id="pf-certs">${list(certs, cert)}</div></div></section>` : ''}
+  ${p.skills && p.skills.length ? `<section class="block" style="padding-top:0"><div class="a3-wrap"><h2 class="a3-h2">Skills</h2><ul class="pf-chips" aria-label="Skills">${list(p.skills, chip)}</ul></div></section>` : ''}
+  ${p.experience && p.experience.length ? `<section class="block" style="padding-top:0"><div class="a3-wrap"><h2 class="a3-h2">Experience</h2><ol class="pf-time">${list(p.experience, job)}</ol></div></section>` : ''}
+  ${p.education && p.education.length ? `<section class="block" style="padding-top:0"><div class="a3-wrap"><h2 class="a3-h2">Education</h2><div class="pf-edu">${list(p.education, e => `<article><h3>${esc(e.school)}</h3><p>${esc(e.degree)}</p><p class="pf-when">${esc([e.period, e.grade].filter(Boolean).join(' · '))}</p></article>`)}</div></div></section>` : ''}
+  ${!certs.length && !p.about ? `<section class="block"><div class="a3-wrap"><p>The full profile is coming soon.</p></div></section>` : ''}`;
+  const grid = document.getElementById('pf-certs'); if (grid) deal(grid);
+  body.querySelectorAll('.pf-filter button').forEach(b => b.addEventListener('click', () => {
+    body.querySelectorAll('.pf-filter button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    grid.querySelectorAll('.pf-cert').forEach(c => { c.hidden = !!b.dataset.f && c.dataset.issuer !== b.dataset.f; });
+  }));
+}
+reveal(); render(d); addEventListener('site:updated', e => render(e.detail));
+await boot();
+</script>
+</body>
+</html>

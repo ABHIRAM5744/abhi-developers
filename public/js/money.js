@@ -15,7 +15,7 @@ function country() {
     if (/^Australia\//.test(tz)) return 'AU'; } catch { /* ignore */ }
   const m = /-([A-Z]{2})$/.exec(navigator.language || ''); return m ? m[1] : 'IN';
 }
-let pick = null; try { pick = (new URLSearchParams(location.search).get('cur') || localStorage.getItem('ad.cur') || '').toUpperCase(); if (new URLSearchParams(location.search).get('cur')) localStorage.setItem('ad.cur', pick); } catch { /* ignore */ }
+let pick = null; try { const q = (new URLSearchParams(location.search).get('cur') || '').toUpperCase(); if (q === 'AUTO') localStorage.removeItem('ad.cur'); else if (q) localStorage.setItem('ad.cur', q); pick = (q !== 'AUTO' && q) || localStorage.getItem('ad.cur') || ''; } catch { /* ignore */ }
 export const currency = FALLBACK[pick] ? pick : (CUR[country()] || 'USD');
 let rates = FALLBACK;
 const ready = currency === 'INR' ? Promise.resolve() : fetch('/api/fx').then(r => r.json()).then(d => { if (d && d.rates && d.rates[currency]) rates = { ...FALLBACK, ...d.rates }; }).catch(() => {});

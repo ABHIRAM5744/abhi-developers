@@ -348,3 +348,15 @@ tr.due td { background: color-mix(in srgb, var(--taxi) 12%, transparent); } .hot
 #p-menu .menu-badge[hidden] { display: none; }
 
 .p-help { margin: -.4rem 0 1rem; max-width: 72ch; font-size: .9rem; line-height: 1.5; color: var(--muted, #6b6b6b); }
+
+.mt-next { display: grid; grid-template-columns: minmax(180px, auto) 1fr; gap: 1.25rem; padding: 1rem; border-radius: 12px; background: rgba(128,128,128,.14); border: 1px solid rgba(128,128,128,.28); color: inherit; margin-bottom: 1rem; }
+.mt-next > div:first-child { display: grid; gap: .2rem; align-content: start; }
+.mt-big { font-size: 1.6rem; line-height: 1.1; }
+.mt-until { font-weight: 700; color: var(--accent, #c78a00); }
+.mt-next p { margin: .3rem 0 .6rem; }
+.mt-day { margin: 1rem 0 .4rem; font-size: 1rem; }
+.mt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.mt-list li { display: grid; grid-template-columns: 170px 1fr auto; gap: 1rem; align-items: center; padding: .6rem .2rem; border-top: 1px solid var(--line, #e5e5e5); }
+.mt-time { display: grid; font-weight: 700; } .mt-time small { font-weight: 400; color: var(--muted, #6b6b6b); }
+.mt-contact { display: flex; flex-wrap: wrap; gap: .35rem; }
+@media (max-width: 720px) { .mt-next, .mt-list li { grid-template-columns: 1fr; gap: .5rem; } }

@@ -174,11 +174,30 @@ export async function followupsSection(ctx) {
 }
 
 export async function meetingsSection(ctx) {
-  const [list, av] = await Promise.all([api('/api/agency/meetings'), api('/api/agency/settings/availability')]);
+  const [list, av, leads] = await Promise.all([api('/api/agency/meetings'), api('/api/agency/settings/availability'), api('/api/inquiries').catch(() => [])]);
   const DAYS = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']];
   const fmt = iso => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   ctx.actions.innerHTML = `<a class="btn btn-sm" href="/book" target="_blank" rel="noopener">Open booking page</a>`;
-  ctx.view.innerHTML = `<div class="panel"><h2>Meetings</h2><div class="table-wrap"><table class="data"><thead><tr><th>When (IST)</th><th>Who</th><th>Purpose</th><th>Status</th><th></th></tr></thead><tbody>
+  const TZ = { timeZone: 'Asia/Kolkata' }, dayKey = d => new Date(d).toLocaleDateString('en-CA', TZ);
+  const t = iso => new Date(iso).toLocaleTimeString('en-IN', { ...TZ, hour: '2-digit', minute: '2-digit' });
+  const today = dayKey(Date.now()), tomorrow = dayKey(Date.now() + 864e5);
+  const dayName = k => k === today ? 'Today' : k === tomorrow ? 'Tomorrow' : new Date(k + 'T12:00:00+05:30').toLocaleDateString('en-IN', { ...TZ, weekday: 'long', day: 'numeric', month: 'long' });
+  const until = iso => { const m = Math.round((Date.parse(iso) - Date.now()) / 60000); if (m < -1) return 'started ' + Math.abs(m) + ' min ago'; if (m < 1) return 'starting now'; if (m < 60) return 'in ' + m + ' min'; const h = Math.floor(m / 60); return h < 24 ? `in ${h} h ${m % 60} min` : (d => `in ${d} day${d > 1 ? 's' : ''}`)(Math.round(h / 24)); };
+  const tel = p => String(p || '').replace(/[^\d+]/g, ''), wa = p => tel(p).replace(/^\+/, '');
+  const contact = (ph, em) => `<span class="mt-contact">${ph ? `<a class="btn btn-xs" href="tel:${esc(tel(ph))}">Call ${esc(ph)}</a><a class="btn btn-xs" href="https://wa.me/${esc(wa(ph))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${em ? `<a class="btn btn-xs" href="mailto:${esc(em)}">${esc(em)}</a>` : ''}</span>`;
+  const upcoming = list.filter(m => ['requested', 'confirmed'].includes(m.status) && Date.parse(m.end || m.start) > Date.now() - 30 * 60000).sort((x, y) => Date.parse(x.start) - Date.parse(y.start));
+  const byDay = {}; upcoming.forEach(m => (byDay[dayKey(m.start)] = byDay[dayKey(m.start)] || []).push(m));
+  const mins = m => m.end ? Math.round((Date.parse(m.end) - Date.parse(m.start)) / 60000) : av.slotMinutes;
+  const callbacks = leads.filter(q => q.kind === 'call' && q.status === 'new');
+  const next = upcoming[0];
+  const schedule = `<div class="panel mt-sched"><h2>Upcoming calls <small>${upcoming.length} booked · times in India time (IST)</small></h2>
+    ${next ? `<div class="mt-next"><div><span class="muted">Next call · ${dayName(dayKey(next.start))}</span><b class="mt-big">${t(next.start)} – ${t(next.end || next.start)}</b><span class="mt-until">${until(next.start)}</span></div>
+      <div><b>${esc(next.name)}</b> ${PILL(next.status)}<p>${esc(next.purpose || '')}</p>${contact(next.phone, next.email)}${next.meetLink ? ` <a class="btn btn-xs btn-ink" href="${esc(next.meetLink)}" target="_blank" rel="noopener">Join video call</a>` : ''}</div></div>` : '<p class="empty-state">No calls booked. People book on the Book a call page; new bookings appear here straight away.</p>'}
+    ${Object.entries(byDay).map(([k, ms]) => `<h3 class="mt-day">${dayName(k)} <small>${ms.length} call${ms.length > 1 ? 's' : ''}</small></h3><ul class="mt-list">${ms.map(m => `<li><span class="mt-time">${t(m.start)} – ${t(m.end || m.start)}<small>${mins(m)} min · ${until(m.start)}</small></span>
+      <span><b>${esc(m.name)}</b> ${PILL(m.status)}<br><span class="muted">${esc(m.purpose || '')}</span></span>${contact(m.phone, m.email)}</li>`).join('')}</ul>`).join('')}</div>
+    <div class="panel"><h2>Call-back requests <small>people who asked you to call them, not yet contacted</small></h2>
+    ${callbacks.length ? `<ul class="mt-list">${callbacks.map(q => `<li><span class="mt-time">${esc(q.preferredTime || 'Any time')}<small>asked ${esc(ago(q.createdAt))}</small></span><span><b>${esc(q.name)}</b><br><span class="muted">${esc(String(q.message || '').slice(0, 120))}</span></span>${contact(q.phone, q.email)}<button class="btn btn-xs btn-ink" data-cb="${q.id}">Mark as called</button></li>`).join('')}</ul>` : '<p class="muted">None waiting.</p>'}</div>`;
+  ctx.view.innerHTML = schedule + `<div class="panel"><h2>All bookings</h2><div class="table-wrap"><table class="data"><thead><tr><th>When (IST)</th><th>Who</th><th>Purpose</th><th>Status</th><th></th></tr></thead><tbody>
     ${list.map(m => `<tr><td>${fmt(m.start)}</td><td><b>${esc(m.name)}</b><br><span class="muted">${esc(m.email)} ${esc(m.phone)}</span></td><td style="max-width:260px">${esc(m.purpose)}${m.notes ? '<br><span class="muted">' + esc(m.notes) + '</span>' : ''}</td><td>${PILL(m.status)}</td>
       <td class="row-actions">${m.status === 'requested' ? `<button class="btn btn-ink btn-xs" data-m="${m.id}" data-s="confirmed">Confirm</button>` : ''}${['requested', 'confirmed'].includes(m.status) ? `<button class="btn btn-xs" data-m="${m.id}" data-s="cancelled">Cancel</button><button class="btn btn-xs" data-link="${m.id}">Add call link</button>` : ''}${m.status === 'confirmed' && Date.parse(m.start) < Date.now() ? `<button class="btn btn-xs" data-m="${m.id}" data-s="done">Done</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5">No bookings yet.</td></tr>'}</tbody></table></div></div>
     <div class="panel"><h2>Availability <small>visitors only ever see these openings</small></h2><form class="form" id="avf">
@@ -187,6 +206,7 @@ export async function meetingsSection(ctx) {
       <div class="row"><label>Slot length (min)<input name="slotMinutes" type="number" value="${av.slotMinutes}"></label><label>Buffer (min)<input name="bufferMinutes" type="number" value="${av.bufferMinutes}"></label><label>Minimum notice (hours)<input name="minNoticeHours" type="number" value="${av.minNoticeHours}"></label><label>Days ahead<input name="horizonDays" type="number" value="${av.horizonDays}"></label></div>
       <label>Blocked dates (YYYY-MM-DD, comma separated)<input name="blocked" value="${esc((av.blocked || []).join(', '))}"></label>
       <p class="form-note">Format: 10:00-13:00, 15:00-18:00. Times are IST.</p><button class="btn btn-ink">Save availability</button></form></div>`;
+  ctx.view.querySelectorAll('[data-cb]').forEach(b => b.onclick = async () => { await api('/api/inquiries/' + b.dataset.cb, { method: 'PUT', body: { status: 'contacted' } }); toast('Marked as called'); ctx.refresh(); });
   ctx.view.querySelectorAll('[data-s]').forEach(b => b.onclick = async () => { await api('/api/agency/meetings/' + b.dataset.m, { method: 'PUT', body: { status: b.dataset.s } }); toast('Updated'); ctx.refresh(); });
   ctx.view.querySelectorAll('[data-link]').forEach(b => b.onclick = async () => { const l = await ask('Video call link', 'Link for the call (Google Meet, Zoom, Teams…)', { type: 'url', placeholder: 'https://meet.google.com/…' }); if (l) { await api('/api/agency/meetings/' + b.dataset.link, { method: 'PUT', body: { meetLink: l } }); toast('Saved'); } });
   document.getElementById('avf').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target);

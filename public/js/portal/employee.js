@@ -1,4 +1,4 @@
-import { portal, api, esc, toast, fmtDate, ago, status, barChart, lineChart, heatmap, drawer, chatView, orderDetail, can } from './common.js';
+import { portal, api, ask, esc, toast, fmtDate, ago, status, barChart, lineChart, heatmap, drawer, chatView, orderDetail, can } from './common.js';
 import { projectsSection, settingsSection } from './admin.js';
 import { agentSection } from './agent.js';
 import { siteSection } from './site-admin.js';
@@ -26,7 +26,7 @@ const sections = [
       <div class="row-actions" style="margin-top:.4rem">${['todo', 'doing', 'done'].filter(s => s !== st).map(s => `<button class="btn btn-xs" data-mv="${t.id}" data-to="${s}">→ ${s}</button>`).join('')}<button class="btn btn-xs" data-h="${t.id}">+ hours</button></div></div>`).join('') || '<p class="muted">Empty</p>'}</div>`;
     ctx.view.innerHTML = `<div class="grid-2e" style="grid-template-columns:repeat(3,1fr)">${col('todo', 'To do')}${col('doing', 'Doing')}${col('done', 'Done')}</div>`;
     ctx.view.querySelectorAll('[data-mv]').forEach(b => b.onclick = async () => { await api('/api/tasks/' + b.dataset.mv, { method: 'PUT', body: { status: b.dataset.to } }); ctx.refresh(); });
-    ctx.view.querySelectorAll('[data-h]').forEach(b => b.onclick = async () => { const h = parseFloat(prompt('Hours to add', '1')); if (!h) return; const t = tasks.find(x => x.id === b.dataset.h); await api('/api/tasks/' + t.id, { method: 'PUT', body: { hours: t.hours + h } }); ctx.refresh(); });
+    ctx.view.querySelectorAll('[data-h]').forEach(b => b.onclick = async () => { const h = parseFloat(await ask('Log hours', 'Hours to add', { value: '1', type: 'number' })); if (!h) return; const t = tasks.find(x => x.id === b.dataset.h); await api('/api/tasks/' + t.id, { method: 'PUT', body: { hours: t.hours + h } }); ctx.refresh(); });
     document.getElementById('nt').onclick = () => {
       const d = drawer('New task', `<form class="form" id="tf"><label>Task<input name="title" required></label><div class="row"><label>Client project<select name="orderId"><option value="">—</option>${orders.map(o => `<option value="${o.id}">${esc(o.title)}</option>`).join('')}</select></label><label>Due<input type="date" name="due"></label></div><button class="btn btn-ink">Add task</button></form>`);
       d.el.querySelector('#tf').onsubmit = async e => { e.preventDefault(); await api('/api/tasks', { method: 'POST', body: Object.fromEntries(new FormData(e.target)) }); d.close(); ctx.refresh(); };

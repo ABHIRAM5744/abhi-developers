@@ -343,3 +343,6 @@ tr.due td { background: color-mix(in srgb, var(--taxi) 12%, transparent); } .hot
 @media (prefers-reduced-motion: reduce) { .p-note { transition: none; } }
 .asg-box { border: 1.5px solid var(--border); border-radius: 12px; padding: .7rem 1rem; margin: 0; }
 .asg-box legend { font-weight: 800; padding: 0 .3rem; }
+#p-menu { position: relative; }
+#p-menu .menu-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: var(--hazard, #E8412C); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; line-height: 1; }
+#p-menu .menu-badge[hidden] { display: none; }

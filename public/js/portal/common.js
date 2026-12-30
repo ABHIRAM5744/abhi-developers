@@ -1,5 +1,7 @@
 // Shared portal shell: auth guard, sidebar, router, charts, heatmap, chat, realtime stream.
-import { api, esc, toast } from '../site.js';
+import { api as baseApi, esc, toast } from '../site.js';
+// every change made in a portal (save, assign, approve…) updates the menu numbers right away
+const api = async (url, opts) => { const r = await baseApi(url, opts); if (opts && opts.method && opts.method !== 'GET' && window.__recount) setTimeout(window.__recount, 250); return r; };
 import { applyI18n, LANGS, getLang, setLang, ready as langReady } from '../i18n.js';
 import { SITE } from '../site-config.js';
 export { api, esc, toast };
@@ -99,11 +101,12 @@ function liveUpdates(ctx, currentId, go, visible) {
   const paint = () => { let total = 0;
     document.querySelectorAll('[data-badge]').forEach(c => { const n = counts[c.dataset.badge] || 0; c.textContent = n > 99 ? '99+' : n; c.hidden = !n; total += n; });
     document.querySelectorAll('.nav-group').forEach(g => { const c = g.querySelector('[data-gcount]'); if (!c) return; const n = [...g.querySelectorAll('[data-badge]')].reduce((a, x) => a + (counts[x.dataset.badge] || 0), 0); c.textContent = n; c.hidden = !n; });
-    document.title = (total ? `(${total}) ` : '') + document.title.replace(/^\(\d+\+?\) /, ''); };
+    document.title = (total ? `(${total}) ` : '') + document.title.replace(/^\(\d+\+?\) /, '');
+    const mb = document.getElementById('p-menu'); if (mb) { let b = mb.querySelector('.menu-badge'); if (!b) b = mb.appendChild(Object.assign(document.createElement('span'), { className: 'menu-badge' })); b.textContent = total > 99 ? '99+' : total; b.hidden = !total; } };
   const load = async () => { try { const c = await api('/api/notifications/counts');
     if (!first) for (const k of Object.keys(c)) if ((c[k] || 0) > (counts[k] || 0)) refresh(k);
     counts = c; first = false; paint(); } catch { /* signed out or offline */ } };
-  load(); setInterval(load, 20000);
+  load(); setInterval(load, 20000); window.__recount = load;
   const KIND = { 'orders.changed': ['orders', 'overview', 'projects'], lead: ['inquiries', 'overview'], 'users.pending': ['team'], 'site.changed': ['site'], 'agency.notice': ['meetings', 'agency', 'followups'] };
   ctx.stream.on(d => {
     if (d.kind === 'notify' && d.note) { note(d.note.title, d.note.body, d.note.section); refresh(d.note.section); }
@@ -201,6 +204,16 @@ export function drawer(title, html) {
   return { el: d, close };
 }
 
+/** A small form in a side panel instead of the browser's prompt() (which some browsers and in-app views block). Resolves to the text, or null. */
+export function ask(title, label, { value = '', type = 'text', placeholder = '', required = true } = {}) {
+  return new Promise(resolve => {
+    let done = false; const d = drawer(title, `<form class="form" id="ask-f"><label>${esc(label)}<input name="v" type="${esc(type)}" value="${esc(value)}" placeholder="${esc(placeholder)}" ${required ? 'required' : ''} ${type === 'number' ? 'step="any" min="0"' : ''}></label><div class="row-actions"><button class="btn btn-ink">OK</button><button class="btn" type="button" id="ask-x">Cancel</button></div></form>`);
+    const finish = v => { if (done) return; done = true; d.close(); resolve(v); };
+    d.el.querySelector('#ask-f').onsubmit = e => { e.preventDefault(); finish(e.target.v.value.trim() || null); };
+    d.el.querySelector('#ask-x').onclick = () => finish(null);
+    new MutationObserver((m, o) => { if (!d.el.isConnected) { o.disconnect(); finish(null); } }).observe(document.body, { childList: true });
+  });
+}
 export async function upload(file, url = '/api/admin/upload') {
   const r = await fetch(url, { method: 'POST', headers: { 'X-Filename': encodeURIComponent(file.name) }, body: file });
   const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Upload failed');
@@ -262,7 +275,7 @@ export async function chatView(ctx, { allowNew = false, initialThread } = {}) {
     view.querySelector('#watch-note')?.remove();
     if (watching) view.querySelector('#compose').insertAdjacentHTML('beforebegin', '<p class="watch-note" id="watch-note">You are watching this conversation between the client and the team. The assigned employee replies.</p>');
     renderMsgs(await api(`/api/chat/threads/${id}/messages`));
-    loadThreads();
+    loadThreads(); window.__recount && window.__recount(); // opened = read: update the menu number
   }
   const ta = view.querySelector('#compose textarea');
   ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 160) + 'px'; });
@@ -279,11 +292,11 @@ export async function chatView(ctx, { allowNew = false, initialThread } = {}) {
     try { const url = await upload(f, '/api/chat/upload?thread=' + encodeURIComponent(active)); await api(`/api/chat/threads/${active}/messages`, { method: 'POST', body: { text: f.name, attachment: url } }); } catch (ex) { toast(ex.message); }
   };
   if (allowNew) document.getElementById('new-thread').onclick = async () => {
-    const title = prompt('What is this conversation about?'); if (!title) return;
+    const title = await ask('New conversation', 'What is this conversation about?', { placeholder: 'Logo changes' }); if (!title) return;
     const t = await api('/api/chat/threads', { method: 'POST', body: { title } }); active = t.id; await loadThreads(); open(t.id);
   };
   const off = ctx.stream.on(async (d) => {
-    if (d.kind === 'message') { if (d.message.threadId === active) { renderMsgs(await api(`/api/chat/threads/${active}/messages`)); } loadThreads(); }
+    if (d.kind === 'message') { if (d.message.threadId === active) { renderMsgs(await api(`/api/chat/threads/${active}/messages`)); window.__recount && window.__recount(); } loadThreads(); }
     if (d.kind === 'threads.changed') loadThreads();
   });
   ctx.cleanup = off;

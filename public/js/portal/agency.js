@@ -1,5 +1,5 @@
 // Admin pages for the agency system. Every number shown comes from the database; nothing is sample data.
-import { api, esc, toast, fmtTime, ago, drawer, barChart } from './common.js';
+import { api, ask, esc, toast, fmtTime, ago, drawer, barChart } from './common.js';
 
 const money = n => '₹' + Math.round(n || 0).toLocaleString('en-IN');
 const short = n => n >= 1e7 ? '₹' + (n / 1e7).toFixed(1) + 'Cr' : n >= 1e5 ? '₹' + (n / 1e5).toFixed(1) + 'L' : money(n);
@@ -133,7 +133,7 @@ async function openProposal(pid, ctx) {
     ${['approved', 'sent'].includes(p.status) && !p.projectId ? `<div class="panel start-proj"><h3>Start the project</h3><p>Only after the client signed the agreement and the advance payment is in your account.</p>
       <label class="consent"><input type="checkbox" id="ag"> Agreement signed</label><label class="consent"><input type="checkbox" id="pv"> Advance payment verified</label><button class="btn btn-ink btn-sm" id="sp">Create project, tasks and milestones</button></div>` : p.projectId ? '<p class="note-box">Project created. See Client projects.</p>' : ''}
     <p class="form-note">Client link (works only after approval): <code>${esc(p.link)}</code></p>`);
-  d.el.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { b.disabled = true; const note = b.dataset.a === 'reject' ? prompt('Reason (optional)') || '' : '';
+  d.el.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { b.disabled = true; const note = b.dataset.a === 'reject' ? (await ask('Reject', 'Reason (optional)', { required: false })) || '' : '';
     try { await api('/api/agency/proposals/' + pid, { method: 'PUT', body: { action: b.dataset.a, note } }); toast(b.dataset.a === 'regenerate' ? 'Regenerated' : 'Done'); d.close(); ctx.refresh(); openProposal(pid, ctx); } catch (x) { toast(x.message); b.disabled = false; } });
   d.el.querySelector('#pf').onsubmit = async ev => { ev.preventDefault(); const fd = new FormData(ev.target); await api('/api/agency/proposals/' + pid, { method: 'PUT', body: { title: fd.get('title'), sections: { overview: fd.get('overview'), solution: fd.get('solution'), whyUs: fd.get('whyUs') } } }); toast('Saved'); };
   const snd = d.el.querySelector('#snd'); if (snd) snd.onclick = () => sendDialog(p, ctx, d);
@@ -188,7 +188,7 @@ export async function meetingsSection(ctx) {
       <label>Blocked dates (YYYY-MM-DD, comma separated)<input name="blocked" value="${esc((av.blocked || []).join(', '))}"></label>
       <p class="form-note">Format: 10:00-13:00, 15:00-18:00. Times are IST.</p><button class="btn btn-ink">Save availability</button></form></div>`;
   ctx.view.querySelectorAll('[data-s]').forEach(b => b.onclick = async () => { await api('/api/agency/meetings/' + b.dataset.m, { method: 'PUT', body: { status: b.dataset.s } }); toast('Updated'); ctx.refresh(); });
-  ctx.view.querySelectorAll('[data-link]').forEach(b => b.onclick = async () => { const l = prompt('Video call link (https://…)'); if (l) { await api('/api/agency/meetings/' + b.dataset.link, { method: 'PUT', body: { meetLink: l } }); toast('Saved'); } });
+  ctx.view.querySelectorAll('[data-link]').forEach(b => b.onclick = async () => { const l = await ask('Video call link', 'Link for the call (Google Meet, Zoom, Teams…)', { type: 'url', placeholder: 'https://meet.google.com/…' }); if (l) { await api('/api/agency/meetings/' + b.dataset.link, { method: 'PUT', body: { meetLink: l } }); toast('Saved'); } });
   document.getElementById('avf').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target);
     const weekly = Object.fromEntries(DAYS.map(([k]) => [k, String(fd.get(k) || '').split(',').map(x => x.trim().split('-').map(y => y.trim().padStart(5, '0'))).filter(x => x.length === 2 && x[0] && x[1])]));
     try { await api('/api/agency/settings/availability', { method: 'PUT', body: { weekly, published: fd.get('published') === 'on', slotMinutes: +fd.get('slotMinutes'), bufferMinutes: +fd.get('bufferMinutes'), minNoticeHours: +fd.get('minNoticeHours'), horizonDays: +fd.get('horizonDays'), blocked: String(fd.get('blocked')).split(',').map(x => x.trim()).filter(Boolean) } }); toast('Saved'); } catch (x) { toast(x.message); } };
@@ -224,7 +224,7 @@ export async function aiSection(ctx) {
   ctx.actions.innerHTML = `<button class="btn btn-sm" id="rc">Check again</button>`;
   ctx.view.innerHTML = `<div class="grid-2e"><div class="panel"><h2>Local AI (Ollama) ${O.reachable ? '<span class="pill pill-approved">connected</span>' : '<span class="pill pill-alert">not available</span>'}</h2>
       ${O.reachable ? `<table class="data"><thead><tr><th>Installed model</th><th>Size</th><th>In GPU now</th></tr></thead><tbody>${O.models.map(m => `<tr><td>${esc(m.name)}</td><td>${m.sizeGB} GB</td><td>${O.loaded.includes(m.name) ? 'yes' : ''}</td></tr>`).join('')}</tbody></table>`
-        : `<p>${esc(O.error || '')}</p><p class="form-note">Everything still works with built-in rules. ${!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'On Render this is expected: Ollama runs only on your PC and is never exposed to the internet.' : 'Install Ollama (ollama.com), run <code>ollama pull qwen2.5:7b</code>, and keep it running.'}</p>`}
+        : `<p>${esc(O.error || '')}</p><p class="form-note">Everything still works: the free AI (no key) answers instead, then the built-in rules. ${!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'On Render this is expected: Ollama runs only on your PC and is never exposed to the internet.' : 'Install Ollama (ollama.com), run <code>ollama pull qwen2.5:7b</code>, and keep it running.'}</p>`}
       <p class="form-note">The server talks to Ollama only at the address in OLLAMA_URL (default http://127.0.0.1:11434). Browsers never see that address, and remote addresses are refused unless OLLAMA_ALLOW_REMOTE=true.</p></div>
     <div class="panel"><h2>Hosted AI (optional)</h2><p>${s.hosted.keySet ? 'API key is set on the server.' : 'No API key set (AI_API_KEY). Keys are only read from the server environment, never stored here.'}</p></div></div>
     <form class="form" id="aif"><div class="panel"><h2>Which model each agent uses</h2><p class="form-note">"auto" picks the best installed model and reuses the one already in GPU memory, so your 8 GB GPU never loads two models at once. Pick different models only if you know they fit.</p>

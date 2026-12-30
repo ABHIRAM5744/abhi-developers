@@ -1,5 +1,5 @@
 // Admin → Site content: team groups and members (About page), contact details, and any website text.
-import { api, esc, toast, drawer, upload } from './common.js';
+import { api, ask, esc, toast, drawer, upload } from './common.js';
 import { DICT, LANGS, loadAllLangs } from '../i18n.js';
 import { SITE } from '../site-config.js';
 
@@ -45,7 +45,7 @@ function teamTab(body, site) {
     groups.forEach((g, i) => g.order = i + 1);
     body.querySelectorAll('[data-gup]').forEach(b => b.onclick = () => swap(+b.dataset.gup, +b.dataset.gup - 1));
     body.querySelectorAll('[data-gdown]').forEach(b => b.onclick = () => swap(+b.dataset.gdown, +b.dataset.gdown + 1));
-    body.querySelectorAll('[data-gren]').forEach(b => b.onclick = () => { const g = groups[+b.dataset.gren]; const n = prompt('Group name', g.name); if (n && n.trim()) { g.name = n.trim(); draw(); persist(); } });
+    body.querySelectorAll('[data-gren]').forEach(b => b.onclick = async () => { const g = groups[+b.dataset.gren]; const n = await ask('Rename group', 'Group name', { value: g.name }); if (n && n.trim()) { g.name = n.trim(); draw(); persist(); } });
     body.querySelectorAll('[data-gdel]').forEach(b => b.onclick = () => { const g = groups[+b.dataset.gdel]; const n = members.filter(m => m.group === g.id).length;
       const to = groups.find(x => x !== g);
       if (!confirm(n ? `Delete "${g.name}"? Its ${n} people move to "${to.name}".` : `Delete "${g.name}"?`)) return;

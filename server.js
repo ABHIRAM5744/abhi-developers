@@ -1016,7 +1016,7 @@ function leadSource(b, req) {
 // the free hosting plan wipes the database on a restart. Uses the same SMTP settings as proposals; silent when not set.
 const MAILER = require('./lib/mailer');
 function leadAlert(q, merged, input) {
-  pushNote(merged ? `New message from ${q.name}` : (q.kind === 'call' ? `Call request: ${q.name}` : `New lead: ${q.name}`), [q.phone, q.email, q.service || q.kind].filter(Boolean).join(' · '), 'inquiries', u => u.role === 'admin' || u.id === q.assignedTo);
+  if (!input.noNote) pushNote(merged ? `New message from ${q.name}` : (q.kind === 'call' ? `Call request: ${q.name}` : `New lead: ${q.name}`), [q.phone, q.email, q.service || q.kind].filter(Boolean).join(' · '), 'inquiries', u => u.role === 'admin' || u.id === q.assignedTo);
   const to = process.env.LEAD_ALERT_EMAIL || process.env.SMTP_USER; if (!MAILER.configured() || !to) return;
   const g = q.lead || {}, line = (k, v) => (v ? `${k}: ${v}\n` : '');
   const text = `${merged ? 'Existing lead sent a new message' : 'New lead'} on the website (${input.source || q.source}).\n\n` +
@@ -1039,7 +1039,7 @@ function pushNote(title, body, section, who = 'admin') {
 }
 // Numbers on the portal menus: what is new or waiting, per person
 function countsFor(u) {
-  const unread = db.threads.filter(t => (t.members || []).includes(u.id) || u.role === 'admin').reduce((a, t) => a + db.messages.filter(m => m.threadId === t.id && m.from !== u.id && !(m.readBy || []).includes(u.id) && ((t.members || []).includes(u.id))).length, 0);
+  const unread = db.threads.filter(t => (t.members || []).includes(u.id) || u.role === 'admin').reduce((a, t) => a + db.messages.filter(m => m.threadId === t.id && m.from !== u.id && !(m.readBy || []).includes(u.id) && ((t.members || []).includes(u.id) || (u.role === 'admin' && m.fromRole !== 'agent'))).length, 0);
   if (u.role === 'admin') return {
     inquiries: db.inquiries.filter(q => q.status === 'new').length,
     team: db.users.filter(x => x.pending).length,
@@ -1178,6 +1178,9 @@ route('POST', '/api/careers/:id/apply', async (req, res, { params }) => {
     portfolio: clean(b.portfolio, 300), github: clean(b.github, 300), note: clean(b.note, 3000), status: 'received', createdAt: now() };
   db.applications.push(a); save();
   logEvent('career.applied', { applicationId: a.id, job: job.title, name }, null, req);
+  pushNote(`Job application: ${name}`, `${job.title} · ${phone || email}`, 'careers', 'admin');
+  mailOwner(`Job application: ${name} for ${job.title}`, `${name} applied for ${job.title}.\n\nEmail: ${email}\nPhone: ${phone || '-'}\nPortfolio: ${a.portfolio || '-'}\nGitHub: ${a.github || '-'}\n\n${a.note || ''}\n\nReview it: ${(process.env.SITE_URL || baseUrl(req)).replace(/\/$/, '')}/portal/admin#careers\n`);
+  mailTo(email, `${BRAND}: we received your application`, `Hi ${firstName(name)},\n\nThanks for applying for ${job.title} at ${BRAND}. We will review it and get back to you by email.\n\n${BRAND}\n`);
   ok(res, { ok: true });
 });
 route('GET', '/api/tts', async (req, res, { query }) => {
@@ -1782,7 +1785,10 @@ route('PUT', '/api/inquiries/:id', async (req, res, { params, user }) => {
   const b = await json(req);
   if (b.status && require('./lib/agency').CRM_STATUSES.includes(b.status)) { q.status = b.status; (q.stageLog = q.stageLog || []).push({ at: now(), status: b.status, by: user.name }); }
   if (b.note) (q.notes = q.notes || []).push({ by: user.name, text: clean(b.note, 2000), at: now() });
-  if (user.role === 'admin' && b.assignedTo !== undefined) q.assignedTo = b.assignedTo || null;
+  if (user.role === 'admin' && b.assignedTo !== undefined) { const was = q.assignedTo; q.assignedTo = b.assignedTo || null;
+    const m = q.assignedTo && q.assignedTo !== was && db.users.find(x => x.id === q.assignedTo);
+    if (m) { pushNote('New lead for you', `${q.name}${q.phone ? ' · ' + q.phone : ''}`, 'inquiries', m.id);
+      if (m.role === 'employee') mailTo(m.email, `${BRAND}: new lead for you - ${q.name}`, `Hi ${firstName(m.name)},\n\nThe lead ${q.name} was given to you.\nEmail: ${q.email || '-'}\nPhone: ${q.phone || '-'}\nAbout: ${(q.message || q.service || '').slice(0, 300)}\n\nOpen it: ${(process.env.SITE_URL || baseUrl(req)).replace(/\/$/, '')}/portal/employee#inquiries\n\n${BRAND}\n`); } }
   save(); logEvent('inquiry.updated', { inquiryId: q.id, status: q.status, assignedTo: q.assignedTo }, user, req);
   ok(res, q);
 }, { perm: 'inquiries' });

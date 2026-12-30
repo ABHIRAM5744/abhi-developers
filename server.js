@@ -2135,7 +2135,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return fail(res, 405, 'Method not allowed');
     if (url.pathname.startsWith('/data') || url.pathname.includes('..')) return fail(res, 403, 'Forbidden');
-    if (url.pathname === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }); return res.end('ok'); }
+    if (url.pathname === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }); return res.end('ok up=' + Math.round(process.uptime()) + 's'); }
     if (url.pathname === '/robots.txt') return robots(req, res);
     if (url.pathname === '/llms.txt') return llmsTxt(req, res);
     if (url.pathname === '/agents/abhi-developers.md') return agentSkill(req, res);

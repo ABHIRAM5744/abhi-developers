@@ -16,3 +16,7 @@ _shots/
 public/uploads/chat-*
 .DS_Store
 Thumbs.db
+
+# big videos: not in the code (the host keeps 3 copies of every deploy). seed/public-content.json "media" lists them;
+# the server downloads each one once into its data folder. To add one: upload it to GitHub separately and add it to "media".
+public/uploads/*.mp4

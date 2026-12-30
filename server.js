@@ -57,7 +57,31 @@ for (const d of [DATA, UPLOADS, TTS_CACHE]) fs.mkdirSync(d, { recursive: true })
 // When the data folder sits outside the app folder (Hostinger), each deploy gets a fresh app folder, so files uploaded in the
 // admin panel are also kept in the data folder and put back into the site folder at every start.
 const KEEP_UPLOADS = path.relative(ROOT, DATA).startsWith('..') ? path.join(DATA, 'uploads') : null;
-if (KEEP_UPLOADS) try { fs.mkdirSync(KEEP_UPLOADS, { recursive: true }); fs.cpSync(KEEP_UPLOADS, UPLOADS, { recursive: true, force: false, errorOnExist: false }); } catch (e) { console.warn('[uploads] Could not restore saved uploads:', e.message); }
+if (KEEP_UPLOADS) try { fs.mkdirSync(KEEP_UPLOADS, { recursive: true }); } catch { /* best effort */ }
+// Files in the data folder are served straight from there (see serveStatic), not copied into every deploy: the host keeps
+// three deploys at once and the plan has 1 GB, so big videos live in the data folder only once.
+const upFile = name => { const a = path.join(UPLOADS, name); if (fs.existsSync(a) || !KEEP_UPLOADS) return a; const b = path.join(KEEP_UPLOADS, name); return fs.existsSync(b) ? b : a; };
+// Big videos are not in the code (they would be copied into every deploy). The seed file lists them with a download address;
+// on the host each one is fetched once into the data folder and served from there.
+function mirrorMedia(list) {
+  if (!KEEP_UPLOADS || !Array.isArray(list) || !list.length) return;
+  const https = require('https');
+  const get = (url, dest, n = 0) => new Promise((resolve, reject) => {
+    https.get(url, { headers: { 'User-Agent': 'abhi-developers' } }, r => {
+      if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location && n < 4) { r.resume(); return resolve(get(new URL(r.headers.location, url).toString(), dest, n + 1)); }
+      if (r.statusCode !== 200) { r.resume(); return reject(new Error('HTTP ' + r.statusCode)); }
+      const out = fs.createWriteStream(dest); r.pipe(out); out.on('finish', resolve); out.on('error', reject); r.on('error', reject);
+    }).on('error', reject);
+  });
+  (async () => { for (const m of list) {
+    const name = path.basename(String(m.file || '')); if (!/^[\w.-]+\.(mp4|webm|mov|mp3|jpg|png|webp)$/i.test(name) || !/^https:\/\//.test(m.url || '')) continue;
+    const dest = path.join(KEEP_UPLOADS, name); try { if (fs.statSync(dest).size === m.size) continue; } catch { /* missing */ }
+    if (fs.existsSync(path.join(UPLOADS, name))) continue; // shipped with the code (local copy)
+    const tmp = dest + '.part';
+    try { await get(m.url, tmp); if (m.size && fs.statSync(tmp).size !== m.size) throw new Error('size mismatch'); fs.renameSync(tmp, dest); console.log('[media] fetched', name); }
+    catch (e) { fs.rmSync(tmp, { force: true }); console.warn('[media] could not fetch', name, e.message); }
+  } })();
+}
 if (ON_HOST) console.log(`[data] Data folder: ${DATA}`);
 
 // ---------- tiny JSON database ----------
@@ -295,6 +319,7 @@ if (process.argv.includes('--export-public')) {
   const seedJobs = snap.careers || [];
   if (first) db.careers = db.careers.filter(c => !seedJobs.some(j => j.id !== c.id && j.title === c.title) || db.applications.some(a => a.jobId === c.id)); // drop the built-in sample job once
   for (const c of seedJobs) { if (!changed('careers', c.id, c)) continue; const i = db.careers.findIndex(x => x.id === c.id); if (i >= 0) db.careers[i] = { ...db.careers[i], ...c }; else db.careers.push(c); }
+  mirrorMedia(snap.media);
   save(); console.log(`[seed] ${n} projects and ${sk} site sections updated from seed/public-content.json; ${kept} unchanged projects left as they are`);
 })();
 
@@ -538,7 +563,7 @@ function fillJobs(html) { // open roles are in the careers page HTML from the st
 }
 const thumbOf = u => { // smaller copy when there is one, with a version number so browsers keep it for a year
   const m = /^\/uploads\/([\w.-]+)$/.exec(String(u || '')); if (!m) return u || '';
-  const name = fs.existsSync(path.join(UPLOADS, m[1] + '.thumb.webp')) ? m[1] + '.thumb.webp' : m[1], v = fileVer(path.join(UPLOADS, name));
+  const name = fs.existsSync(upFile(m[1] + '.thumb.webp')) ? m[1] + '.thumb.webp' : m[1], v = fileVer(upFile(name));
   return `/uploads/${name}${v ? '?v=' + v : ''}`;
 };
 const withThumb = p => ({ ...p, thumb: thumbOf(p.poster || (p.images && p.images[0])), posterThumb: thumbOf(p.poster) });
@@ -690,9 +715,10 @@ setTimeout(async () => { const walk = d => fs.readdirSync(d, { withFileTypes: tr
 async function serveStatic(req, res, pathname, search = '') {
   let p; try { p = decodeURIComponent(pathname); } catch { return fail(res, 400, 'Bad path'); }
   if (p.endsWith('/')) p += 'index.html';
-  const file = path.normalize(path.join(PUBLIC, p));
+  let file = path.normalize(path.join(PUBLIC, p));
   if (!file.startsWith(PUBLIC + path.sep) || /[\\/]\./.test(file.slice(PUBLIC.length))) return fail(res, 403, 'Forbidden'); // no escaping the folder, no hidden files
   let st;
+  if (KEEP_UPLOADS && /^\/uploads\/[\w.-]+$/.test(p) && !fs.existsSync(file)) file = upFile(path.basename(p)); // big files kept in the data folder
   try { st = await fsp.stat(file); } catch {
     if (!path.extname(file)) return serveStatic(req, res, pathname + '.html', search); // pretty URLs: /projects -> /projects.html
     let nf; try { nf = await renderHtml(path.join(PUBLIC, '404.html'), baseUrl(req)); } catch { nf = Buffer.from('Not found'); } // same security setup as every page
@@ -700,7 +726,7 @@ async function serveStatic(req, res, pathname, search = '') {
   }
   if (st.isDirectory()) return serveStatic(req, res, pathname.replace(/\/?$/, '/'), search);
   const ext = path.extname(file).toLowerCase(), type = MIME[ext] || 'application/octet-stream';
-  const uploads = file.startsWith(UPLOADS + path.sep), versioned = /[?&]v=/.test(search);
+  const uploads = file.startsWith(UPLOADS + path.sep) || !!(KEEP_UPLOADS && file.startsWith(KEEP_UPLOADS + path.sep)), versioned = /[?&]v=/.test(search);
   const headers = { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'X-Content-Type-Options': 'nosniff',
     'Cache-Control': versioned ? 'public, max-age=31536000, immutable' : /\.(html|js|css|json)$/.test(file) ? 'no-cache' : 'public, max-age=2592000' };
   if (uploads) Object.assign(headers, { 'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox", 'Cross-Origin-Resource-Policy': 'same-origin' });

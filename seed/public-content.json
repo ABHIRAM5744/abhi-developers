@@ -1511,5 +1511,32 @@
       "open": true,
       "createdAt": "2026-11-17T17:37:01.117Z"
     }
+  ],
+  "media": [
+    {
+      "file": "astragate-demo.mp4",
+      "size": 7176354,
+      "url": "https://raw.githubusercontent.com/ABHIRAM5744/abhi-developers/31bb9fb7c95c9a6f04f28a771b771a43df6cf5f6/public/uploads/astragate-demo.mp4"
+    },
+    {
+      "file": "mwl22igk-neuroqueue-project-launch.mp4",
+      "size": 28087188,
+      "url": "https://raw.githubusercontent.com/ABHIRAM5744/abhi-developers/31bb9fb7c95c9a6f04f28a771b771a43df6cf5f6/public/uploads/mwl22igk-neuroqueue-project-launch.mp4"
+    },
+    {
+      "file": "mwl2v6h2-cryptopegion-demo-60s.mp4",
+      "size": 1784214,
+      "url": "https://raw.githubusercontent.com/ABHIRAM5744/abhi-developers/31bb9fb7c95c9a6f04f28a771b771a43df6cf5f6/public/uploads/mwl2v6h2-cryptopegion-demo-60s.mp4"
+    },
+    {
+      "file": "red-sea-eagle-showcase.mp4",
+      "size": 46289868,
+      "url": "https://raw.githubusercontent.com/ABHIRAM5744/abhi-developers/31bb9fb7c95c9a6f04f28a771b771a43df6cf5f6/public/uploads/red-sea-eagle-showcase.mp4"
+    },
+    {
+      "file": "virus-launch.mp4",
+      "size": 9898312,
+      "url": "https://raw.githubusercontent.com/ABHIRAM5744/abhi-developers/31bb9fb7c95c9a6f04f28a771b771a43df6cf5f6/public/uploads/virus-launch.mp4"
+    }
   ]
 }

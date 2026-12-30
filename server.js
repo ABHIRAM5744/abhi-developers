@@ -1444,6 +1444,8 @@ function createSignup(d, req, res) {
   logEvent('client.registered', { email: d.email }, u, req);
   pushNote('New client account', `${d.name}${d.company ? ' (' + d.company + ')' : ''} created an account`, 'team', 'admin');
   mailOwner(`New client account: ${d.name}`, `${d.name} created a client account.\n\nEmail: ${d.email}\nPhone: ${d.phone}\nCompany: ${d.company || '-'}\n\nSee it: ${site}/portal/admin#team\n`);
+  const ph = (db.site && db.site.contact && db.site.contact.phone) || '+91 93927 47366';
+  mailTo(d.email, `Welcome to ${BRAND}`, `Hi ${firstName(d.name)},\n\nYour ${BRAND} client account is ready.\n\nSign in any time: ${site}/login\nEmail: ${d.email}\n\nIn your portal you can:\n- Ask for a new project and tell us what you need\n- See the progress, milestones and price of your projects\n- Chat with our team\n- Ask us to call you\n\nNeed help? Reply to this email or call/WhatsApp ${ph}.\n\n${BRAND}\n`);
   startSession(res, req, u, 'sign-up');
   ok(res, { user: publicUser(u), redirect: '/portal/client' });
 }

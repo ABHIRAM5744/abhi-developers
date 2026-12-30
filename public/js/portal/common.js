@@ -38,7 +38,7 @@ export async function portal({ role, sections }) {
         <select class="select" id="p-lang" aria-label="Language">${LANGS.map(l => `<option value="${l.code}">${l.name}</option>`).join('')}</select>
         <a href="/">← Website</a><button id="p-theme" class="theme-btn" aria-label="Theme: colours and dark mode"><span class="tdot" aria-hidden="true"></span>Theme</button><button id="p-logout">Sign out</button></div>
     </aside>
-    <main class="main" id="main"><div class="topbar"><button class="icon-btn mobile-nav" id="p-menu" aria-label="Menu" aria-controls="side" aria-expanded="false">☰</button><h1 id="p-title"></h1><div id="p-actions" class="row-actions"></div></div><div id="view"></div></main>`;
+    <main class="main" id="main"><div class="topbar"><button class="icon-btn mobile-nav" id="p-menu" aria-label="Menu" aria-controls="side" aria-expanded="false">☰</button><h1 id="p-title"></h1><div id="p-actions" class="row-actions"></div></div><p id="p-help" class="p-help" hidden></p><div id="view"></div></main>`;
   autoFormat(document);
   import('../money.js').then(m => m.localizePrices()).catch(() => {});
   const langSel = document.getElementById('p-lang'); langSel.value = getLang(); langSel.onchange = () => setLang(langSel.value);
@@ -59,7 +59,7 @@ export async function portal({ role, sections }) {
     const sec = visible.find(s => s.id === id) || visible[0]; current = sec.id;
     history.replaceState(null, '', '#' + sec.id);
     document.querySelectorAll('[data-sec]').forEach(b => b.setAttribute('aria-current', b.dataset.sec === sec.id ? 'page' : 'false'));
-    document.getElementById('p-title').textContent = sec.label; document.title = sec.label + ' — ' + SITE.brand;
+    document.getElementById('p-title').textContent = sec.label; { const h = document.getElementById('p-help'); h.textContent = sec.help || ''; h.hidden = !sec.help; } document.title = sec.label + ' — ' + SITE.brand;
     ctx.actions.innerHTML = ''; ctx.view.innerHTML = '<div class="spinner"></div>';
     document.getElementById('side').classList.remove('open'); document.querySelector('.side-scrim')?.classList.remove('show'); document.body.classList.remove('menu-open'); document.getElementById('p-menu')?.setAttribute('aria-expanded', 'false');
     ctx.cleanup && ctx.cleanup(); ctx.cleanup = null;

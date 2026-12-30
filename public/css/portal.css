@@ -346,3 +346,5 @@ tr.due td { background: color-mix(in srgb, var(--taxi) 12%, transparent); } .hot
 #p-menu { position: relative; }
 #p-menu .menu-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: var(--hazard, #E8412C); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; line-height: 1; }
 #p-menu .menu-badge[hidden] { display: none; }
+
+.p-help { margin: -.4rem 0 1rem; max-width: 72ch; font-size: .9rem; line-height: 1.5; color: var(--muted, #6b6b6b); }

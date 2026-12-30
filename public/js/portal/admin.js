@@ -254,12 +254,37 @@ const sections = [
 ];
 
 // Menu order and groups: the everyday work first, the rest folded under headings.
-const GROUPS = { overview: 'Main', inquiries: 'Main', orders: 'Main', messages: 'Main', meetings: 'Main', team: 'Main',
+const GROUPS = { overview: 'Main', inquiries: 'Main', orders: 'Main', messages: 'Main', meetings: 'Main', team: 'Main', settings: 'Main',
   projects: 'Website', site: 'Website', careers: 'Website',
-  agency: 'AI tools', conversations: 'AI tools', requirements: 'AI tools', proposals: 'AI tools', followups: 'AI tools', discovery: 'AI tools', agent: 'AI tools', insights: 'AI tools',
-  visitors: 'Records', logs: 'Records', pricing: 'Settings', ai: 'Settings', integrations: 'Settings', settings: 'Settings' };
+  proposals: 'Sales helpers', followups: 'Sales helpers', requirements: 'Sales helpers', conversations: 'Sales helpers',
+  agency: 'More tools', discovery: 'More tools', agent: 'More tools', insights: 'More tools', visitors: 'More tools', logs: 'More tools', pricing: 'More tools', ai: 'More tools', integrations: 'More tools' };
+// One line under each title: what the page is for and where its data comes from.
+const HELP = {
+  overview: 'Today at a glance. Numbers come from every other page.',
+  inquiries: 'Everyone who contacted you: Contact form, Get a quote, Book a call, call-back requests and the website chatbot. Set a status, give a lead to an employee, add notes.',
+  orders: 'Real client work. Created when a client asks for a project in their portal, or by you with "New project". Assign the client and employees here; they see it in their portal.',
+  messages: 'Chats with clients and employees from their portals.',
+  meetings: 'Calls booked on the Book a call page. Set your free hours here; confirm a call and the person gets the time.',
+  team: 'Employee and client accounts. New employee sign-ups wait here for your approval.',
+  settings: 'Your password and two-step sign-in.',
+  projects: 'The projects shown on the public Projects page.',
+  site: 'Text, team cards and contact details on the public website.',
+  careers: 'Job openings on the Careers page and the applications sent to them.',
+  proposals: 'Price proposals for a lead. Made from "Requirements & estimates". When you send one, two follow-up reminders are added (3 and 7 days later).',
+  followups: 'Reminders to contact a lead again. Added by themselves when you send a proposal (after 3 and 7 days) and when a new lead waits more than a day with no reply. You can also add one with "New reminder". When one is due you get a pop-up.',
+  requirements: 'What a lead wants built and a price range. Made from a chatbot conversation, or from a lead with "Requirements".',
+  conversations: 'Every chat a visitor had with the website chatbot.',
+  agency: 'Summary of the chatbot, requirements and proposals.',
+  discovery: 'Find local businesses that may need a website (from OpenStreetMap), to contact later.',
+  agent: 'What the AI helper did, step by step.',
+  insights: 'Work patterns of employees. "Train model" updates it from their logged hours; only useful once you have several employees.',
+  visitors: 'How many people visited and from which country.',
+  logs: 'Security record of sign-ins and changes.',
+  pricing: 'Base prices the estimates and proposals use.',
+  ai: 'Which AI answers the chatbot. The free AI works with no setup.',
+  integrations: 'Email, WhatsApp and other connections, and whether each is set up.' };
 const ORDER = Object.keys(GROUPS);
-sections.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)).forEach(s => { s.group = GROUPS[s.id]; });
+sections.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)).forEach(s => { s.group = GROUPS[s.id]; s.help = HELP[s.id]; });
 sections.find(s => s.id === 'inquiries').label = 'Leads & calls';
 
 export async function settingsSection(ctx) {

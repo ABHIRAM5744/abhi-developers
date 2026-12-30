@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), A = require('../lib/agency.js');
 const PORT = 8190 + Math.floor(Math.random() * 50), B = `http://127.0.0.1:${PORT}`, PW = 'Ci!Test#Pass2026';
 const env = { ...process.env, PORT: String(PORT), DATA_DIR: mkdtempSync(join(tmpdir(), 'abhi-ci-')), DATA_KEY: 'c'.repeat(64), ADMIN_PASSWORD: PW, MFA_FOR_STAFF: 'false',
-  OLLAMA_URL: 'http://127.0.0.1:9', ASSISTANT_PROVIDER: '', ASSISTANT_API_KEY: '', AI_API_KEY: '' }; // force the rules fallback
+  OLLAMA_URL: 'http://127.0.0.1:9', ASSISTANT_PROVIDER: '', ASSISTANT_API_KEY: '', AI_API_KEY: '', FREE_AI: 'off' }; // force the rules fallback
 const srv = spawn(process.execPath, ['server.js'], { env, stdio: ['ignore', 'pipe', 'pipe'] }); let logs = ''; srv.stdout.on('data', d => logs += d); srv.stderr.on('data', d => logs += d);
 let failed = 0, passed = 0; const check = (name, ok, extra = '') => { ok ? passed++ : failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${extra ? '  ' + extra : ''}`); };
 const jar = {}; const ck = j => Object.entries(jar[j] || {}).map(([k, v]) => k + '=' + v).join('; ');

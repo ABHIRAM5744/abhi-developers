@@ -40,13 +40,13 @@
         <div class="face"><svg viewBox="8 17 48 30" width="112" height="70" aria-hidden="true"><g fill="#000" fill-rule="evenodd"><path d="M10 45 L18.2 19 H23.8 L32 45 H25.6 L24.1 40 H17.9 L16.4 45 Z M19.63 34.5 H22.37 L21 30.15 Z"/><path d="M35 19 H41 A13 13 0 0 1 41 45 H35 Z M41.4 25.4 H41 A6.6 6.6 0 0 1 41 38.6 H41.4 Z"/></g></svg></div></div></div>
       <h1 id="hero-title" class="a3-h1" style="font-size:clamp(58px,7.5vw,116px);line-height:.88" data-i18n="hero.title">Tell us the idea. We ship it.</h1>
       <p class="a3-lede a3-r2">Two brothers, one team: websites, apps, chatbots and AI agents built and looked after by the people you talk to.</p>
-      <div class="a3-r3" style="display:flex;flex-wrap:wrap;gap:14px"><a class="a3-btn a3-btn-dark" href="/start.html" data-track="hero.start" data-track-type="cta">Start with your idea</a><a class="a3-btn a3-btn-light" href="/projects.html" data-track="hero.work" data-track-type="cta">See <span class="a3-count">20</span> projects</a></div>
+      <div class="a3-r3" style="display:flex;flex-wrap:wrap;gap:14px"><a class="a3-btn a3-btn-dark" href="/start" data-track="hero.start" data-track-type="cta">Start with your idea</a><a class="a3-btn a3-btn-light" href="/projects" data-track="hero.work" data-track-type="cta">See <span class="a3-count">20</span> projects</a></div>
     </div>
     <div id="a3-stage">
       <div class="a3-floor" aria-hidden="true"></div>
       <div id="a3-stage-in">
-        <a class="a3-scard" data-k="p0" href="/projects.html" hidden><img alt="" decoding="async"><span class="cap"><strong></strong><span class="a3-chip" style="background:var(--taxi)"></span></span></a>
-        <a class="a3-scard" data-k="p1" href="/projects.html" hidden><img alt="" decoding="async"><span class="cap"><strong></strong><span class="a3-chip" style="background:var(--taxi)"></span></span></a>
+        <a class="a3-scard" data-k="p0" href="/projects" hidden><img alt="" decoding="async"><span class="cap"><strong></strong><span class="a3-chip" style="background:var(--taxi)"></span></span></a>
+        <a class="a3-scard" data-k="p1" href="/projects" hidden><img alt="" decoding="async"><span class="cap"><strong></strong><span class="a3-chip" style="background:var(--taxi)"></span></span></a>
         <button class="a3-scard" data-k="live" type="button" title="Live build demo: click to bring it to the front">
           <span class="lb-top"><span class="d1"></span><span class="d2"></span><span id="lb-domain">smiledental.ae</span></span>
           <span class="lb-body">
@@ -83,7 +83,7 @@
 
 <section class="block" style="padding-top:0">
   <div class="wrap">
-    <div class="section-head" style="grid-template-columns:1fr auto;align-items:end"><h2 data-i18n="home.workTitle">Recent work</h2><a class="btn btn-sm" href="/projects.html" data-i18n="proj.back">All projects</a></div>
+    <div class="section-head" style="grid-template-columns:1fr auto;align-items:end"><h2 data-i18n="home.workTitle">Recent work</h2><a class="btn btn-sm" href="/projects" data-i18n="proj.back">All projects</a></div>
     <div class="project-grid" id="featured"><div class="spinner" aria-label="Loading"></div></div>
   </div>
 </section>
@@ -141,7 +141,7 @@
 <section class="block band-taxi halftone">
   <div class="wrap" style="display:flex;flex-wrap:wrap;gap:2rem;align-items:end;justify-content:space-between">
     <div><h2 data-i18n="home.ctaTitle">Have something in mind?</h2><p style="font-weight:700" data-i18n="home.ctaSub">Send a message or book a call. We reply within one working day.</p></div>
-    <div class="hero-actions" style="margin:0"><a class="btn btn-ink" href="/start.html" data-i18n="hero.cta1" data-track="cta.message" data-track-type="cta">Start a project</a><a class="btn" href="/book.html" data-i18n="contact.call" data-track="cta.call" data-track-type="cta">Request a call</a></div>
+    <div class="hero-actions" style="margin:0"><a class="btn btn-ink" href="/start" data-i18n="hero.cta1" data-track="cta.message" data-track-type="cta">Start a project</a><a class="btn" href="/book" data-i18n="contact.call" data-track="cta.call" data-track-type="cta">Request a call</a></div>
   </div>
 </section>
 </main>
@@ -157,7 +157,7 @@ function stage(all) {
   document.querySelectorAll('.a3-count').forEach(el => { el.textContent = all.length; });
   const withImg = all.filter(p => p.thumb || p.poster || (p.images && p.images[0])), pick = (withImg.filter(p => p.featured).length >= 2 ? withImg.filter(p => p.featured) : withImg).slice(0, 2);
   pick.forEach((p, i) => { const c = document.querySelector('.a3-scard[data-k="p' + i + '"]'); if (!c) return;
-    c.href = '/project.html?id=' + encodeURIComponent(p.id); c.querySelector('img').src = p.thumb || p.poster || p.images[0];
+    c.href = '/project?id=' + encodeURIComponent(p.id); c.querySelector('img').src = p.thumb || p.poster || p.images[0];
     c.querySelector('strong').textContent = String(p.title).split(' — ')[0].split(' - ')[0]; c.querySelector('.a3-chip').textContent = (p.tags || [''])[0] || 'Project'; c.hidden = false; });
 }
 async function load() {

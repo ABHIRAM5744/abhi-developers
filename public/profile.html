@@ -34,7 +34,7 @@
 <section class="a3-hero pf-hero" aria-labelledby="pf-name"><div class="a3-wrap pf-head" id="pf-head"><div class="spinner"></div></div><div class="hazard" aria-hidden="true"></div></section>
 <div id="pf-body"></div>
 <section class="block band-taxi halftone"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:2rem;align-items:end;justify-content:space-between">
-  <div><h2 data-i18n="home.ctaTitle">Have something in mind?</h2><p style="font-weight:700" data-i18n="home.ctaSub">Send a message or book a call. We reply within one working day.</p></div><a class="btn btn-ink" href="/contact.html" data-i18n="hero.cta1">Start a project</a></div></section>
+  <div><h2 data-i18n="home.ctaTitle">Have something in mind?</h2><p style="font-weight:700" data-i18n="home.ctaSub">Send a message or book a call. We reply within one working day.</p></div><a class="btn btn-ink" href="/contact" data-i18n="hero.cta1">Start a project</a></div></section>
 </main>
 <script type="module">
 import { boot, esc, loadSite, initials } from '/js/site.js';
@@ -54,12 +54,12 @@ const cert = c => `<article class="pf-cert" data-issuer="${esc(c.issuer)}">
 const job = e => `<li><p class="pf-period">${esc(e.period)}</p><div><h3>${esc(e.title)}</h3><p class="pf-org">${esc([e.org, e.place].filter(Boolean).join(' · '))}</p>${e.points && e.points.length ? `<ul>${list(e.points, p => `<li>${esc(p)}</li>`)}</ul>` : ''}</div></li>`;
 function render(d) {
   const m = d.members.find(x => x.id === id), head = document.getElementById('pf-head'), body = document.getElementById('pf-body');
-  if (!m) { head.innerHTML = `<div><h1 id="pf-name" class="a3-h1">Profile not found</h1><p class="a3-lede">This team member isn't listed any more. <a href="/about.html">See the whole team</a>.</p></div>`; body.innerHTML = ''; return; }
+  if (!m) { head.innerHTML = `<div><h1 id="pf-name" class="a3-h1">Profile not found</h1><p class="a3-lede">This team member isn't listed any more. <a href="/about">See the whole team</a>.</p></div>`; body.innerHTML = ''; return; }
   const p = m.profile || {}, certs = p.certifications || [], issuers = [...new Set(certs.map(c => c.issuer))];
   document.title = `${m.name} — Abhi Developers`;
   head.innerHTML = `<div class="pf-photo">${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}" decoding="async">` : `<span aria-hidden="true">${esc(initials(m.name))}</span>`}</div>
     <div class="pf-id"><p class="pf-role">${esc(m.role)}</p><h1 id="pf-name" class="a3-h1">${esc(m.name)}</h1>${p.headline ? `<p class="a3-lede">${esc(p.headline)}</p>` : ''}
-    <p class="pf-links">${p.location ? `<span>${esc(p.location)}</span>` : ''}${m.linkedin ? `<a class="btn btn-ink" href="${esc(m.linkedin)}" target="_blank" rel="noopener">LinkedIn profile</a>` : ''}${list(p.links, l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`)}<a class="btn" href="/about.html">Whole team</a></p></div>
+    <p class="pf-links">${p.location ? `<span>${esc(p.location)}</span>` : ''}${m.linkedin ? `<a class="btn btn-ink" href="${esc(m.linkedin)}" target="_blank" rel="noopener">LinkedIn profile</a>` : ''}${list(p.links, l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`)}<a class="btn" href="/about">Whole team</a></p></div>
     ${certs.length ? `<p class="pf-count"><b>${certs.length}</b> verified certificates from ${issuers.length} issuer${issuers.length > 1 ? 's' : ''}</p>` : ''}`;
   body.innerHTML = `${p.about ? `<section class="block"><div class="a3-wrap pf-about"><h2 class="a3-h2">About</h2><p>${esc(p.about)}</p></div></section>` : ''}
   ${certs.length ? `<section class="block pf-certs-wrap" aria-labelledby="pf-c"><div class="a3-wrap"><div class="pf-sec-head"><h2 id="pf-c" class="a3-h2">Certificates</h2><p>Each one links to the issuer's own page, so you can check it yourself.</p></div>

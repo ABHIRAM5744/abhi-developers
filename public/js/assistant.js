@@ -13,7 +13,7 @@ try { voiceOn = localStorage.getItem('ad.as.voice') !== '0'; } catch { /* ignore
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const linkify = s => esc(s).replace(/(https?:\/\/[^\s)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
   .replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>')
-  .replace(/\b(Projects page|Careers page|Contact page)\b/g, m => `<a href="/${m.split(' ')[0].toLowerCase()}.html">${m}</a>`);
+  .replace(/\b(Projects page|Careers page|Contact page)\b/g, m => `<a href="/${m.split(' ')[0].toLowerCase()}">${m}</a>`);
 
 // Query box → the agency chat agent (streams; local AI when the server has it, built-in rules otherwise)
 let agentReady = false, sending = false;
@@ -81,7 +81,8 @@ async function speak(text) {
       const v = speechSynthesis.getVoices().find(x => x.lang === u.lang) || speechSynthesis.getVoices().find(x => x.lang.startsWith(getLang()));
       if (v) u.voice = v;
       const t0 = performance.now(); level.fake = () => .35 + .35 * Math.abs(Math.sin((performance.now() - t0) / 90));
-      u.onend = u.onerror = () => { level.fake = null; res(); };
+      const stop = setTimeout(() => { try { speechSynthesis.cancel(); } catch { /* ignore */ } level.fake = null; res(); }, Math.min(60000, 4000 + text.length * 90)); // some browsers never fire 'end'
+      u.onend = u.onerror = () => { clearTimeout(stop); level.fake = null; res(); };
       speechSynthesis.speak(u);
     });
   } finally { currentAudio = null; analyser = null; }
@@ -201,7 +202,7 @@ function setStatus(key, text) {
   voiceEl.classList.toggle('listening', key === 'listening'); voiceEl.classList.toggle('speaking', key === 'speaking');
 }
 function listen(from) {
-  if (!SR) { setStatus('idle', t('as.noMic')); return; }
+  if (!SR) { const why = 'Voice input works in Chrome, Edge and Samsung Internet. In this browser, type your question instead.'; if (from === voiceEl) setStatus('idle', why); else { const i = queryEl.querySelector('input'); i.placeholder = why; i.focus(); } return; }
   stopSpeaking(); stopListening();
   recog = new SR(); recog.lang = LOCALE[getLang()] || 'en-US'; recog.interimResults = true; recog.maxAlternatives = 1;
   let finalText = '';
@@ -210,7 +211,12 @@ function listen(from) {
     let interim = ''; for (const r of e.results) { if (r.isFinal) finalText = r[0].transcript; else interim += r[0].transcript; }
     if (from === voiceEl) voiceEl.querySelector('.as-heard').textContent = finalText || interim; else queryEl.querySelector('input').value = finalText || interim;
   };
-  recog.onerror = e => { if (from === voiceEl) setStatus('idle', e.error === 'not-allowed' ? 'Microphone permission was blocked. Allow it in the address bar.' : t('as.voiceHint')); };
+  recog.onerror = e => { // explain what went wrong instead of silently stopping
+    const why = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Microphone permission was blocked. Allow it in the address bar (the lock icon), then tap the mic again.'
+      : e.error === 'network' ? 'Voice needs an internet connection to Google speech. You can type your question below instead.'
+      : e.error === 'no-speech' ? 'I did not hear anything. Tap the mic and speak, or type your question.'
+      : e.error === 'audio-capture' ? 'No microphone was found on this device. Type your question instead.' : t('as.voiceHint');
+    if (from === voiceEl) setStatus('idle', why); else { const i = queryEl.querySelector('input'); i.placeholder = why; } };
   recog.onend = async () => {
     recog = null;
     if (from === queryEl) { applyI18n(queryEl); const i = queryEl.querySelector('input'); const v = i.value.trim(); if (v) { i.value = ''; ask(v, { voice: true }); } return; }

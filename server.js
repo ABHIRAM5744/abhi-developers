@@ -443,8 +443,12 @@ async function json(req) {
 const clean = (s, max = 2000) => String(s ?? '').trim().slice(0, max);
 const isEmail = s => /^[a-z0-9](?:[a-z0-9._%+-]{0,63})@[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)*\.[a-z]{2,24}$/i.test(s) && !/\.\./.test(s);
 const isName = s => /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,79}$/u.test(s);
-const strongPw = s => /^(?=.*[A-Za-z])(?=.*\d).{8,128}$/.test(s);
-const PW_RULE = 'Password must be at least 8 characters with at least one letter and one number';
+const strongPw = s => typeof s === 'string' && s.length >= 12 && s.length <= 128 && /[a-z]/.test(s) && /[A-Z]/.test(s) && /\d/.test(s) && /[^A-Za-z0-9]/.test(s);
+const PW_RULE = 'Password must be at least 12 characters and include an upper-case letter, a lower-case letter, a number and a symbol (for example ! @ # $)';
+// a random password that meets the rule (for accounts the admin creates without typing one)
+function genPw() { const pick = (set, n) => Array.from(crypto.randomBytes(n), x => set[x % set.length]).join('');
+  const chars = pick('ABCDEFGHJKLMNPQRSTUVWXYZ', 3) + pick('abcdefghijkmnpqrstuvwxyz', 6) + pick('23456789', 3) + pick('!@#$%&*?', 2);
+  return chars.split('').sort(() => crypto.randomBytes(1)[0] - 128).join(''); }
 const NAME_RULE = 'Enter a real name (letters only, 2 to 80 characters)';
 const PHONE_RULE = 'Phone number looks wrong. Include the country code, for example +91 93927 47366 or +971 52 881 3637';
 // Phone numbers are stored in one international format: +91 93927 47366, +971 52 881 3637, +1 415 555 0101
@@ -468,7 +472,10 @@ function normPhone(s) {
 const phoneKey = p => String(p || '').replace(/\D/g, '');
 const validUrl = s => { try { const u = new URL(s); return /^https?:$/.test(u.protocol) && u.hostname.includes('.'); } catch { return false; } };
 const sameText = (a, b) => String(a || '').trim().toLowerCase().replace(/\s+/g, ' ') === String(b || '').trim().toLowerCase().replace(/\s+/g, ' ');
-const emailTaken = (email, exceptId) => db.users.some(u => u.email === email && u.id !== exceptId);
+// one person, one account: Gmail ignores dots and anything after + (a.b+x@gmail.com is ab@gmail.com), so those count as the same address
+const emailKey = e => { let [l, d] = String(e || '').toLowerCase().trim().split('@'); if (!d) return String(e || '').toLowerCase();
+  if (d === 'googlemail.com') d = 'gmail.com'; l = l.split('+')[0]; if (d === 'gmail.com') l = l.replace(/\./g, ''); return l + '@' + d; };
+const emailTaken = (email, exceptId) => db.users.some(u => u.id !== exceptId && emailKey(u.email) === emailKey(email));
 const phoneTaken = (phone, exceptId) => !!phone && db.users.some(u => u.id !== exceptId && u.phone && phoneKey(u.phone) === phoneKey(phone));
 const slugify = s => clean(s, 80).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || id('p-');
 
@@ -537,7 +544,7 @@ function projectMarkup(p) {
   const media = p.video ? `<div class="video-frame"><video controls preload="none" playsinline poster="${esc(thumbOf(p.poster))}" src="${esc(p.video)}" id="vid"></video></div>`
     : p.poster ? `<img src="${esc(thumbOf(p.poster))}" alt="${esc(p.title)}" class="video-frame" fetchpriority="high">` : '';
   const live = safeUrl(p.live), gh = safeUrl(p.github);
-  return `<a href="/projects.html" class="btn btn-sm" data-i18n="proj.back">${esc(enText('proj.back'))}</a>
+  return `<a href="/projects" class="btn btn-sm" data-i18n="proj.back">${esc(enText('proj.back'))}</a>
       <div class="detail-hero" style="margin-top:2rem">
         <div>${media}</div>
         <div><span class="badge ${p.category === 'client' ? 'client' : ''}">${esc(enText(p.category === 'client' ? 'projects.client' : 'projects.personal'))}</span>
@@ -569,7 +576,7 @@ const thumbOf = u => { // smaller copy when there is one, with a version number 
 const withThumb = p => ({ ...p, thumb: thumbOf(p.poster || (p.images && p.images[0])), posterThumb: thumbOf(p.poster) });
 function projectCardHtml(p, i) { // same card as projectCard() in public/js/site.js
   const media = thumbOf(p.poster || (p.images && p.images[0]));
-  return `<a class="project-card" href="/project.html?id=${encodeURIComponent(p.id)}" data-track="${esc(p.title)}" data-track-type="click" data-project="${esc(p.id)}">
+  return `<a class="project-card" href="/project?id=${encodeURIComponent(p.id)}" data-track="${esc(p.title)}" data-track-type="click" data-project="${esc(p.id)}">
     <div class="project-media">${media ? `<img src="${esc(media)}" alt="" ${i < 3 ? `fetchpriority="${i === 0 ? 'high' : 'auto'}"` : 'loading="lazy"'} decoding="async">` : `<div class="halftone" style="height:100%;background-color:var(--taxi)"></div>`}
       <span class="badge ${p.category === 'client' ? 'client' : ''}">${esc(enText(p.category === 'client' ? 'projects.client' : 'projects.personal'))}</span></div>
     <div class="project-body"><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>
@@ -578,7 +585,7 @@ function projectCardHtml(p, i) { // same card as projectCard() in public/js/site
 const FOLDERS = [['client', 'Client projects', 'Work delivered for real companies, with proof you can check.'], ['personal', 'Personal projects', 'Products and experiments we built ourselves.']];
 function foldersHtml(list) { // the All view: one folder per kind, client work first
   let i = 0; return FOLDERS.map(([k, name, note]) => { const items = list.filter(p => p.category === k); if (!items.length) return '';
-    return `<div class="pf-folder pf-folder-${k}"><span class="pf-folder-ico" aria-hidden="true"></span><div><h3>${name} <span class="pff-count">${items.length}</span></h3><p>${note}</p></div><a class="btn btn-sm" href="/projects.html?category=${k}">Open folder</a></div>` + items.map(p => projectCardHtml(p, i++)).join(''); }).join('');
+    return `<div class="pf-folder pf-folder-${k}"><span class="pf-folder-ico" aria-hidden="true"></span><div><h3>${name} <span class="pff-count">${items.length}</span></h3><p>${note}</p></div><a class="btn btn-sm" href="/projects?category=${k}">Open folder</a></div>` + items.map(p => projectCardHtml(p, i++)).join(''); }).join('');
 }
 function fillProjects(html, search) {
   const want = new URLSearchParams(search).get('category') || '', cat = ['personal', 'client'].includes(want) ? want : ''; // only real categories; anything else shows all
@@ -588,7 +595,7 @@ function fillProjects(html, search) {
   return html.replace('<div class="project-grid" id="grid" role="tabpanel"><div class="spinner"></div></div>', `<div class="project-grid" id="grid" role="tabpanel" data-ready="${esc(cat)}">${inner0}</div>`);
 }
 function fillProject(html, p, base) {
-  const url = `${base}/project.html?id=${encodeURIComponent(p.id)}`, title = `${p.title} — Abhi Developers`, desc = String(p.summary || '').slice(0, 160);
+  const url = `${base}/project?id=${encodeURIComponent(p.id)}`, title = `${p.title} — Abhi Developers`, desc = String(p.summary || '').slice(0, 160);
   return html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(")/, `$1${esc(desc)}$2`).replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${esc(title)}$2`)
     .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${esc(desc)}$2`)
@@ -628,6 +635,8 @@ async function renderHtml(file, base) { // version numbers on scripts, styles an
   html = html.replace('<link rel="stylesheet" href="/css/a3.css">', () => { try { return `<style>${minCss(fs.readFileSync(path.join(PUBLIC, 'css', 'a3.css'), 'utf8'))}</style>`; } catch { return '<link rel="stylesheet" href="/css/a3.css">'; } });
   // logo icons for every page: browser tab, iPhone/Android home screen and the installable-app manifest
   html = html.replace('<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">', '<link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">');
+  // links inside pages use the clean addresses too (no .html in the address bar, no extra redirect)
+  html = html.replace(/(href="|action=")(\/[\w\/-]*?)(index)?\.html(?=["?#])/g, (m, a, p, idx) => a + (p || '/'));
   html = versionRefs(html);
   // Trusted Types policy + background stylesheets, right after the last async stylesheet link (before any module runs)
   const boot = TT_BOOT;
@@ -714,13 +723,18 @@ setTimeout(async () => { const walk = d => fs.readdirSync(d, { withFileTypes: tr
 
 async function serveStatic(req, res, pathname, search = '') {
   let p; try { p = decodeURIComponent(pathname); } catch { return fail(res, 400, 'Bad path'); }
+  // clean addresses: /about.html -> /about, /index.html -> / (the .html files are never shown in the address bar)
+  if ((req.method === 'GET' || req.method === 'HEAD') && /\.html$/i.test(pathname) && !req._internal && !/\/404\.html$/.test(pathname)) {
+    const to = pathname.replace(/(^|\/)index\.html$/i, '$1').replace(/\.html$/i, '') || '/';
+    res.writeHead(301, { Location: to + (search || ''), 'Cache-Control': 'public, max-age=86400' }); return res.end();
+  }
   if (p.endsWith('/')) p += 'index.html';
   let file = path.normalize(path.join(PUBLIC, p));
   if (!file.startsWith(PUBLIC + path.sep) || /[\\/]\./.test(file.slice(PUBLIC.length))) return fail(res, 403, 'Forbidden'); // no escaping the folder, no hidden files
   let st;
   if (KEEP_UPLOADS && /^\/uploads\/[\w.-]+$/.test(p) && !fs.existsSync(file)) file = upFile(path.basename(p)); // big files kept in the data folder
   try { st = await fsp.stat(file); } catch {
-    if (!path.extname(file)) return serveStatic(req, res, pathname + '.html', search); // pretty URLs: /projects -> /projects.html
+    if (!path.extname(file)) { req._internal = true; return serveStatic(req, res, pathname.replace(/\/$/, '') + '.html', search); } // pretty URLs: /projects -> /projects.html
     let nf; try { nf = await renderHtml(path.join(PUBLIC, '404.html'), baseUrl(req)); } catch { nf = Buffer.from('Not found'); } // same security setup as every page
     return sendPage(req, res, nf, { 'Content-Type': 'text/html; charset=utf-8' }, false, 404);
   }
@@ -805,7 +819,7 @@ Prices are estimated from published hours per feature at a fixed hourly rate; ev
 ${SERVICES_TXT.map(([n, d]) => `- ${n}: ${d}`).join('\n')}
 
 ## Projects
-${projects.map(p => `- [${oneLine(p.title)}](${base}/project.html?id=${encodeURIComponent(p.id)}): ${oneLine(p.summary).slice(0, 180)}`).join('\n')}
+${projects.map(p => `- [${oneLine(p.title)}](${base}/project?id=${encodeURIComponent(p.id)}): ${oneLine(p.summary).slice(0, 180)}`).join('\n')}
 
 ## For AI agents
 - [Agent guide (skill)](${base}/agents/abhi-developers.md): how to help a person hire Abhi Developers
@@ -868,8 +882,8 @@ function sitemap(req, res) {
   const pages = [['/', 1.0, 'weekly'], ['/services', .9, 'monthly'], ['/projects', .9, 'weekly'], ['/about', .8, 'monthly'], ['/careers', .6, 'weekly'], ['/contact', .8, 'yearly'], ['/start', .8, 'monthly'], ['/book', .6, 'monthly'], ['/privacy', .2, 'yearly'], ['/terms', .2, 'yearly']]
     .map(([u, pr, f]) => `<url><loc>${base}${u}</loc><changefreq>${f}</changefreq><priority>${pr}</priority></url>`);
   try { for (const f of fs.readdirSync(path.join(PUBLIC, 'hire'))) if (f.endsWith('.html')) pages.push(`<url><loc>${base}/hire/${f === 'index.html' ? '' : f.replace(/\.html$/, '')}</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>`); } catch { /* no region pages */ }
-  for (const m of (db.site && db.site.members || []).filter(x => x.visible !== false && x.profile)) pages.push(`<url><loc>${base}/profile.html?id=${encodeURIComponent(m.id)}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`); // team profiles with certificates
-  for (const pj of db.projects.filter(x => x.published !== false)) pages.push(`<url><loc>${base}/project.html?id=${encodeURIComponent(pj.id)}</loc><lastmod>${day(pj.updatedAt || pj.createdAt)}</lastmod><priority>0.7</priority></url>`);
+  for (const m of (db.site && db.site.members || []).filter(x => x.visible !== false && x.profile)) pages.push(`<url><loc>${base}/profile?id=${encodeURIComponent(m.id)}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`); // team profiles with certificates
+  for (const pj of db.projects.filter(x => x.published !== false)) pages.push(`<url><loc>${base}/project?id=${encodeURIComponent(pj.id)}</loc><lastmod>${day(pj.updatedAt || pj.createdAt)}</lastmod><priority>0.7</priority></url>`);
   res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
   res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.join('\n')}\n</urlset>\n`);
 }
@@ -1002,15 +1016,81 @@ function leadSource(b, req) {
 // the free hosting plan wipes the database on a restart. Uses the same SMTP settings as proposals; silent when not set.
 const MAILER = require('./lib/mailer');
 function leadAlert(q, merged, input) {
+  pushNote(merged ? `New message from ${q.name}` : (q.kind === 'call' ? `Call request: ${q.name}` : `New lead: ${q.name}`), [q.phone, q.email, q.service || q.kind].filter(Boolean).join(' · '), 'inquiries', u => u.role === 'admin' || u.id === q.assignedTo);
   const to = process.env.LEAD_ALERT_EMAIL || process.env.SMTP_USER; if (!MAILER.configured() || !to) return;
   const g = q.lead || {}, line = (k, v) => (v ? `${k}: ${v}\n` : '');
   const text = `${merged ? 'Existing lead sent a new message' : 'New lead'} on the website (${input.source || q.source}).\n\n` +
     line('Ref', q.ref) + line('Name', q.name) + line('Email', q.email) + line('Phone', q.phone) + line('Company', q.company) + line('Type', q.kind) +
     line('Service', q.service) + line('Sector', q.sector) + line('Budget', q.budget) + line('Timeline', q.timeline) + line('Preferred time', q.preferredTime) +
     line('Lead score', g.score != null ? `${g.score} (${g.grade || ''})` : '') + line('Country / time zone', (q.utm && q.utm.country) || '') +
-    `\nMessage:\n${(merged ? input.message : q.message) || '(none)'}\n\nOpen it: ${(process.env.SITE_URL || '').replace(/\/$/, '')}/portal/admin.html#inquiries\n`;
+    `\nMessage:\n${(merged ? input.message : q.message) || '(none)'}\n\nOpen it: ${(process.env.SITE_URL || '').replace(/\/$/, '')}/portal/admin#inquiries\n`;
   MAILER.sendMail({ to, subject: `${merged ? 'Lead update' : 'New lead'}: ${q.name}${q.company ? ' (' + q.company + ')' : ''} - ${q.service || q.kind}`, text }).catch(e => console.warn('[lead alert]', e.message));
 }
+// ----- owner emails, pop-up notices and counts -----
+// Who gets the owner emails: NOTIFY_EMAIL, else LEAD_ALERT_EMAIL, else the Gmail account that sends mail (SMTP_USER).
+const ownerTo = () => process.env.NOTIFY_EMAIL || process.env.LEAD_ALERT_EMAIL || process.env.SMTP_USER || '';
+function mailTo(to, subject, text) { if (!MAILER.configured() || !to) return; MAILER.sendMail({ to, subject, text }).catch(e => console.warn('[mail]', subject.slice(0, 40), e.message)); }
+const mailOwner = (subject, text) => mailTo(ownerTo(), subject, text);
+// a pop-up for everyone it concerns (role: 'admin' | 'staff' | a user id | a function), shown live in the portals
+function pushNote(title, body, section, who = 'admin') {
+  const n = { id: id('n_'), at: now(), title: clean(title, 120), body: clean(body, 300), section };
+  const match = typeof who === 'function' ? who : u => who === 'admin' ? u.role === 'admin' : who === 'staff' ? u.role !== 'client' : u.id === who;
+  broadcast({ kind: 'notify', note: n }, u => u && match(u));
+}
+// Numbers on the portal menus: what is new or waiting, per person
+function countsFor(u) {
+  const unread = db.threads.filter(t => (t.members || []).includes(u.id) || u.role === 'admin').reduce((a, t) => a + db.messages.filter(m => m.threadId === t.id && m.from !== u.id && !(m.readBy || []).includes(u.id) && ((t.members || []).includes(u.id))).length, 0);
+  if (u.role === 'admin') return {
+    inquiries: db.inquiries.filter(q => q.status === 'new').length,
+    team: db.users.filter(x => x.pending).length,
+    messages: unread,
+    meetings: (db.meetings || []).filter(m => m.status === 'requested').length,
+    orders: db.orders.filter(o => o.status === 'requested').length,
+    careers: db.applications.filter(a => a.status === 'received').length,
+    followups: (db.followups || []).filter(f => f.status === 'pending' && f.dueAt <= now()).length };
+  if (u.role === 'employee') return {
+    messages: unread,
+    orders: db.orders.filter(o => (o.assignees || []).includes(u.id) && !['delivered', 'cancelled'].includes(o.status) && !(o.seenBy || []).includes(u.id)).length,
+    tasks: db.tasks.filter(t => t.assignee === u.id && t.status !== 'done').length,
+    inquiries: db.inquiries.filter(q => q.assignedTo === u.id && q.status === 'new').length };
+  return { messages: unread, projects: db.orders.filter(o => o.clientId === u.id && o.status === 'quoted').length };
+}
+// exchange rates for showing prices in the visitor's currency (base: 1 INR), refreshed every 12 hours from a free source
+let FX = { at: 0, rates: null };
+route('GET', '/api/fx', async (req, res) => {
+  if (!FX.rates || Date.now() - FX.at > 12 * 3600e3) {
+    try { const r = await fetch('https://open.er-api.com/v6/latest/INR', { signal: AbortSignal.timeout(6000) }); const d = await r.json(); if (d && d.rates && d.rates.USD) FX = { at: Date.now(), rates: d.rates }; }
+    catch (e) { if (!FX.rates) console.warn('[fx]', e.message); FX.at = Date.now() - 11 * 3600e3; } // try again in an hour
+  }
+  res._cc = 'public, max-age=3600, s-maxage=3600'; ok(res, { base: 'INR', rates: FX.rates || null, at: FX.at ? new Date(FX.at).toISOString() : null });
+});
+route('GET', '/api/notifications/counts', (req, res, { user }) => { res._cc = 'no-store'; ok(res, countsFor(user)); }, { auth: need('any') });
+// Daily summary email to the owner (about 9 pm India time): new clients, leads and where they came from
+function dailySummary(sinceMs = Date.now() - 864e5) {
+  const since = new Date(sinceMs).toISOString(), inDay = x => x && x >= since;
+  const clients = db.users.filter(u => u.role === 'client' && inDay(u.createdAt)), staff = db.users.filter(u => u.pending && inDay(u.createdAt));
+  const leads = db.inquiries.filter(q => inDay(q.createdAt)), meets = (db.meetings || []).filter(m => inDay(m.createdAt)), apps = db.applications.filter(a => inDay(a.createdAt));
+  const visitors = db.visitors.filter(v => inDay(v.firstSeen || v.createdAt));
+  const where = list => { const c = {}; for (const x of list) { const k = x.country || (x.utm && x.utm.country) || (db.visitors.find(v => v.id === x.visitorId) || {}).country || (x.phone && String(x.phone).split(' ')[0]) || 'unknown'; c[k] = (c[k] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k}: ${n}`).join(', ') || '-'; };
+  const site = (process.env.SITE_URL || '').replace(/\/$/, '');
+  const lines = [`${BRAND} - summary for the last 24 hours (${new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric' })})`, '',
+    `New clients (accounts): ${clients.length}`, ...clients.map(u => `  - ${u.name}${u.company ? ' (' + u.company + ')' : ''} · ${u.email} · ${u.phone || '-'}`), '',
+    `New leads (forms, chat, calls): ${leads.length}   ·   from: ${where(leads)}`, ...leads.map(q => `  - ${q.name} · ${q.kind}${q.service ? ' · ' + q.service : ''} · ${q.email || '-'} · ${q.phone || '-'} · via ${q.source}`), '',
+    `Call / meeting requests: ${meets.length + leads.filter(q => q.kind === 'call').length}`, ...meets.map(m => `  - ${m.name} · ${m.phone || '-'} · ${m.email} · ${new Date(m.start).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST`), '',
+    `Employee sign-ups waiting for approval: ${staff.length}`, ...staff.map(u => `  - ${u.name} · ${u.title || ''} · ${u.email}`), '',
+    `Job applications: ${apps.length}`, `New website visitors who gave their name: ${visitors.length}   ·   from: ${where(visitors)}`, '',
+    `Open the admin portal: ${site}/portal/admin`];
+  return { subject: `${BRAND} daily summary: ${clients.length} new client${clients.length === 1 ? '' : 's'}, ${leads.length} lead${leads.length === 1 ? '' : 's'}`, text: lines.join('\n'), counts: { clients: clients.length, leads: leads.length, meetings: meets.length, staff: staff.length, applications: apps.length, visitors: visitors.length } };
+}
+setInterval(() => { // checks every 10 minutes; sends once a day after 21:00 IST
+  const ist = new Date(Date.now() + 5.5 * 3600e3), day = ist.toISOString().slice(0, 10);
+  if (ist.getUTCHours() < 21 || !MAILER.configured() || !ownerTo()) return;
+  db.meta = db.meta || {}; if (db.meta.lastDigest === day) return;
+  db.meta.lastDigest = day; save(); const d = dailySummary(); mailOwner(d.subject, d.text);
+}, 10 * 60e3).unref();
+route('GET', '/api/admin/summary', (req, res) => ok(res, { ...dailySummary(), mailReady: MAILER.configured() && !!ownerTo(), sendsTo: ownerTo() ? ownerTo().replace(/(.).+(@.*)/, '$1***$2') : '' }), { role: 'admin' });
+route('POST', '/api/admin/summary/send', (req, res, { user }) => { if (!MAILER.configured() || !ownerTo()) return fail(res, 400, 'Email is not set up yet: add SMTP_USER and SMTP_PASS (a Gmail app password) in the host settings.'); const d = dailySummary(); mailOwner(d.subject, d.text); logEvent('summary.sent', d.counts, user, req); ok(res, { ok: true }); }, { role: 'admin' });
+
 function saveLead(input, req, actor = null) {
   const v = db.visitors.find(x => x.id === (input.visitorId || cookies(req).vid)) || (input.email && db.visitors.find(x => x.email === input.email)) || null;
   const sector = input.sector && LEADS.sectorById(input.sector) ? input.sector : (LEADS.sectorOfService(input.service) || LEADS.detectSector(`${input.service || ''} ${input.message || ''}`));
@@ -1079,6 +1159,8 @@ route('POST', '/api/contact', async (req, res) => {
   const { q } = saveLead({ kind: b.kind === 'call' ? 'call' : 'message', name, email, phone, company: clean(b.company, 80), service: clean(b.service, 60), sector: clean(b.sector, 20),
     budget: clean(b.budget, 40), timeline: LEADS.normTimeline(b.timeline), message: clean(b.message, 4000), preferredTime: clean(b.preferredTime, 60),
     source: u && u.role === 'client' ? 'portal' : (b.kind === 'call' ? 'call' : src.source), utm: src.utm }, req, u);
+  if (b.kind === 'call') mailTo(email, `${BRAND}: we will call you`, `Hi ${firstName(name)},\n\nThanks for asking us to call you. We will ring ${phone}${b.preferredTime ? ' around ' + clean(b.preferredTime, 60) : ''}.\nYour reference: ${q.ref}\n\n${BRAND}\n${CONTACT.phone} · ${CONTACT.email}\n`);
+  else mailTo(email, `${BRAND}: we got your message`, `Hi ${firstName(name)},\n\nThanks for your message. We reply within one working day.\nYour reference: ${q.ref}\n\n${BRAND}\n`);
   ok(res, { ok: true, id: q.id, ref: q.ref });
 });
 route('GET', '/api/careers', (req, res) => ok(res, db.careers.filter(c => c.open)));
@@ -1129,9 +1211,9 @@ Services:\n${SERVICES.map(s => '- ' + s).join('\n')}
 Process: 1) talk about the problem 2) written scope, price and timeline 3) build with weekly demos in the client portal and chat 4) launch, hand over code, support.
 Pricing: every project is quoted after a short call; typical budgets range from under ₹50k for a simple site to ₹5L+ for larger apps and AI agents.
 Timeline: simple websites 1-2 weeks, apps and AI agents usually 3-8 weeks.
-Contact: email ${CONTACT.email}, phone/WhatsApp ${CONTACT.phone}. Contact page: /contact.html. Clients can sign up at /login.html#register to request a project and chat with the team.
+Contact: email ${CONTACT.email}, phone/WhatsApp ${CONTACT.phone}. Contact page: /contact. Clients can sign up at /login#register to request a project and chat with the team.
 Projects:\n${projects}
-Open jobs (apply at /careers.html):\n${jobs}`;
+Open jobs (apply at /careers):\n${jobs}`;
 }
 const LANG_NAMES = { en: 'English', ar: 'Arabic', zh: 'Chinese', es: 'Spanish', te: 'Telugu', hi: 'Hindi', de: 'German', fr: 'French', ja: 'Japanese' };
 async function llmAnswer(message, history, lang) {
@@ -1276,7 +1358,7 @@ route('POST', '/api/auth/login', async (req, res) => {
   if (u.mfa && u.mfa.enabled) return ok(res, { mfa: 'verify', ticket: newTicket(u, 'verify'), recoveryLeft: (u.mfa.recovery || []).length });
   if (MFA_REQUIRED(u)) { const p = mfaSetupPayload(u); return ok(res, { mfa: 'setup', ticket: newTicket(u, 'setup', { secret: p.secret }), uri: p.uri, qr: p.qr, manual: p.manual }); }
   startSession(res, req, u, 'password');
-  ok(res, { user: publicUser(u), redirect: `/portal/${u.role}.html`, mustChangePw: !!u.mustChangePw });
+  ok(res, { user: publicUser(u), redirect: `/portal/${u.role}`, mustChangePw: !!u.mustChangePw });
 });
 route('POST', '/api/auth/mfa', async (req, res) => {
   const b = await json(req);
@@ -1293,7 +1375,7 @@ route('POST', '/api/auth/mfa', async (req, res) => {
     u.mfa = { enabled: true, secret: encField(t.secret), lastStep: step, recovery: rec.map(hashCode), enrolledAt: now() };
     tickets.delete(b.ticket); startSession(res, req, u, 'password+authenticator');
     logEvent('auth.mfa_enrolled', {}, u, req);
-    return ok(res, { user: publicUser(u), redirect: `/portal/${u.role}.html`, recovery: rec, mustChangePw: !!u.mustChangePw });
+    return ok(res, { user: publicUser(u), redirect: `/portal/${u.role}`, recovery: rec, mustChangePw: !!u.mustChangePw });
   }
   let step = 0, usedRecovery = false;
   if (/^\d{6}$/.test(code.replace(/\s/g, ''))) step = totp.verify(decField(u.mfa.secret), code, u.mfa.lastStep || 0);
@@ -1302,32 +1384,84 @@ route('POST', '/api/auth/mfa', async (req, res) => {
   if (step) u.mfa.lastStep = step;
   tickets.delete(b.ticket); startSession(res, req, u, usedRecovery ? 'password+recovery-code' : 'password+authenticator');
   if (usedRecovery) logEvent('auth.recovery_code_used', { left: u.mfa.recovery.length }, u, req);
-  ok(res, { user: publicUser(u), redirect: `/portal/${u.role}.html`, recoveryLeft: u.mfa.recovery.length, mustChangePw: !!u.mustChangePw });
+  ok(res, { user: publicUser(u), redirect: `/portal/${u.role}`, recoveryLeft: u.mfa.recovery.length, mustChangePw: !!u.mustChangePw });
 });
-route('POST', '/api/auth/register', async (req, res) => { // clients only; employees are created by admin
-  const b = await json(req);
-  if (limited('r:' + clientIp(req), 5, 10 * 60000)) return fail(res, 429, 'Too many sign-ups from this network');
+// ----- sign-up -----
+// Checks: real name, an email address whose domain can receive mail (and not a throwaway inbox), a strong password typed
+// twice, a phone number with its country code, and no second account for the same email or phone. When email sending is
+// set up (SMTP_*), the person also confirms the address with a 6-digit code sent to it before the account is made.
+const DISPOSABLE = new Set(['mailinator.com', 'guerrillamail.com', 'guerrillamail.info', 'sharklasers.com', '10minutemail.com', 'tempmail.com', 'temp-mail.org', 'yopmail.com', 'trashmail.com', 'getnada.com', 'dispostable.com', 'maildrop.cc', 'throwawaymail.com', 'fakeinbox.com', 'mintemail.com', 'emailondeck.com', 'mohmal.com', 'tempail.com', 'moakt.com', 'spamgourmet.com']);
+const MX_CACHE = new Map();
+async function mailDomainOk(email) {
+  const d = String(email).split('@')[1] || ''; if (!d || DISPOSABLE.has(d)) return false;
+  if (['gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'live.com', 'yahoo.com', 'icloud.com', 'proton.me', 'protonmail.com', 'zoho.com', 'rediffmail.com'].includes(d)) return true;
+  const hit = MX_CACHE.get(d); if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.ok;
+  let ok = true; // if DNS itself fails we do not block the person
+  const dns = require('dns').promises, gone = e => ['ENOTFOUND', 'ENODATA', 'ENONAME', 'NXDOMAIN'].includes(e && e.code);
+  try { const mx = await dns.resolveMx(d); ok = mx.some(m => m.exchange && m.exchange !== '.'); } // a "null MX" (example.com) means the domain takes no mail
+  catch (e) { if (gone(e)) ok = false; else { try { await dns.lookup(d); } catch (e2) { if (gone(e2)) ok = false; } } } // DNS server trouble: ask the system resolver
+  MX_CACHE.set(d, { ok, at: Date.now() }); return ok;
+}
+const STAFF_ROLES = ['Web developer', 'Frontend developer', 'Backend developer', 'Full-stack developer', 'Mobile app developer', 'UI/UX designer', 'Graphic designer', 'AI / ML engineer', 'Data analyst', 'Cybersecurity analyst', 'DevOps / cloud engineer', 'QA / tester', 'Project manager', 'Sales / business development', 'Digital marketing', 'Content writer', 'Video editor', 'Other'];
+route('GET', '/api/auth/roles', (req, res) => ok(res, { roles: STAFF_ROLES, passwordRule: PW_RULE, verifyByEmail: MAILER.configured() }));
+const pendingSignups = new Map(); // ticket -> { data, codeHash, exp, tries } (memory only, 15 minutes)
+async function checkSignup(b) {
   const email = clean(b.email, 120).toLowerCase(), name = clean(b.name, 80), pw = String(b.password || '');
-  if (!isName(name)) return fail(res, 400, NAME_RULE);
-  if (!isEmail(email)) return fail(res, 400, 'Enter a valid email address, for example name@company.com');
-  if (!strongPw(pw)) return fail(res, 400, PW_RULE);
-  const phone = normPhone(b.phone); if (phone === null) return fail(res, 400, PHONE_RULE);
-  if (emailTaken(email)) return fail(res, 409, 'An account with this email already exists. Sign in instead.');
-  if (phoneTaken(phone)) return fail(res, 409, 'This phone number is already used by another account');
-  if (b.accountType === 'employee') { // team sign-up: stays locked until an admin approves it
-    const u = { id: id('u_'), role: 'employee', name, email, pw: hashPw(pw), phone, title: clean(b.title, 80),
-      permissions: [], active: false, pending: true, createdAt: now() };
+  if (!isName(name)) return { error: NAME_RULE };
+  if (!isEmail(email)) return { error: 'Enter a valid email address, for example name@gmail.com' };
+  if (!(await mailDomainOk(email))) return { error: 'This email address cannot receive mail (or is a throwaway inbox). Use your real email.' };
+  if (!strongPw(pw)) return { error: PW_RULE };
+  if (b.confirm !== undefined && String(b.confirm) !== pw) return { error: 'The two passwords do not match' };
+  const phone = normPhone(b.phone); if (phone === null) return { error: PHONE_RULE };
+  if (!phone) return { error: 'Add your mobile number with the country code, for example +91 93927 47366' };
+  if (emailTaken(email)) return { error: 'An account with this email already exists. Sign in instead.', status: 409 };
+  if (phoneTaken(phone)) return { error: 'This phone number is already used by another account', status: 409 };
+  const staff = b.accountType === 'employee';
+  const title = clean(b.title, 80); if (staff && !title) return { error: 'Choose your role' };
+  return { data: { email, name, pw, phone, staff, title, company: clean(b.company, 80) } };
+}
+function createSignup(d, req, res) {
+  if (emailTaken(d.email)) return fail(res, 409, 'An account with this email already exists. Sign in instead.');
+  if (phoneTaken(d.phone)) return fail(res, 409, 'This phone number is already used by another account');
+  const site = (process.env.SITE_URL || baseUrl(req)).replace(/\/$/, '');
+  if (d.staff) { // team sign-up: stays locked until an admin approves it
+    const u = { id: id('u_'), role: 'employee', name: d.name, email: d.email, pw: hashPw(d.pw), phone: d.phone, title: d.title,
+      permissions: [], active: false, pending: true, emailVerified: !!d.verified, createdAt: now() };
     db.users.push(u); save();
-    logEvent('user.signup_pending', { userId: u.id, email, title: u.title }, u, req);
-    broadcast({ kind: 'users.pending', name, email }, x => x.role === 'admin');
-    return ok(res, { pending: true, message: 'Thanks. Your account is waiting for admin approval. You can sign in once it is approved.' });
+    logEvent('user.signup_pending', { userId: u.id, email: d.email, title: u.title }, u, req);
+    broadcast({ kind: 'users.pending', name: d.name, email: d.email }, x => x.role === 'admin');
+    pushNote('New employee sign-up', `${d.name} (${d.title}) asked for a team account`, 'team', 'admin');
+    mailOwner(`New employee sign-up: ${d.name}`, `${d.name} asked for an employee account.\n\nRole: ${d.title}\nEmail: ${d.email}\nPhone: ${d.phone}\n\nApprove or reject it: ${site}/portal/admin#team\n`);
+    mailTo(d.email, 'We received your sign-up request', `Hi ${firstName(d.name)},\n\nThanks for signing up to join ${BRAND} as ${d.title}. Your account is waiting for the admin to approve it. We will email you as soon as it is approved.\n\n${BRAND}\n`);
+    return ok(res, { pending: true, message: 'Thanks. Your account is waiting for admin approval. We will email you when it is approved.' });
   }
-  const u = { id: id('u_'), role: 'client', name, email, pw: hashPw(pw), company: clean(b.company, 80), phone,
-    permissions: [], active: true, createdAt: now() };
+  const u = { id: id('u_'), role: 'client', name: d.name, email: d.email, pw: hashPw(d.pw), company: d.company, phone: d.phone,
+    permissions: [], active: true, emailVerified: !!d.verified, createdAt: now() };
   db.users.push(u); save();
-  logEvent('client.registered', { email }, u, req);
+  logEvent('client.registered', { email: d.email }, u, req);
+  pushNote('New client account', `${d.name}${d.company ? ' (' + d.company + ')' : ''} created an account`, 'team', 'admin');
+  mailOwner(`New client account: ${d.name}`, `${d.name} created a client account.\n\nEmail: ${d.email}\nPhone: ${d.phone}\nCompany: ${d.company || '-'}\n\nSee it: ${site}/portal/admin#team\n`);
   startSession(res, req, u, 'sign-up');
-  ok(res, { user: publicUser(u), redirect: '/portal/client.html' });
+  ok(res, { user: publicUser(u), redirect: '/portal/client' });
+}
+route('POST', '/api/auth/register', async (req, res) => {
+  const b = await json(req);
+  if (limited('r:' + clientIp(req), 20, 10 * 60000)) return fail(res, 429, 'Too many sign-up attempts from this network. Try again in 10 minutes.');
+  const c = await checkSignup(b); if (c.error) return fail(res, c.status || 400, c.error);
+  if (!MAILER.configured()) return createSignup(c.data, req, res); // no email sending set up: create straight away
+  const code = String(crypto.randomInt(100000, 1000000)), ticket = crypto.randomBytes(18).toString('base64url');
+  for (const [k, v] of pendingSignups) if (v.exp < Date.now()) pendingSignups.delete(k);
+  pendingSignups.set(ticket, { data: c.data, codeHash: hashCode(code), exp: Date.now() + 15 * 60e3, tries: 0 });
+  try { await MAILER.sendMail({ to: c.data.email, subject: `${BRAND}: your sign-up code ${code}`, text: `Your code is ${code}\n\nType it on the sign-up page to confirm your email. It works for 15 minutes.\nIf you did not try to sign up, ignore this email.\n\n${BRAND}\n` }); }
+  catch (e) { console.warn('[signup] code email failed:', e.message); pendingSignups.delete(ticket); return createSignup(c.data, req, res); }
+  ok(res, { verify: true, ticket, email: c.data.email, message: `We sent a 6-digit code to ${c.data.email}. Type it below to finish.` });
+});
+route('POST', '/api/auth/register/verify', async (req, res) => {
+  const b = await json(req); const p = pendingSignups.get(String(b.ticket || ''));
+  if (!p || p.exp < Date.now()) return fail(res, 400, 'This code has expired. Fill in the form again.');
+  if (++p.tries > 5) { pendingSignups.delete(b.ticket); return fail(res, 429, 'Too many wrong codes. Fill in the form again.'); }
+  if (hashCode(String(b.code || '').replace(/\D/g, '')) !== p.codeHash) return fail(res, 400, 'That code is not right. Check the newest email from us.');
+  pendingSignups.delete(b.ticket); createSignup({ ...p.data, verified: true }, req, res);
 });
 route('POST', '/api/auth/logout', (req, res, { user }) => {
   const tok = cookies(req).sid; db.sessions = db.sessions.filter(s => s.token !== hashTok(tok)); save();
@@ -1340,13 +1474,13 @@ const baseUrl = req => (process.env.SITE_URL || `${req.headers['x-forwarded-prot
 const redirect = (res, to) => { res.writeHead(302, { Location: to, 'Cache-Control': 'no-store' }); res.end(); };
 route('GET', '/api/auth/providers', (req, res) => ok(res, { microsoft: MS.enabled() }));
 route('GET', '/api/auth/microsoft', (req, res) => {
-  if (!MS.enabled()) return redirect(res, '/login.html?ms=off');
-  if (limited('ms:' + clientIp(req), 20, 10 * 60000)) return redirect(res, '/login.html?ms=busy');
+  if (!MS.enabled()) return redirect(res, '/login?ms=off');
+  if (limited('ms:' + clientIp(req), 20, 10 * 60000)) return redirect(res, '/login?ms=busy');
   const { url, state } = MS.start(baseUrl(req) + '/api/auth/microsoft/callback');
   setCookie(res, 'msst', state, 600); redirect(res, url);
 });
 route('GET', '/api/auth/microsoft/callback', async (req, res, { query }) => {
-  const back = code => { setCookie(res, 'msst', '', 0); redirect(res, '/login.html?ms=' + code); };
+  const back = code => { setCookie(res, 'msst', '', 0); redirect(res, '/login?ms=' + code); };
   if (!MS.enabled()) return back('off');
   if (!query.get('state') || cookies(req).msst !== query.get('state')) { logEvent('auth.microsoft_failed', { reason: 'state' }, null, req); return back('expired'); }
   let who;
@@ -1360,7 +1494,7 @@ route('GET', '/api/auth/microsoft/callback', async (req, res, { query }) => {
   if (!u.msOid) { u.msOid = who.oid; u.msTenant = who.tid; logEvent('auth.microsoft_linked', { email: who.email }, u, req); }
   setCookie(res, 'msst', '', 0);
   startSession(res, req, u, 'microsoft'); // Microsoft handles its own multi-factor checks
-  redirect(res, `/portal/${u.role}.html`);
+  redirect(res, `/portal/${u.role}`);
 });
 route('POST', '/api/me/microsoft/unlink', (req, res, { user }) => { delete user.msOid; delete user.msTenant; save(); logEvent('auth.microsoft_unlinked', {}, user, req); ok(res); }, { auth: need('any') });
 // ---- account security: two-step sign-in, recovery codes, devices ----
@@ -1485,7 +1619,7 @@ route('POST', '/api/admin/users', async (req, res, { user }) => {
   if (phoneTaken(phone)) return fail(res, 409, 'This phone number is already used by another account');
   if (b.password && !strongPw(String(b.password))) return fail(res, 400, PW_RULE);
   const role = ['employee', 'admin', 'client'].includes(b.role) ? b.role : 'employee';
-  const pw = String(b.password || '') || (crypto.randomBytes(5).toString('base64url') + Math.floor(10 + Math.random() * 89));
+  const pw = String(b.password || '') || genPw();
   const u = { id: id('u_'), role, name, email, pw: hashPw(pw), mustChangePw: true, title: clean(b.title, 80), phone, company: clean(b.company, 80),
     permissions: (b.permissions || []).filter(p => PERMISSIONS.includes(p)), active: true, createdAt: now(), createdBy: user.id };
   db.users.push(u); save();
@@ -1521,11 +1655,13 @@ route('POST', '/api/admin/users/:id/approve', async (req, res, { params, user })
   }
   save();
   logEvent('user.approved', { userId: u.id, email: u.email, permissions: u.permissions, addedToTeam: !!member }, user, req);
+  mailTo(u.email, `${BRAND}: your account is approved`, `Hi ${firstName(u.name)},\n\nGood news: your ${BRAND} team account is approved. You can sign in now:\n${(process.env.SITE_URL || baseUrl(req)).replace(/\/$/, '')}/login\n\nEmail: ${u.email}\nUse the password you chose when you signed up. On your first sign-in you will set up two-step sign-in with an authenticator app.\n\n${BRAND}\n`);
   ok(res, { user: publicUser(u), member });
 }, { role: 'admin' });
 route('POST', '/api/admin/users/:id/reject', (req, res, { params, user }) => {
   const i = db.users.findIndex(x => x.id === params.id && x.pending); if (i < 0) return fail(res, 404, 'No pending request found');
   const [u] = db.users.splice(i, 1); save();
+  mailTo(u.email, `${BRAND}: about your sign-up request`, `Hi ${firstName(u.name)},\n\nThank you for your interest in joining ${BRAND}. We are not able to approve your team account at the moment.\n\n${BRAND}\n`);
   logEvent('user.rejected', { email: u.email, name: u.name }, user, req); ok(res);
 }, { role: 'admin' });
 
@@ -1538,7 +1674,7 @@ function cleanProfile(p) {
   return { headline: clean(p.headline, 200), location: clean(p.location, 100), about: clean(p.about, 1500), skills: words(p.skills, 40, 50),
     experience: (Array.isArray(p.experience) ? p.experience : []).slice(0, 20).map(e => ({ title: clean(e.title, 120), org: clean(e.org, 120), period: clean(e.period, 60), place: clean(e.place, 80), points: words(e.points, 10, 300) })).filter(e => e.title),
     links: (Array.isArray(p.links) ? p.links : []).slice(0, 8).map(l => ({ label: clean(l.label, 40), url: httpsUrl(l.url) })).filter(l => l.label && l.url),
-    projects: (Array.isArray(p.projects) ? p.projects : []).slice(0, 20).map(x => ({ name: clean(x.name, 120), period: clean(x.period, 40), url: /^\/project\.html\?id=[\w-]{1,80}$/.test(String(x.url || '')) ? x.url : httpsUrl(x.url), summary: clean(x.summary, 600), tags: words(x.tags, 8, 40) })).filter(x => x.name),
+    projects: (Array.isArray(p.projects) ? p.projects : []).slice(0, 20).map(x => ({ name: clean(x.name, 120), period: clean(x.period, 40), url: /^\/project(\.html)?\?id=[\w-]{1,80}$/.test(String(x.url || '')) ? x.url : httpsUrl(x.url), summary: clean(x.summary, 600), tags: words(x.tags, 8, 40) })).filter(x => x.name),
     achievements: words(p.achievements, 20, 300),
     education: (Array.isArray(p.education) ? p.education : []).slice(0, 10).map(e => ({ school: clean(e.school, 120), degree: clean(e.degree, 160), period: clean(e.period, 60), grade: clean(e.grade, 40) })).filter(e => e.school),
     certifications: (Array.isArray(p.certifications) ? p.certifications : []).slice(0, 60).map(c => ({ name: clean(c.name, 160), issuer: clean(c.issuer, 100), issued: clean(c.issued, 30), expires: clean(c.expires, 30),
@@ -1656,8 +1792,8 @@ const ORDER_STATUS = ['requested', 'quoted', 'accepted', 'in_progress', 'review'
 route('GET', '/api/orders', (req, res, { user }) => {
   let list = db.orders;
   if (user.role === 'client') list = list.filter(o => o.clientId === user.id);
-  else if (user.role === 'employee') list = list.filter(o => (o.assignees || []).includes(user.id));
-  ok(res, [...list].reverse().map(o => ({ ...o, estimate: user.role === 'client' && !(o.estimate && o.estimate.sharedWithClient) ? null : o.estimate,
+  else if (user.role === 'employee') { list = list.filter(o => (o.assignees || []).includes(user.id)); let ch = false; for (const o of list) if (!(o.seenBy || []).includes(user.id)) { o.seenBy = [...(o.seenBy || []), user.id]; ch = true; } if (ch) save(); }
+  ok(res, [...list].reverse().map(({ seenBy, ...o }) => ({ ...o, estimate: user.role === 'client' && !(o.estimate && o.estimate.sharedWithClient) ? null : o.estimate,
     contract: user.role === 'client' && !(o.contract && o.contract.sharedWithClient) ? null : o.contract, clientName: (db.users.find(u => u.id === o.clientId) || {}).name,
     assigneeNames: (o.assignees || []).map(a => (db.users.find(u => u.id === a) || {}).name).filter(Boolean) })));
 }, { auth: need('any') });
@@ -1682,6 +1818,7 @@ route('POST', '/api/orders', async (req, res, { user }) => {
   logEvent('order.created', { orderId: o.id, title, service: o.service, budget: o.budget }, user, req);
   automateNewOrder(o, req);
   broadcast({ kind: 'orders.changed' }, u => u.role !== 'client' || u.id === o.clientId);
+  if (user.role === 'client') { pushNote('New project request', `${user.name}: ${o.title}`, 'orders', 'admin'); mailOwner(`New project request: ${o.title}`, `${user.name} (${user.email}${user.phone ? ', ' + user.phone : ''}) asked for a new project.\n\nTitle: ${o.title}\nService: ${o.service || '-'}\nBudget: ${o.budget || '-'}\n\n${o.details || ''}\n\nOpen it: ${(process.env.SITE_URL || baseUrl(req)).replace(/\/$/, '')}/portal/admin#orders\n`); }
   ok(res, o);
 }, { auth: need('any') });
 route('PUT', '/api/orders/:id', async (req, res, { params, user }) => {
@@ -1700,7 +1837,13 @@ route('PUT', '/api/orders/:id', async (req, res, { params, user }) => {
     if (b.milestone) o.milestones.push({ id: id('m_'), text: clean(b.milestone, 200), done: false, at: now() });
     if (b.toggleMilestone) { const m = o.milestones.find(x => x.id === b.toggleMilestone); if (m) m.done = !m.done; }
     if (user.role === 'admin' && Array.isArray(b.assignees)) {
+      const before = o.assignees || [];
       o.assignees = b.assignees.filter(a => db.users.some(u => u.id === a && u.role !== 'client'));
+      for (const a of o.assignees.filter(x => !before.includes(x))) { // tell each newly assigned person
+        const m = db.users.find(x => x.id === a); o.seenBy = (o.seenBy || []).filter(x => x !== a);
+        pushNote('New client project for you', `${o.title} (${clientOf(o).name})`, 'orders', a);
+        if (m && m.role === 'employee') mailTo(m.email, `${BRAND}: you were assigned "${o.title}"`, `Hi ${firstName(m.name)},\n\nYou are now on the client project "${o.title}" for ${clientOf(o).name}.\nOpen it: ${(process.env.SITE_URL || baseUrl(req)).replace(/\/$/, '')}/portal/employee#orders\n\n${BRAND}\n`);
+      }
       const t = db.threads.find(x => x.id === o.threadId); if (t) t.members = [o.clientId, ...o.assignees];
       o.timeline.push({ at: now(), text: 'Team assigned', by: user.name });
     }
@@ -2002,7 +2145,7 @@ route('GET', '/api/admin/whoami', (req, res, { user }) => ok(res, { name: user.n
 
 // ===== agency system: chat agent, requirements, estimates, proposals, CRM, meetings, discovery, projects =====
 const ORCH = require('./lib/agency').createOrchestrator({ db, save, broadcast, id, now });
-require('./lib/agency-routes')({ every, route, db, save, ok, fail, json, clean, isEmail, isName, normPhone, limited, clientIp, cookies, currentUser, logEvent, broadcast, id, now, saveLead, LEADS, AI, assistantCore, knowledge, BRAND, CONTACT, baseUrl, hashPw, ORCH });
+require('./lib/agency-routes')({ every, route, db, save, ok, fail, json, clean, isEmail, isName, normPhone, limited, clientIp, cookies, currentUser, logEvent, broadcast, id, now, saveLead, LEADS, AI, assistantCore, knowledge, BRAND, CONTACT, baseUrl, hashPw, ORCH, mailOwner, mailTo, pushNote });
 AI.status(true).then(s => console.log(s.ollama.reachable ? `[ai] Ollama connected: ${s.ollama.models.map(m => m.name).join(', ')} (agents use ${s.ollama.picks.chat})` : `[ai] Ollama not available (${s.ollama.error}). ${s.mode === 'hosted' ? 'Using the hosted AI provider.' : 'Using built-in rules.'}`)).catch(() => {});
 
 // ===== chat =====
@@ -2202,7 +2345,7 @@ function warmUp() {
   const get = (p, enc = 'br') => new Promise(r => { const q = http.get({ host: '127.0.0.1', port: PORT, path: p, headers: { 'accept-encoding': enc, 'x-warmup': '1' } }, res => { let b = ''; res.setEncoding('latin1'); res.on('data', d => { b += d; }); res.on('end', () => r({ status: res.statusCode, body: b })); }); q.on('error', () => r(null)); q.setTimeout(20000, () => { q.destroy(); r(null); }); });
   (async () => {
     const assets = new Set();
-    for (const p of ['/', '/projects.html', '/services.html', '/about.html', '/contact.html', '/start.html', '/careers.html']) {
+    for (const p of ['/', '/projects.html', '/services.html', '/about.html', '/contact', '/start.html', '/careers']) {
       const plain = await get(p, 'identity'); await get(p, 'br'); await get(p, 'gzip');
       if (plain && plain.body) for (const m of plain.body.matchAll(/"(\/(?:js|css)\/[\w./-]+\.(?:js|css)\?v=\w+)"/g)) assets.add(m[1]);
     }

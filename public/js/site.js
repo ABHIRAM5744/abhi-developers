@@ -38,10 +38,10 @@ export function loadSite() {
 }
 export const initials = n => String(n || '').trim().split(/\s+/).filter(Boolean).map(w => w[0]).filter((c, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase();
 
-const PAGES = [['/', 'nav.home'], ['/services.html', 'nav.services'], ['/projects.html', 'nav.projects'], ['/about.html', 'nav.about'], ['/careers.html', 'nav.careers'], ['/hire/', 'nav.worldwide'], ['/contact.html', 'nav.contact']];
+const PAGES = [['/', 'nav.home'], ['/services', 'nav.services'], ['/projects', 'nav.projects'], ['/about', 'nav.about'], ['/careers', 'nav.careers'], ['/hire/', 'nav.worldwide'], ['/contact', 'nav.contact']];
 
 function header() {
-  const here = location.pathname === '/index.html' ? '/' : location.pathname;
+  const here = location.pathname === '/' ? '/' : location.pathname;
   const h = document.querySelector('header.site-header') || document.body.insertBefore(Object.assign(document.createElement('header'), { className: 'site-header' }), document.body.firstChild); // the page keeps its place so nothing jumps
   h.innerHTML = `<div class="wrap">
     <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">${SITE.mark}</span><span>${SITE.brand}</span></a>
@@ -51,7 +51,7 @@ function header() {
       <label class="sr-only" for="lang-select">Language</label>
       <select id="lang-select" class="select" aria-label="Language">${LANGS.map(l => `<option value="${l.code}">${l.name}</option>`).join('')}</select>
       <button class="icon-btn theme-btn" id="theme-btn" aria-label="Theme: colours and dark mode" title="Theme"><span class="tdot" aria-hidden="true"></span></button>
-      <a class="btn btn-taxi btn-sm" id="portal-link" href="/login.html" data-i18n="nav.login"></a>
+      <a class="btn btn-taxi btn-sm" id="portal-link" href="/login" data-i18n="nav.login"></a>
       <button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">☰</button>
     </div></div>`;
   const sel = h.querySelector('#lang-select'); sel.value = getLang();
@@ -87,7 +87,7 @@ function footer() {
   const f = document.createElement('footer'); f.className = 'site-footer';
   const social = [['github', 'GitHub', ICON.gh], ['linkedin', 'LinkedIn', ICON.in], ['instagram', 'Instagram', ICON.ig], ['whatsapp', 'WhatsApp', ICON.wa]]
     .filter(([k]) => SITE[k]).map(([k, n, i]) => `<a class="foot-social" href="${esc(SITE[k])}" target="_blank" rel="noopener" aria-label="${n}" title="${n}">${i}</a>`).join('');
-  const cta = document.querySelector('main .band-taxi, main .contact-form') ? '' : `<div class="wrap foot-cta"><p data-i18n="footer.cta"></p><a class="btn btn-taxi" href="/contact.html" data-i18n="hero.cta1"></a></div>`; // no second call-to-action when the page already has one
+  const cta = document.querySelector('main .band-taxi, main .contact-form') ? '' : `<div class="wrap foot-cta"><p data-i18n="footer.cta"></p><a class="btn btn-taxi" href="/contact" data-i18n="hero.cta1"></a></div>`; // no second call-to-action when the page already has one
   f.innerHTML = `${cta}
     <div class="wrap foot-main">
       <div class="foot-brand"><a class="brand" href="/"><span class="brand-mark">${esc(SITE.mark)}</span><span>${esc(SITE.brand)}</span></a>
@@ -95,17 +95,17 @@ function footer() {
       <nav class="foot-col" aria-labelledby="fc-company"><h2 id="fc-company" data-i18n="footer.company"></h2>
         ${PAGES.map(([href, key]) => `<a href="${href}" data-i18n="${key}"></a>`).join('')}</nav>
       <nav class="foot-col" aria-labelledby="fc-services"><h2 id="fc-services" data-i18n="footer.services"></h2>
-        ${SERVICE_LINKS.map(k => `<a href="/services.html" data-i18n="${k}"></a>`).join('')}</nav>
+        ${SERVICE_LINKS.map(k => `<a href="/services" data-i18n="${k}"></a>`).join('')}</nav>
       <div class="foot-col foot-contact"><h2 data-i18n="footer.contact"></h2>
         <a href="mailto:${esc(SITE.email)}">${ICON.mail}<span>${esc(SITE.email)}</span></a>
         <a href="tel:${esc(SITE.phoneHref)}" dir="ltr">${ICON.phone}<span>${esc(SITE.phone)}</span></a>
         ${SITE.whatsapp ? `<a href="${esc(SITE.whatsapp)}" target="_blank" rel="noopener">${ICON.wa}<span>WhatsApp</span></a>` : ''}
         ${SITE.address ? `<p class="foot-addr">${ICON.pin}<span>${esc(SITE.address)}</span></p>` : ''}
-        <a class="foot-signin" href="/login.html" data-i18n="footer.signin"></a></div>
+        <a class="foot-signin" href="/login" data-i18n="footer.signin"></a></div>
     </div>
     <div class="wrap foot-bottom">
       <span>© ${new Date().getFullYear()} ${esc(SITE.copyright || SITE.brand)} · ${esc(SITE.brand)}. <span data-i18n="footer.rights"></span></span>
-      <span class="foot-legal"><a href="/privacy.html" data-i18n="footer.privacy"></a><a href="/terms.html" data-i18n="footer.terms"></a></span>
+      <span class="foot-legal"><a href="/privacy" data-i18n="footer.privacy"></a><a href="/terms" data-i18n="footer.terms"></a></span>
       <span><span data-i18n="footer.designer"></span>: <b>${esc(SITE.designer || SITE.copyright || '')}</b></span>
     </div>`;
   document.body.appendChild(f);
@@ -175,6 +175,7 @@ export async function boot({ assistant = true, gate: useGate = true } = {}) {
   const assistantMod = assistant ? import('./assistant.js').catch(e => (console.warn('[assistant]', e.message), null)) : null; // download early
   await Promise.all([loadSite(), langReady]); // site data (cached) + the visitor's language file, in parallel
   header(); await yieldTask(); footer(); applyI18n(); autoFormat(document); await yieldTask(); // short steps keep the page responsive while it starts
+  import('./money.js').then(m => m.localizePrices()).catch(() => {}); // prices in the visitor's currency
   addEventListener('site:updated', () => { document.querySelector('.site-footer')?.remove(); footer(); applyI18n(document.querySelector('.site-footer')); });
   loaderDone(); toTop();
   import('./motion.js').then(m => m.initMotion()).catch(e => console.warn('[motion]', e.message));
@@ -198,7 +199,7 @@ export function lightbox(src) {
 
 export function projectCard(p, i = 9) { // the first cards load at once (they are the first thing seen), the rest when scrolled to
   const media = p.thumb || p.poster || (p.images && p.images[0]);
-  return `<a class="project-card" href="/project.html?id=${encodeURIComponent(p.id)}" data-track="${esc(p.title)}" data-track-type="click" data-project="${esc(p.id)}">
+  return `<a class="project-card" href="/project?id=${encodeURIComponent(p.id)}" data-track="${esc(p.title)}" data-track-type="click" data-project="${esc(p.id)}">
     <div class="project-media">${media ? `<img src="${esc(media)}" alt="" ${i < 3 ? `fetchpriority="${i === 0 ? 'high' : 'auto'}"` : 'loading="lazy"'} decoding="async">` : `<div class="halftone" style="height:100%;background-color:var(--taxi)"></div>`}
       <span class="badge ${p.category === 'client' ? 'client' : ''}">${t(p.category === 'client' ? 'projects.client' : 'projects.personal')}</span></div>
     <div class="project-body"><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>
@@ -218,5 +219,5 @@ export function trustHtml(p) {
 const FOLDERS = [['client', 'Client projects', 'Work delivered for real companies, with proof you can check.'], ['personal', 'Personal projects', 'Products and experiments we built ourselves.']];
 export function projectFolders(list) {
   let i = 0; return FOLDERS.map(([k, name, note]) => { const items = list.filter(p => p.category === k); if (!items.length) return '';
-    return `<div class="pf-folder pf-folder-${k}"><span class="pf-folder-ico" aria-hidden="true"></span><div><h3>${name} <span class="pff-count">${items.length}</span></h3><p>${note}</p></div><a class="btn btn-sm" href="/projects.html?category=${k}">Open folder</a></div>` + items.map(p => projectCard(p, i++)).join(''); }).join('');
+    return `<div class="pf-folder pf-folder-${k}"><span class="pf-folder-ico" aria-hidden="true"></span><div><h3>${name} <span class="pff-count">${items.length}</span></h3><p>${note}</p></div><a class="btn btn-sm" href="/projects?category=${k}">Open folder</a></div>` + items.map(p => projectCard(p, i++)).join(''); }).join('');
 }

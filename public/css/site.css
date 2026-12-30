@@ -674,3 +674,18 @@ html.embedded main { padding: 0 !important; }
 .trust-list li { position: relative; padding-left: 28px; }
 .trust-list li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 900; background: var(--taxi); color: #000; }
 @media (max-width: 640px) { .trust-box { padding: 18px !important; box-shadow: 5px 5px 0 var(--taxi); } }
+
+/* sign-up: show/hide password, password checklist, phone with country code */
+.pw-wrap, .phone-wrap { display: flex; gap: .4rem; align-items: stretch; }
+.pw-wrap input { flex: 1; min-width: 0; }
+.pw-eye { flex: none; padding: 0 .9rem; border: 2px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); color: var(--fg); font-weight: 700; cursor: pointer; }
+.pw-eye:focus-visible { outline: 3px solid var(--taxi); outline-offset: 2px; }
+.pw-rules { list-style: none; margin: -.3rem 0 .2rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .2rem .8rem; font-size: .86rem; }
+.pw-rules li { color: var(--muted); padding-left: 1.4rem; position: relative; }
+.pw-rules li::before { content: "○"; position: absolute; left: 0; }
+.pw-rules li.ok { color: #1f8a4c; font-weight: 700; } .pw-rules li.ok::before { content: "✓"; }
+.pw-match { font-size: .85rem; font-weight: 700; } .pw-match.ok { color: #1f8a4c; } .pw-match.bad { color: var(--hazard); }
+.phone-wrap select { flex: 0 0 auto; max-width: 46%; }
+.phone-wrap input { flex: 1; min-width: 0; }
+:root[data-theme="dark"] .pw-rules li.ok, :root[data-theme="dark"] .pw-match.ok { color: #57d68d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pw-rules li.ok, :root:not([data-theme="light"]) .pw-match.ok { color: #57d68d; } }

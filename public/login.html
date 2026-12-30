@@ -40,9 +40,14 @@
       </div>
       <label class="reg" hidden><span data-i18n="form.name">Full name</span><input name="name" autocomplete="name"></label>
       <label><span data-i18n="form.email">Email</span><input name="email" type="email" required autocomplete="username"></label>
-      <label><span data-i18n="login.password">Password</span><input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
-      <label class="staff" hidden><span data-i18n="form.jobTitle">Your role (for example: UI/UX designer)</span><input name="title"></label>
-      <div class="row reg" hidden><label class="client-only"><span data-i18n="form.company">Company (optional)</span><input name="company"></label><label><span data-i18n="form.phone">Phone</span><input name="phone" type="tel"></label></div>
+      <label><span data-i18n="login.password">Password</span><span class="pw-wrap"><input name="password" type="password" required minlength="8" autocomplete="current-password"><button type="button" class="pw-eye" aria-label="Show password" aria-pressed="false">Show</button></span></label>
+      <ul class="pw-rules reg" hidden aria-live="polite"><li data-r="len">At least 12 characters</li><li data-r="up">An upper-case letter (A-Z)</li><li data-r="low">A lower-case letter (a-z)</li><li data-r="num">A number (0-9)</li><li data-r="sym">A symbol (! @ # $ % &amp; * ?)</li></ul>
+      <label class="reg" hidden><span>Confirm password</span><span class="pw-wrap"><input name="confirm" type="password" autocomplete="new-password"><button type="button" class="pw-eye" aria-label="Show password" aria-pressed="false">Show</button></span><small class="pw-match" aria-live="polite"></small></label>
+      <label class="staff" hidden><span>Your role</span><select name="title"><option value="">Choose your role</option></select></label>
+      <label class="reg client-only" hidden><span data-i18n="form.company">Company (optional)</span><input name="company" autocomplete="organization"></label>
+      <label class="reg" hidden><span>Mobile number</span><span class="phone-wrap"><select name="cc" aria-label="Country code">
+        <option value="+91">🇮🇳 +91 India</option><option value="+971">🇦🇪 +971 UAE</option><option value="+1">🇺🇸 +1 USA / Canada</option><option value="+44">🇬🇧 +44 UK</option><option value="+61">🇦🇺 +61 Australia</option><option value="+966">🇸🇦 +966 Saudi Arabia</option><option value="+974">🇶🇦 +974 Qatar</option><option value="+965">🇰🇼 +965 Kuwait</option><option value="+968">🇴🇲 +968 Oman</option><option value="+973">🇧🇭 +973 Bahrain</option><option value="+65">🇸🇬 +65 Singapore</option><option value="+60">🇲🇾 +60 Malaysia</option><option value="+49">🇩🇪 +49 Germany</option><option value="+33">🇫🇷 +33 France</option><option value="+64">🇳🇿 +64 New Zealand</option><option value="+27">🇿🇦 +27 South Africa</option><option value="+94">🇱🇰 +94 Sri Lanka</option><option value="+977">🇳🇵 +977 Nepal</option><option value="+880">🇧🇩 +880 Bangladesh</option>
+      </select><input name="phoneLocal" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="93927 47366"></span></label>
       <p class="form-error" aria-live="polite"></p>
       <p class="form-ok" aria-live="polite" hidden></p>
       <button class="btn btn-ink" type="submit" id="l-submit" data-i18n="login.signin">Sign in</button>
@@ -50,6 +55,9 @@
         <button class="btn btn-sm" type="button" id="l-staff" data-i18n="login.joinTeam">Joining our team? Request an employee account</button></div>
     </form>
     <section class="mfa-step" id="mfa" hidden aria-live="polite"></section>
+    <section class="mfa-step" id="verify" hidden aria-live="polite"><h2>Check your email</h2><p class="muted" id="v-note"></p>
+      <form class="form" id="v-form" novalidate><label>6-digit code<input name="code" class="otp" inputmode="numeric" maxlength="7" autocomplete="one-time-code" placeholder="123 456" required></label>
+      <p class="form-error" aria-live="polite"></p><button class="btn btn-ink">Confirm and create account</button><button class="btn btn-sm linkish" type="button" id="v-back">Change details</button></form></section>
   </div>
 </main>
 <script type="module">
@@ -81,6 +89,24 @@ function draw() {
 document.getElementById('l-switch').onclick = () => { mode = mode === 'signin' ? 'client' : 'signin'; draw(); };
 document.getElementById('l-staff').onclick = () => { mode = mode === 'staff' ? 'signin' : 'staff'; draw(); };
 draw(); addEventListener('langchange', () => { draw(); if (!step.hidden) applyI18n(step); });
+// roles list + password rule come from the server (one source of truth)
+api('/api/auth/roles').then(r => { const sel = f.title; sel.insertAdjacentHTML('beforeend', r.roles.map(x => `<option>${esc(x)}</option>`).join('')); }).catch(() => {});
+f.querySelectorAll('.pw-eye').forEach(b => b.onclick = () => { const i = b.previousElementSibling, show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', show); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); });
+const RULES = { len: v => v.length >= 12, up: v => /[A-Z]/.test(v), low: v => /[a-z]/.test(v), num: v => /\d/.test(v), sym: v => /[^A-Za-z0-9]/.test(v) };
+const pwOk = v => Object.values(RULES).every(fn => fn(v));
+const paintRules = () => { const v = f.password.value; f.querySelectorAll('.pw-rules li').forEach(li => li.classList.toggle('ok', RULES[li.dataset.r](v)));
+  const m = f.querySelector('.pw-match'); m.textContent = !f.confirm.value ? '' : f.confirm.value === v ? '✓ Passwords match' : '✕ Passwords do not match'; m.className = 'pw-match ' + (f.confirm.value && f.confirm.value === v ? 'ok' : 'bad'); };
+f.password.addEventListener('input', paintRules); f.confirm.addEventListener('input', paintRules);
+// guess the country code from the visitor's time zone
+try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; const map = { 'Asia/Kolkata': '+91', 'Asia/Calcutta': '+91', 'Asia/Dubai': '+971', 'Europe/London': '+44', 'Asia/Riyadh': '+966', 'Asia/Qatar': '+974', 'Asia/Singapore': '+65', 'Australia/Sydney': '+61', 'Australia/Melbourne': '+61', 'Asia/Kuwait': '+965', 'Asia/Muscat': '+968', 'Asia/Bahrain': '+973', 'Asia/Kuala_Lumpur': '+60', 'Europe/Berlin': '+49', 'Europe/Paris': '+33', 'Pacific/Auckland': '+64', 'Asia/Colombo': '+94', 'Asia/Kathmandu': '+977', 'Asia/Dhaka': '+880' };
+  if (map[tz]) f.cc.value = map[tz]; else if (/^America\//.test(tz)) f.cc.value = '+1'; } catch { /* keep +91 */ }
+const vStep = document.getElementById('verify'), vForm = document.getElementById('v-form'); let vTicket = null;
+document.getElementById('v-back').onclick = () => { vStep.hidden = true; f.hidden = false; };
+vForm.addEventListener('input', () => { const i = vForm.code, d = i.value.replace(/\D/g, '').slice(0, 6); i.value = d.length > 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d; });
+vForm.onsubmit = async e => { e.preventDefault(); const err = vForm.querySelector('.form-error'); err.textContent = '';
+  try { const r = await api('/api/auth/register/verify', { method: 'POST', body: { ticket: vTicket, code: vForm.code.value } });
+    if (r.pending) { vStep.hidden = true; f.hidden = false; const okp = f.querySelector('.form-ok'); okp.textContent = r.message; okp.hidden = false; f.reset(); paintRules(); return; } done(r); }
+  catch (ex) { err.textContent = ex.message; } };
 
 const done = r => { location.href = r.redirect; };
 function codeStep(r) { // password was right: now the 6-digit code (or a recovery code)
@@ -134,9 +160,15 @@ function recoveryStep(x) { // show the one-time recovery codes once
 }
 f.addEventListener('submit', async e => { e.preventDefault(); const err = f.querySelector('.form-error'), okp = f.querySelector('.form-ok'); err.textContent = ''; okp.hidden = true;
   const body = Object.fromEntries(new FormData(f)); if (mode === 'staff') body.accountType = 'employee';
+  if (mode !== 'signin') { // check on the page first, the server checks again
+    const local = String(body.phoneLocal || '').replace(/[^\d]/g, '').replace(/^0+/, ''); body.phone = local ? body.cc + ' ' + local : ''; delete body.phoneLocal; delete body.cc;
+    const why = !pwOk(body.password) ? 'Your password needs all five things in the list.' : body.password !== body.confirm ? 'The two passwords do not match.' : !local ? 'Add your mobile number.' : local.length < 7 || local.length > 12 ? 'That mobile number looks too short or too long.' : mode === 'staff' && !body.title ? 'Choose your role.' : '';
+    if (why) { err.textContent = why; return; }
+  } else { delete body.confirm; delete body.cc; delete body.phoneLocal; delete body.title; }
   const btn = document.getElementById('l-submit'); btn.disabled = true;
   try { const r = await api(mode === 'signin' ? '/api/auth/login' : '/api/auth/register', { method: 'POST', body });
-    if (r.pending) { okp.textContent = r.message; okp.hidden = false; f.reset(); return; }
+    if (r.verify) { vTicket = r.ticket; document.getElementById('v-note').textContent = r.message; f.hidden = true; vStep.hidden = false; vForm.code.focus(); return; }
+    if (r.pending) { okp.textContent = r.message; okp.hidden = false; f.reset(); paintRules(); return; }
     if (r.mfa === 'verify') return codeStep(r);
     if (r.mfa === 'setup') return setupStep(r);
     done(r); }

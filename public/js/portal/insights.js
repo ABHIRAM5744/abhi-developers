@@ -50,11 +50,11 @@ export async function leadsSection(ctx) {
     const rows = leads.filter(x => (!q || JSON.stringify([x.name, x.email, x.phone, x.company, x.message]).toLowerCase().includes(q)) && (!g || (x.lead && x.lead.grade === g)) && (!sc || x.sector === sc)
       && (st === 'open' ? !['won', 'lost', 'closed'].includes(x.status) : !st || x.status === st));
     document.getElementById('lb').innerHTML = rows.map(x => `<tr data-l="${x.id}" class="row-link" tabindex="0"><td>${GRADE(x.lead && x.lead.grade)}<br><b>${x.lead ? x.lead.score : '—'}</b></td>
-      <td><strong>${esc(x.name)}</strong>${x.company ? `<br>${esc(x.company)}` : ''}<br><span class="muted">${esc(x.email || x.phone || '')} · ${ago(x.createdAt)} ago</span></td>
+      <td><strong>${esc(x.name)}</strong>${x.company ? `<br>${esc(x.company)}` : ''}${x.email ? `<br><a href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : ''}${x.phone ? `<br><a href="tel:${esc(x.phone.replace(/\s/g, ''))}">${esc(x.phone)}</a>` : ''}${x.kind === 'call' && x.preferredTime ? `<br><span class="status open">Call: ${esc(x.preferredTime)}</span>` : ''}<br><span class="muted">${ago(x.createdAt)} ago</span></td>
       <td>${esc(x.sectorName || '—')}<br><span class="muted">${esc(x.budget || '—')} · ${esc(x.timeline || '—')}</span></td>
       <td>${x.lead && x.lead.value ? esc(x.lead.value.label) : '—'}</td><td style="max-width:200px">${esc(x.lead ? x.lead.nextAction : '')}</td>
       <td>${esc(SRC[x.source] || x.source || x.kind)}${x.touches > 1 ? `<br><span class="muted">${x.touches}×</span>` : ''}</td><td><span class="status ${esc(x.status)}">${esc(ST_LABEL[x.status] || x.status)}</span></td></tr>`).join('') || '<tr><td colspan="7">No leads match.</td></tr>';
-    document.querySelectorAll('[data-l]').forEach(r => { const open = () => leadDrawer(leads.find(x => x.id === r.dataset.l), team, isAdmin, ctx.refresh); r.onclick = open; r.onkeydown = e => { if (e.key === 'Enter') open(); }; });
+    document.querySelectorAll('[data-l]').forEach(r => { const open = () => leadDrawer(leads.find(x => x.id === r.dataset.l), team, isAdmin, ctx.refresh); r.onclick = e => { if (!e.target.closest("a")) open(); }; r.onkeydown = e => { if (e.key === 'Enter') open(); }; });
   };
   ['lq', 'lg', 'ls', 'lt'].forEach(i => document.getElementById(i).addEventListener(i === 'lq' ? 'input' : 'change', draw)); draw();
   if (isAdmin) document.getElementById('cap').onclick = () => captureDrawer();

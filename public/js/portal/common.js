@@ -19,7 +19,7 @@ export async function portal({ role, sections }) {
   await langReady;
   let me;
   try { me = (await api('/api/auth/me')).user; } catch { me = null; }
-  if (!me) { location.href = '/login.html'; return; }
+  if (!me) { location.href = '/login'; return; }
   if (role && me.role !== role && !(role !== 'client' && me.role === 'admin')) { location.href = `/portal/${me.role}.html`; return; }
   let visible = sections.filter(s => !s.perm || can(me, s.perm));
   // a starter or admin-set password must be replaced before anything else
@@ -31,15 +31,16 @@ export async function portal({ role, sections }) {
       <div class="who"><span class="who-av" aria-hidden="true">${esc(String(me.name || '?').trim().split(/\s+/).map(w => w[0]).filter((c, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase())}</span>
         <div class="who-txt"><strong title="${esc(me.name)}">${esc(me.name)}</strong><span class="who-mail" title="${esc(me.email)}">${esc(me.email)}</span></div>
         <span class="role">${esc(me.role)}${me.title ? ' · ' + esc(me.title) : ''}</span></div>
-      <nav aria-label="Portal">${visible.map(s => `<button data-sec="${s.id}"><span aria-hidden="true">${s.icon}</span>${s.label}<span class="count" data-count="${s.id}" hidden></span></button>`).join('')}</nav>
+      <nav aria-label="Portal">${navHtml(visible)}</nav>
       <div class="bottom">
         <select class="select" id="p-lang" aria-label="Language">${LANGS.map(l => `<option value="${l.code}">${l.name}</option>`).join('')}</select>
         <a href="/">← Website</a><button id="p-theme" class="theme-btn" aria-label="Theme: colours and dark mode"><span class="tdot" aria-hidden="true"></span>Theme</button><button id="p-logout">Sign out</button></div>
     </aside>
     <main class="main" id="main"><div class="topbar"><button class="icon-btn mobile-nav" id="p-menu" aria-label="Menu" aria-controls="side" aria-expanded="false">☰</button><h1 id="p-title"></h1><div id="p-actions" class="row-actions"></div></div><div id="view"></div></main>`;
   autoFormat(document);
+  import('../money.js').then(m => m.localizePrices()).catch(() => {});
   const langSel = document.getElementById('p-lang'); langSel.value = getLang(); langSel.onchange = () => setLang(langSel.value);
-  document.getElementById('p-logout').onclick = async () => { await api('/api/auth/logout', { method: 'POST' }); location.href = '/login.html'; };
+  document.getElementById('p-logout').onclick = async () => { await api('/api/auth/logout', { method: 'POST' }); location.href = '/login'; };
   mountPicker(document.getElementById('p-theme'), { placement: 'above' });
   const side = document.getElementById('side'), menuBtn = document.getElementById('p-menu');
   const scrim = Object.assign(document.createElement('div'), { className: 'side-scrim' }); document.body.appendChild(scrim);
@@ -63,9 +64,55 @@ export async function portal({ role, sections }) {
     try { await sec.render(ctx); applyI18n(ctx.view); import('../motion.js').then(m => m.animate(ctx.view)).catch(() => {}); } catch (e) { ctx.view.innerHTML = `<div class="empty-state">${esc(e.message)}</div>`; }
   }
   document.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => go(b.dataset.sec));
+  document.querySelectorAll('.nav-group-toggle').forEach(b => b.onclick = () => { const g = b.closest('.nav-group'); const open = g.classList.toggle('open'); b.setAttribute('aria-expanded', open); try { localStorage.setItem('nav.' + g.dataset.group, open ? '1' : '0'); } catch { /* ignore */ } });
   go(me.mustChangePw ? 'settings' : location.hash.slice(1));
+  liveUpdates(ctx, () => current, go, visible);
+  addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== current && visible.some(s => s.id === h)) go(h); });
   if (me.mustChangePw) toast('Choose a new password to continue. The other sections open after that.');
   return ctx;
+}
+
+// Sidebar: sections with a `group` are shown under a small heading; groups other than the first can be folded away.
+function navHtml(list) {
+  const btn = s => `<button data-sec="${s.id}"><span aria-hidden="true">${s.icon}</span><span class="nav-label">${s.label}</span><span class="count" data-badge="${s.id}" hidden></span></button>`;
+  if (!list.some(s => s.group)) return list.map(btn).join('');
+  const groups = []; for (const s of list) { const g = s.group || 'Main'; let x = groups.find(y => y.name === g); if (!x) groups.push(x = { name: g, items: [] }); x.items.push(s); }
+  return groups.map((g, i) => { let open = i === 0 || g.open; try { const v = localStorage.getItem('nav.' + g.name); if (v !== null && i) open = v === '1'; } catch { /* ignore */ }
+    return i === 0 ? `<div class="nav-group open" data-group="${esc(g.name)}">${g.items.map(btn).join('')}</div>`
+      : `<div class="nav-group ${open ? 'open' : ''}" data-group="${esc(g.name)}"><button class="nav-group-toggle" type="button" aria-expanded="${open}">${esc(g.name)}<span class="count" data-gcount hidden></span></button><div class="nav-group-items">${g.items.map(btn).join('')}</div></div>`; }).join('');
+}
+// Live portal: number badges on the menu, a pop-up for each new event, and the open page refreshes itself.
+// Works over the live stream and, as a back-up (some hosts hold streams back), by checking the counts every 20 seconds.
+function liveUpdates(ctx, currentId, go, visible) {
+  let counts = {}, first = true, tm = null;
+  const box = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'p-notes', role: 'status' })); box.setAttribute('aria-live', 'polite');
+  const busy = () => document.querySelector('.drawer') || (document.activeElement && ctx.view.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+  const refresh = id => { if (id && id !== currentId()) return; clearTimeout(tm); tm = setTimeout(() => { if (busy()) { refresh(id); return; } if (currentId() !== 'messages') ctx.refresh(); }, 700); };
+  const note = (title, body, section) => {
+    const n = document.createElement('div'); n.className = 'p-note';
+    n.innerHTML = `<div><b>${esc(title)}</b>${body ? `<span>${esc(body)}</span>` : ''}</div>${section && visible.some(s => s.id === section) ? `<button class="btn btn-xs btn-taxi" type="button">Open</button>` : ''}<button class="p-note-x" type="button" aria-label="Dismiss">✕</button>`;
+    n.querySelector('.btn')?.addEventListener('click', () => { n.remove(); go(section); });
+    n.querySelector('.p-note-x').onclick = () => n.remove();
+    box.prepend(n); setTimeout(() => n.classList.add('show'), 10); setTimeout(() => { n.classList.remove('show'); setTimeout(() => n.remove(), 400); }, 9000);
+    while (box.children.length > 4) box.lastElementChild.remove();
+  };
+  const paint = () => { let total = 0;
+    document.querySelectorAll('[data-badge]').forEach(c => { const n = counts[c.dataset.badge] || 0; c.textContent = n > 99 ? '99+' : n; c.hidden = !n; total += n; });
+    document.querySelectorAll('.nav-group').forEach(g => { const c = g.querySelector('[data-gcount]'); if (!c) return; const n = [...g.querySelectorAll('[data-badge]')].reduce((a, x) => a + (counts[x.dataset.badge] || 0), 0); c.textContent = n; c.hidden = !n; });
+    document.title = (total ? `(${total}) ` : '') + document.title.replace(/^\(\d+\+?\) /, ''); };
+  const load = async () => { try { const c = await api('/api/notifications/counts');
+    if (!first) for (const k of Object.keys(c)) if ((c[k] || 0) > (counts[k] || 0)) refresh(k);
+    counts = c; first = false; paint(); } catch { /* signed out or offline */ } };
+  load(); setInterval(load, 20000);
+  const KIND = { 'orders.changed': ['orders', 'overview', 'projects'], lead: ['inquiries', 'overview'], 'users.pending': ['team'], 'site.changed': ['site'], 'agency.notice': ['meetings', 'agency', 'followups'] };
+  ctx.stream.on(d => {
+    if (d.kind === 'notify' && d.note) { note(d.note.title, d.note.body, d.note.section); refresh(d.note.section); }
+    if (d.kind === 'message' && d.message && d.message.from !== ctx.me.id && currentId() !== 'messages') note(`New message from ${d.message.fromName}`, String(d.message.text || '').slice(0, 90), 'messages');
+    if (d.kind === 'agency.notice' && d.notice) note(d.notice.title, d.notice.body, d.notice.link);
+    (KIND[d.kind] || []).forEach(refresh);
+    if (d.kind !== 'event') { clearTimeout(load._t); load._t = setTimeout(load, 400); }
+  });
+  ctx.notify = note;
 }
 
 // realtime events (SSE) with a tiny pub/sub
@@ -262,7 +309,7 @@ export function orderDetail(o, me, { team = [], onChange } = {}) {
       <div class="row"><label>Status<select id="o-status">${['requested', 'quoted', 'accepted', 'in_progress', 'review', 'delivered', 'cancelled'].map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
       <label>Progress (%)<input type="number" id="o-prog" min="0" max="100" value="${o.progress || 0}"></label></div>
       <div class="row"><label>Quote<input id="o-quote" placeholder="₹ 85,000 · 4 weeks" value="${esc(o.quote || '')}"></label><label>Add milestone<input id="o-ms" placeholder="Design approved"></label></div>
-      ${me.role === 'admin' ? `<label>Assigned team<div class="checks">${team.map(u => `<label><input type="checkbox" value="${u.id}" ${(o.assignees || []).includes(u.id) ? 'checked' : ''} class="o-asg"> ${esc(u.name)} <span class="muted">(${esc(u.role)})</span></label>`).join('')}</div></label>` : ''}
+      ${me.role === 'admin' ? `<fieldset class="asg-box"><legend>Assigned team <small class="muted">tick who works on this project</small></legend><div class="checks">${team.filter(u => u.role !== 'admin' || (o.assignees || []).includes(u.id)).map(u => `<label><input type="checkbox" value="${u.id}" ${(o.assignees || []).includes(u.id) ? 'checked' : ''} class="o-asg"> ${esc(u.name)} <span class="muted">(${esc(u.title || u.role)})</span></label>`).join('') || '<p class="muted">No approved employees yet. Add one in People first.</p>'}</div></fieldset>` : ''}
       <button class="btn btn-ink" data-act="save">Save changes</button></div></div>` : ''}
     <h3>Milestones</h3><div class="milestones">${(o.milestones || []).map(m => `<label><input type="checkbox" ${m.done ? 'checked' : ''} ${isClient ? 'disabled' : ''} data-ms="${m.id}"> ${esc(m.text)}</label>`).join('') || '<p class="muted">No milestones yet.</p>'}</div>
     <h3 style="margin-top:1.2rem">Timeline</h3><ol class="timeline">${[...(o.timeline || [])].reverse().map(t => `<li>${esc(t.text)} <span class="muted">— ${esc(t.by || '')}</span><time>${fmtTime(t.at)}</time></li>`).join('')}</ol>

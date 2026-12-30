@@ -40,7 +40,7 @@ async function load() {
     const p = await api('/api/projects/' + encodeURIComponent(id));
     document.title = p.title + ' — Abhi Developers';
     track('project.view', { projectId: p.id, target: p.title });
-    box.innerHTML = `<a href="/projects.html" class="btn btn-sm" data-i18n="proj.back"></a>
+    box.innerHTML = `<a href="/projects" class="btn btn-sm" data-i18n="proj.back"></a>
       <div class="detail-hero" style="margin-top:2rem">
         <div>${p.video ? `<div class="video-frame"><video controls preload="none" playsinline poster="${esc(p.posterThumb || p.poster || '')}" src="${esc(p.video)}" id="vid"></video></div>`
           : p.poster ? `<img src="${esc(p.posterThumb || p.poster)}" alt="${esc(p.title)}" class="video-frame" fetchpriority="high">` : ''}</div>
@@ -61,7 +61,7 @@ async function load() {
     box.querySelectorAll('.gallery img').forEach(i => { i.onclick = () => lightbox(i.src); i.onkeydown = e => e.key === 'Enter' && lightbox(i.src); });
     const v = box.querySelector('video'); if (v) v.addEventListener('play', () => track('video.play', { projectId: p.id, target: p.title }), { once: true });
     const w = box.querySelector('#watch'); if (w) w.onclick = e => { e.preventDefault(); v.scrollIntoView({ behavior: 'smooth', block: 'center' }); v.play(); };
-  } catch (e) { box.innerHTML = `<p class="empty">${esc(e.message)}</p><a class="btn" href="/projects.html" data-i18n="proj.back"></a>`; applyI18n(box); }
+  } catch (e) { box.innerHTML = `<p class="empty">${esc(e.message)}</p><a class="btn" href="/projects" data-i18n="proj.back"></a>`; applyI18n(box); }
 }
 if (box.dataset.ready && document.documentElement.lang === 'en') { box.querySelectorAll('.gallery img').forEach(i => { i.onclick = () => lightbox(i.src); i.onkeydown = e => e.key === 'Enter' && lightbox(i.src); }); const v = box.querySelector('video'), w = box.querySelector('#watch'); if (w && v) w.onclick = e => { e.preventDefault(); v.scrollIntoView({ behavior: 'smooth', block: 'center' }); v.play(); }; track('project.view', { projectId: box.dataset.ready, target: document.querySelector('#detail h1')?.textContent }); } else load();
 addEventListener('langchange', load);

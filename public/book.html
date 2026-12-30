@@ -38,7 +38,7 @@
     <form class="form" id="bf" hidden novalidate toolname="book_discovery_call" tooldescription="Request a free discovery call with Abhi Developers at the time slot the person picked on this page. A slot must be chosen in the calendar first. The team confirms by email with a calendar invite.">
       <p class="book-chosen" id="chosen"></p>
       <div class="row"><label><span>Name</span><input name="name" required autocomplete="name" toolparamdescription="Full name of the person booking the call"></label><label><span>Company <small>(optional)</small></span><input name="company" autocomplete="organization" toolparamdescription="Optional company or organisation name"></label></div>
-      <div class="row"><label><span>Email</span><input name="email" type="email" required autocomplete="email" toolparamdescription="Email address for the meeting invite"></label><label><span>Phone / WhatsApp</span><input name="phone" type="tel" autocomplete="tel" toolparamdescription="Optional phone or WhatsApp number with country code"></label></div>
+      <div class="row"><label><span>Email</span><input name="email" type="email" required autocomplete="email" toolparamdescription="Email address for the meeting invite"></label><label><span>Phone / WhatsApp <small>(with country code)</small></span><input name="phone" type="tel" required autocomplete="tel" placeholder="+91 93927 47366" toolparamdescription="Phone or WhatsApp number with country code"></label></div>
       <label><span>What would you like to discuss?</span><input name="purpose" maxlength="120" toolparamdescription="Short topic for the call, for example: new website for my clinic" placeholder="New website for my clinic"></label>
       <label><span>Anything we should read first? <small>(optional)</small></span><textarea name="notes" rows="3" maxlength="1000" toolparamdescription="Optional background the team should read before the call"></textarea></label>
       <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" toolparamdescription="Spam check: always leave this empty"></label>
@@ -47,6 +47,16 @@
       <div class="form-foot step-nav"><button class="btn" type="button" id="bback">Other time</button><button class="btn btn-ink" type="submit">Request this time</button></div>
     </form>
     <div id="bdone" hidden></div>
+    <form class="form" id="cbf" hidden novalidate toolname="request_call_back" tooldescription="Ask Abhi Developers to phone the person back. Needs name, email and phone number with country code.">
+      <h2 class="no-split book-h">Ask us to call you</h2>
+      <p class="muted">Leave your number and a good time. We get your request straight away and call you back, usually the same working day.</p>
+      <div class="row"><label><span>Name</span><input name="name" required autocomplete="name"></label><label><span>Email</span><input name="email" type="email" required autocomplete="email"></label></div>
+      <div class="row"><label><span>Phone / WhatsApp <small>(with country code)</small></span><input name="phone" type="tel" required autocomplete="tel" placeholder="+91 93927 47366"></label><label><span>Best time to call</span><input name="preferredTime" placeholder="Today 4-6 pm IST"></label></div>
+      <label><span>What is it about?</span><textarea name="message" rows="3" maxlength="1000" placeholder="New website for my clinic"></textarea></label>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="form-error" aria-live="polite"></p>
+      <div class="form-foot"><button class="btn btn-ink" type="submit">Request a call</button></div>
+    </form>
   </div>
   <aside class="start-aside">
     <h2 class="no-split">How it works</h2>
@@ -64,7 +74,11 @@ const fmtFull = iso => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/K
 const token = new URLSearchParams(location.search).get('m'); let slots = [], pick = null, mode = 'new';
 async function load() {
   const d = await api('/api/meetings/slots'); slots = d.slots;
-  if (!d.published || !slots.length) { $('#picker').innerHTML = '<h2 class="no-split book-h">No open times right now</h2><p>The calendar is not open for bookings at the moment. Message us on WhatsApp or use <a href="/start">Get a quote</a> and we will suggest a time.</p>'; return; }
+  if (!d.published || !slots.length) { $('#picker').hidden = true; $('#cbf').hidden = false; // no calendar slots: a simple call-back request instead
+    $('.start-head .lede').textContent = 'A short call about your project. Leave your number and a good time, and we call you back.';
+    $('.start-aside ol').innerHTML = '<li><b>Leave your number</b><span>Name, email, phone and a good time.</span></li><li><b>We get it at once</b><span>Your request reaches the team straight away, with a confirmation email to you.</span></li><li><b>We call you</b><span>Usually the same working day.</span></li>'; return; } // no calendar slots: a simple call-back request instead
+  $('#picker').insertAdjacentHTML('beforeend', '<p class="muted" style="margin-top:1rem">None of these times work? <button class="btn btn-sm" type="button" id="cb-open">Ask us to call you instead</button></p>');
+  $('#cb-open').onclick = () => { $('#picker').hidden = true; $('#cbf').hidden = false; $('#cbf').name.focus(); };
   const days = [...new Set(slots.map(s => s.day))];
   $('#days').innerHTML = days.map((d, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-d="${d}">${fmtDay(d)}<small>${slots.filter(s => s.day === d).length} free</small></button>`).join('');
   const show = d => { $('#days').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.d === d)); $('#times').innerHTML = slots.filter(s => s.day === d).map(s => `<button type="button" data-s="${s.start}">${s.local}</button>`).join(''); };
@@ -93,7 +107,14 @@ $('#bf').addEventListener('submit', async e => { e.preventDefault(); const f = e
     history.replaceState(null, '', r.manage); f.hidden = true; $('#bdone').hidden = false;
     $('#bdone').innerHTML = `<h2 class="no-split book-h">Requested</h2><p class="book-chosen">${fmtFull(r.start)}</p><p>The team will confirm shortly. Keep this page's address to move or cancel the call.</p><a class="btn" href="/api/meetings/manage/${encodeURIComponent(r.manage.split('m=')[1])}/ics">Add to calendar</a>`;
   } catch (ex) { err.textContent = ex.message; if (/no longer/.test(ex.message)) { setTimeout(() => { f.hidden = true; $('#picker').hidden = false; load(); }, 1500); } } });
-try { const n = localStorage.getItem('ad.visitorName'); if (n) $('#bf').name.value = n; } catch {}
+$('#cbf').addEventListener('submit', async e => { e.preventDefault(); const f = e.target, err = f.querySelector('.form-error'); err.textContent = '';
+  if (f.website.value) return;
+  if (!f.name.value.trim() || !f.email.value.trim() || !f.phone.value.trim()) { err.textContent = 'Please fill in your name, email and phone number.'; return; }
+  const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+  try { await api('/api/contact', { method: 'POST', body: { ...Object.fromEntries(new FormData(f)), kind: 'call' } });
+    f.hidden = true; $('#bdone').hidden = false; $('#bdone').innerHTML = `<h2 class="no-split book-h">Thanks, we got it</h2><p>We will call you on <b>${esc(f.phone.value)}</b>${f.preferredTime.value ? ' around ' + esc(f.preferredTime.value) : ''}. A confirmation is on its way to ${esc(f.email.value)}.</p>`; }
+  catch (ex) { err.textContent = ex.message; } finally { btn.disabled = false; } });
+try { const n = localStorage.getItem('ad.visitorName'); if (n) { $('#bf').name.value = n; $('#cbf').name.value = n; } } catch {}
 if (token) manage(); else load();
 await boot({ gate: false });
 </script>

@@ -9,7 +9,7 @@ const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').repl
 
 export async function siteSection(ctx) {
   let tab = sessionStorage.getItem('ad.siteTab') || 'team';
-  ctx.actions.innerHTML = `<a class="btn btn-sm" href="/about.html" target="_blank" rel="noopener">View About page ↗</a>`;
+  ctx.actions.innerHTML = `<a class="btn btn-sm" href="/about" target="_blank" rel="noopener">View About page ↗</a>`;
   const [site] = await Promise.all([api('/api/admin/site'), loadAllLangs()]); // the text editor needs every language
   ctx.view.innerHTML = `<div class="tabs" role="tablist">${[['team', 'Team'], ['contact', 'Contact details'], ['text', 'Website text']].map(([k, l]) => `<button role="tab" class="tab ${k === tab ? 'on' : ''}" data-tab="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</div><div id="site-body"></div>`;
   const body = ctx.view.querySelector('#site-body');

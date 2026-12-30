@@ -10,7 +10,7 @@ export function projectEditor(p, onSaved) {
   const d = drawer(p.id ? 'Edit project' : 'New project', `<form class="form" id="pf">
     <label>Title<input name="title" required value="${esc(p.title || '')}"></label>
     <div class="row"><label>Section<select name="category"><option value="personal" ${p.category === 'personal' ? 'selected' : ''}>Personal project</option><option value="client" ${p.category === 'client' ? 'selected' : ''}>Client project</option></select></label>
-      <label>Client name (client projects)<input name="client" value="${esc(p.client || '')}"></label></div>
+      <label>Client (client projects)<input name="client" list="client-dl" value="${esc(p.client || '')}" placeholder="Pick a client account or type a company name"><datalist id="client-dl"></datalist></label></div>
     <label>Short summary (cards)<textarea name="summary" style="min-height:80px">${esc(p.summary || '')}</textarea></label>
     <label>Full description<textarea name="body">${esc(p.body || '')}</textarea></label>
     <label>Demo video (upload or paste a URL)<div class="upload-row"><input type="text" name="video" value="${esc(p.video || '')}" placeholder="/uploads/demo.mp4 or https://…"><label class="btn btn-sm">Upload<input type="file" accept="video/*" data-up="video" hidden></label></div></label>
@@ -22,9 +22,11 @@ export function projectEditor(p, onSaved) {
     <div class="row"><label>Year<input type="number" name="year" value="${esc(p.year || new Date().getFullYear())}"></label><label>Order (lower shows first)<input type="number" name="order" value="${esc(p.order || 10)}"></label></div>
     <div class="checks"><label class="switch"><input type="checkbox" name="published" ${p.published !== false ? 'checked' : ''}> Published on the website</label><label class="switch"><input type="checkbox" name="featured" ${p.featured ? 'checked' : ''}> Featured on the home page</label></div>
     <p class="form-error" aria-live="polite"></p>
-    <div class="row-actions"><button class="btn btn-ink">${p.id ? 'Save changes' : 'Publish project'}</button>${p.id ? `<a class="btn" href="/project.html?id=${encodeURIComponent(p.id)}" target="_blank">View on site</a><button type="button" class="btn" id="del" style="--b:var(--hazard);color:var(--hazard)">Delete</button>` : ''}</div>
+    <div class="row-actions"><button class="btn btn-ink">${p.id ? 'Save changes' : 'Publish project'}</button>${p.id ? `<a class="btn" href="/project?id=${encodeURIComponent(p.id)}" target="_blank">View on site</a><button type="button" class="btn" id="del" style="--b:var(--hazard);color:var(--hazard)">Delete</button>` : ''}</div>
   </form>`);
   const f = d.el.querySelector('#pf'); let images = [...(p.images || [])];
+  api('/api/admin/users').then(us => { const dl = d.el.querySelector('#client-dl'); if (dl) dl.innerHTML = us.filter(u => u.role === 'client').map(u => `<option value="${esc(u.company || u.name)}">${esc(u.name)}${u.company ? ' · ' + esc(u.company) : ''}</option>`).join(''); }).catch(() => {});
+  f.category.onchange = () => { f.client.closest('label').style.opacity = f.category.value === 'client' ? 1 : .5; }; f.category.onchange();
   const drawThumbs = () => { d.el.querySelector('#thumbs').innerHTML = images.map((s, i) => `<figure><img src="${esc(s)}" alt=""><button type="button" data-rm="${i}" aria-label="Remove image">✕</button></figure>`).join('');
     d.el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { images.splice(+b.dataset.rm, 1); drawThumbs(); }); };
   drawThumbs();
@@ -72,7 +74,14 @@ const sections = [
         <div class="panel"><h2>Live activity <small>updates in real time</small></h2><div class="feed" id="feed"></div></div></div>
       <div class="grid-2e"><div class="panel"><h2>Project clicks and views</h2>${barChart(s.projectClicks.sort((a, b) => (b.clicks + b.views) - (a.clicks + a.views)).slice(0, 8).map(p => ({ label: p.title, value: p.clicks + p.views })))}</div>
         <div class="panel"><h2>Why visitors came</h2>${donut(s.purposes)}</div></div>
-      <div class="grid-2e"><div class="panel"><h2>Inquiries by sector</h2>${donut(s.services)}</div><div class="panel"><h2>Client projects by status</h2>${donut(s.orderStatus)}</div></div>`;
+      <div class="grid-2e"><div class="panel"><h2>Inquiries by sector</h2>${donut(s.services)}</div><div class="panel"><h2>Client projects by status</h2>${donut(s.orderStatus)}</div></div>
+      <div class="panel" id="sum"><h2>Last 24 hours <small>also emailed to you every evening (about 9 pm India time)</small></h2><div class="spinner"></div></div>`;
+    api('/api/admin/summary').then(d => { const c = d.counts, box = ctx.view.querySelector('#sum'); if (!box) return;
+      box.innerHTML = `<h2>Last 24 hours <small>${d.mailReady ? 'emailed to you every evening (about 9 pm India time) at ' + esc(d.sendsTo) : 'email is not set up yet, see Integrations'}</small></h2>
+        <div class="kpis"><div class="kpi hot"><b>${c.clients}</b><span>New clients</span></div><div class="kpi"><b>${c.leads}</b><span>New leads</span></div><div class="kpi"><b>${c.meetings}</b><span>Calls booked</span></div><div class="kpi"><b>${c.staff}</b><span>Employee sign-ups</span></div><div class="kpi"><b>${c.applications}</b><span>Job applications</span></div></div>
+        <details><summary>Show the full summary</summary><pre style="white-space:pre-wrap;font:inherit">${esc(d.text)}</pre></details>
+        <div class="row-actions" style="margin-top:.6rem"><button class="btn btn-sm" id="sum-send" ${d.mailReady ? '' : 'disabled'}>Email me this summary now</button></div>`;
+      box.querySelector('#sum-send').onclick = async () => { try { await api('/api/admin/summary/send', { method: 'POST' }); toast('Summary sent to your email'); } catch (e) { toast(e.message); } }; }).catch(() => {});
     const feed = ctx.view.querySelector('#feed');
     const line = e => `<div><time>${new Date(e.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time><span><b>${esc(e.type)}</b> ${esc(e.actor ? e.actor.name : (e.meta.name || 'Guest'))} ${esc(e.meta.target || e.meta.title || e.meta.page || '')}</span></div>`;
     feed.innerHTML = (await api('/api/admin/logs?limit=40')).map(line).join('');
@@ -135,7 +144,7 @@ const sections = [
       const d = drawer(u ? 'Edit ' + u.name : 'Add employee', `<form class="form" id="uf">
         <div class="row"><label>Name<input name="name" required value="${esc(u?.name || '')}"></label><label>Email<input name="email" type="email" required value="${esc(u?.email || '')}" ${u ? 'disabled' : ''}></label></div>
         <div class="row"><label>Job title<input name="title" value="${esc(u?.title || '')}" placeholder="UI/UX designer"></label>${u ? '' : `<label>Role<select name="role"><option value="employee">Employee</option><option value="admin">Admin</option></select></label>`}</div>
-        <label>${u ? 'Reset password (leave empty to keep)' : 'Password (leave empty to generate one)'}<input name="password" type="text" minlength="8" autocomplete="new-password"></label>
+        <label>${u ? 'Reset password (leave empty to keep)' : 'Password (leave empty to generate one)'}<input name="password" type="text" minlength="12" autocomplete="new-password" placeholder="12+ characters: A-Z, a-z, 0-9 and a symbol"></label>
         ${permBox(u ? u.permissions : STARTER)}
         ${u ? '' : `<label class="switch"><input type="checkbox" name="team" checked> Also show on the About page</label><label>About page group<input name="group" list="grp" value="Developers"></label>${groupOpts}`}
         ${u && u.id !== ctx.me.id ? `<label class="switch"><input type="checkbox" name="active" ${u.active ? 'checked' : ''}> Account active</label>` : ''}
@@ -160,7 +169,7 @@ const sections = [
       const d = drawer(u ? 'Edit ' + u.name : 'Add client', `<form class="form" id="cf">
         <div class="row"><label>Name<input name="name" required value="${esc(u?.name || '')}"></label><label>Email<input name="email" type="email" required value="${esc(u?.email || '')}" ${u ? 'disabled' : ''}></label></div>
         <div class="row"><label>Company<input name="company" value="${esc(u?.company || '')}"></label><label>Phone<input name="phone" type="tel" value="${esc(u?.phone || '')}"></label></div>
-        <label>${u ? 'Reset password (leave empty to keep)' : 'Password (leave empty to generate one)'}<input name="password" type="text" minlength="8" autocomplete="new-password"></label>
+        <label>${u ? 'Reset password (leave empty to keep)' : 'Password (leave empty to generate one)'}<input name="password" type="text" minlength="12" autocomplete="new-password" placeholder="12+ characters: A-Z, a-z, 0-9 and a symbol"></label>
         <p class="form-note">The client signs in at ${esc(location.origin)}/login.html and lands in the client portal, where they can request projects, chat and book calls.</p>
         <p class="form-error" aria-live="polite"></p><button class="btn btn-ink">${u ? 'Save' : 'Create client account'}</button></form>`);
       d.el.querySelector('#cf').onsubmit = async e => {
@@ -244,6 +253,15 @@ const sections = [
   { id: 'settings', label: 'Account', icon: '⚙', render: settingsSection },
 ];
 
+// Menu order and groups: the everyday work first, the rest folded under headings.
+const GROUPS = { overview: 'Main', inquiries: 'Main', orders: 'Main', messages: 'Main', meetings: 'Main', team: 'Main',
+  projects: 'Website', site: 'Website', careers: 'Website',
+  agency: 'AI tools', conversations: 'AI tools', requirements: 'AI tools', proposals: 'AI tools', followups: 'AI tools', discovery: 'AI tools', agent: 'AI tools', insights: 'AI tools',
+  visitors: 'Records', logs: 'Records', pricing: 'Settings', ai: 'Settings', integrations: 'Settings', settings: 'Settings' };
+const ORDER = Object.keys(GROUPS);
+sections.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)).forEach(s => { s.group = GROUPS[s.id]; });
+sections.find(s => s.id === 'inquiries').label = 'Leads & calls';
+
 export async function settingsSection(ctx) {
   const sec = await api('/api/me/security');
   const fmt = d => d ? new Date(d).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
@@ -251,8 +269,8 @@ export async function settingsSection(ctx) {
   ctx.view.innerHTML = `<div class="grid-2e">
     <div class="panel"><h2>Change password</h2>${sec.mustChangePw ? '<p class="warn-note">You are using a temporary or starter password. Choose your own now.</p>' : ''}
       <form class="form" id="pw"><label>Current password<input type="password" name="current" required autocomplete="current-password"></label>
-      <label>New password<input type="password" name="next" required minlength="8" autocomplete="new-password"></label>
-      <p class="form-note">At least 8 characters with a letter and a number. Your other devices are signed out when you change it.</p>
+      <label>New password<span class="pw-wrap"><input type="password" name="next" required minlength="12" autocomplete="new-password"><button type="button" class="pw-eye" aria-label="Show password">Show</button></span></label>
+      <p class="form-note">At least 12 characters with an upper-case letter, a lower-case letter, a number and a symbol. Your other devices are signed out when you change it.</p>
       <p class="form-error" aria-live="polite"></p><button class="btn btn-ink">Update password</button></form></div>
     <div class="panel"><h2>Two-step sign-in ${sec.mfa ? '<span class="status active">on</span>' : '<span class="status disabled">off</span>'}</h2>
       <div id="mfa-box">${sec.mfa
@@ -268,6 +286,7 @@ export async function settingsSection(ctx) {
       ${sec.sessions.length > 1 ? '<button class="btn btn-sm" id="out-others">Sign out other devices</button>' : '<p class="muted">Only this device is signed in.</p>'}</div>
   </div>`;
   const $ = q => ctx.view.querySelector(q);
+  ctx.view.querySelectorAll('.pw-eye').forEach(b => b.onclick = () => { const i = b.previousElementSibling, show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; });
   $('#pw').onsubmit = async e => { e.preventDefault(); try { await api('/api/auth/password', { method: 'POST', body: Object.fromEntries(new FormData(e.target)) }); toast('Password updated. Other devices were signed out.'); if (sec.mustChangePw) location.reload(); else settingsSection(ctx); } catch (ex) { e.target.querySelector('.form-error').textContent = ex.message; } };
   const showCodes = codes => { const d = drawer('Your recovery codes', `<p>Each code works once if you lose your phone. Save them now: they will not be shown again.</p><ul class="rec-codes">${codes.map(c => `<li><code>${esc(c)}</code></li>`).join('')}</ul>
       <div class="row-actions"><button class="btn btn-sm" id="rc-copy">Copy</button><button class="btn btn-sm" id="rc-dl">Download</button><button class="btn btn-ink btn-sm" id="rc-done">I saved them</button></div>`);
@@ -294,9 +313,6 @@ if (document.body.dataset.portal === 'admin') {
   if (ctx) {
     window.__portalGo = ctx.go;
     // automation: tell the admin the moment someone asks for a team account
-    const badge = n => { const c = document.querySelector('[data-count="team"]'); if (c) { c.textContent = n; c.hidden = !n; } };
-    const count = async () => badge((await api('/api/admin/users')).filter(u => u.pending).length);
-    count().catch(() => {});
-    ctx.stream.on(d => { if (d.kind === 'users.pending') { toast(`${d.name} asked for an employee account. Open People to approve.`, 6000); count().catch(() => {}); } });
+    ctx.stream.on(d => { if (d.kind === 'users.pending') ctx.notify && ctx.notify('New employee sign-up', `${d.name} (${d.email}) is waiting for approval`, 'team'); });
   }
 }

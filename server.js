@@ -625,23 +625,24 @@ async function renderHtml(file, base) { // version numbers on scripts, styles an
 // private pages and errors always get a fresh nonce and are never shared.
 const EDGE_SECRET = crypto.randomBytes(32), EDGE_SECONDS = 120;
 const edgeNonce = () => crypto.createHmac('sha256', EDGE_SECRET).update(String(Math.floor(Date.now() / (EDGE_SECONDS * 1000)))).digest('base64').slice(0, 22);
-function sendPage(req, res, buf, headers, embed = false, status = 200) {
+const brAsync = require('util').promisify(zlib.brotliCompress), gzAsync = require('util').promisify(zlib.gzip);
+async function sendPage(req, res, buf, headers, embed = false, status = 200) {
   const shared = status === 200 && res._edgeCache === true && req.method !== 'POST';
   const nonce = shared ? edgeNonce() : crypto.randomBytes(16).toString('base64');
   const out = Buffer.from(buf.toString().split('__CSP_NONCE__').join(nonce));
   res.setHeader('Content-Security-Policy', csp(embed, nonce));
   const h = { ...headers, 'Cache-Control': shared ? `public, max-age=0, s-maxage=${EDGE_SECONDS}, stale-while-revalidate=600` : 'no-cache' }; delete h.ETag;
   const ae = req.headers['accept-encoding'] || '', enc = out.length < 1024 ? null : /\bbr\b/.test(ae) ? 'br' : /gzip/.test(ae) ? 'gzip' : null;
-  const body = !enc ? out : enc === 'br' ? zlib.brotliCompressSync(out, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: out.length } }) : zlib.gzipSync(out, { level: 6 });
+  const body = !enc ? out : enc === 'br' ? await brAsync(out, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: out.length } }) : await gzAsync(out, { level: 6 });
   res.writeHead(status, { ...h, ...(enc ? { 'Content-Encoding': enc } : {}), Vary: 'Accept-Encoding', 'Content-Length': body.length });
   res.end(req.method === 'HEAD' ? undefined : body);
 }
-function sendCompressed(req, res, key, buf, headers) {
+async function sendCompressed(req, res, key, buf, headers) {
   const ae = req.headers['accept-encoding'] || '', enc = /\bbr\b/.test(ae) ? 'br' : /gzip/.test(ae) ? 'gzip' : null;
   if (!enc || buf.length < 1024) { res.writeHead(200, { ...headers, 'Content-Length': buf.length }); return res.end(req.method === 'HEAD' ? undefined : buf); }
   const ck = key + '|' + enc; let z = ZC.get(ck);
   if (!z || z.etag !== headers.ETag) {
-    z = { etag: headers.ETag, buf: enc === 'br' ? zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: buf.length } }) : zlib.gzipSync(buf, { level: 9 }) };
+    z = { etag: headers.ETag, buf: enc === 'br' ? await brAsync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: buf.length } }) : await gzAsync(buf, { level: 9 }) }; // on the thread pool: other requests keep flowing
     ZC.set(ck, z);
   }
   res.writeHead(200, { ...headers, 'Content-Encoding': enc, Vary: 'Accept-Encoding', 'Content-Length': z.buf.length });
@@ -654,14 +655,30 @@ const MINI = new Map(); // file -> { mt, buf }
 function minCss(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/;}/g, '}').trim();
 }
+// Terser runs on a worker thread (lib/min-worker.js) and its output is kept on disk in the data folder, so a restart
+// or redeploy does not minify everything again and requests are never held up while scripts are being minified.
+const MIN_CACHE = path.join(DATA, 'cache', 'min'); try { fs.mkdirSync(MIN_CACHE, { recursive: true }); } catch { /* best effort */ }
+let MIN_W = null, MIN_ID = 0; const MIN_Q = new Map();
+function terserAsync(src, module) {
+  if (!MIN_W) {
+    const { Worker } = require('worker_threads');
+    MIN_W = new Worker(path.join(ROOT, 'lib', 'min-worker.js')); MIN_W.unref();
+    MIN_W.on('message', m => { const p = MIN_Q.get(m.id); if (!p) return; MIN_Q.delete(m.id); m.err ? p.reject(new Error(m.err)) : p.resolve(m.code); });
+    MIN_W.on('error', e => { for (const p of MIN_Q.values()) p.reject(e); MIN_Q.clear(); MIN_W = null; });
+  }
+  return new Promise((resolve, reject) => { const id = ++MIN_ID; MIN_Q.set(id, { resolve, reject }); MIN_W.postMessage({ id, src, module }); });
+}
 async function minified(file, mt) {
   const hit = MINI.get(file); if (hit && hit.mt === mt) return hit.buf;
   const src = await fsp.readFile(file, 'utf8'); let out = src;
   try {
     if (file.endsWith('.css')) out = minCss(src);
     else if (TERSER && file.endsWith('.js')) {
-      const r = await TERSER.minify(src, { module: /^\s*(import|export)\b/m.test(src), ecma: 2020, compress: { passes: 2 }, mangle: true, format: { comments: false } });
-      if (r && r.code) out = r.code;
+      const disk = path.join(MIN_CACHE, md5(src) + '.js');
+      try { out = await fsp.readFile(disk, 'utf8'); } catch {
+        const code = await terserAsync(src, /^\s*(import|export)\b/m.test(src));
+        if (code) { out = code; fsp.writeFile(disk, code).catch(() => {}); }
+      }
     }
   } catch (e) { console.warn('[minify] kept original', path.basename(file), e.message); out = src; }
   const buf = Buffer.from(out); MINI.set(file, { mt, buf }); return buf;

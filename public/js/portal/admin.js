@@ -271,7 +271,7 @@ const HELP = {
   site: 'Text, team cards and contact details on the public website.',
   careers: 'Job openings on the Careers page and the applications sent to them.',
   proposals: 'Price proposals for a lead. Made from "Requirements & estimates". When you send one, two follow-up reminders are added (3 and 7 days later).',
-  followups: 'Reminders to contact a lead again. Added by themselves when you send a proposal (after 3 and 7 days) and when a new lead waits more than a day with no reply. You can also add one with "New reminder". When one is due you get a pop-up.',
+  followups: 'Reminders to contact a lead again. Added by themselves when you send a proposal (after 3 and 7 days) and when a new lead waits more than a day with no reply, or by you with "New reminder". With automatic emails on, the lead is emailed by itself when one is due.',
   requirements: 'What a lead wants built and a price range. Made from a chatbot conversation, or from a lead with "Requirements".',
   conversations: 'Every chat a visitor had with the website chatbot.',
   agency: 'Summary of the chatbot, requirements and proposals.',

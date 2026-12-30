@@ -149,10 +149,12 @@ function sendDialog(p, ctx, parent) {
 }
 
 export async function followupsSection(ctx) {
-  const [list, leads] = await Promise.all([api('/api/agency/followups'), api('/api/admin/leads')]);
+  const [list, leads, fs] = await Promise.all([api('/api/agency/followups'), api('/api/admin/leads'), api('/api/agency/followups/settings').catch(() => ({ autoEmail: false, emailReady: false }))]);
   ctx.actions.innerHTML = `<button class="btn btn-sm" id="nf">New reminder</button>`;
+  const autoBox = `<div class="panel"><label class="consent"><input type="checkbox" id="fa" ${fs.autoEmail ? 'checked' : ''} ${fs.emailReady ? '' : 'disabled'}> <b>Send follow-up emails automatically</b></label>
+    <p class="form-note">${fs.emailReady ? 'When a reminder is due, the lead gets a short, polite email by itself: new leads with no reply after a day are asked if they want a call; proposal leads get a check-in after 3 and 7 days. It is skipped if the lead has already moved on (you contacted them, they replied, won or lost), and a lead never gets more than one every 2 days. You get a pop-up for each one. If it is off, you get a pop-up and an email reminding you to follow up yourself.' : 'Email is not set up yet, so follow-ups are reminders only.'}</p></div>`;
   const due = f => Date.parse(f.dueAt) <= Date.now();
-  ctx.view.innerHTML = `<div class="panel"><div class="table-wrap"><table class="data"><thead><tr><th>Due</th><th>Lead</th><th>Reason</th><th>Draft</th><th>Status</th><th></th></tr></thead><tbody>
+  ctx.view.innerHTML = autoBox + `<div class="panel"><div class="table-wrap"><table class="data"><thead><tr><th>Due</th><th>Lead</th><th>Reason</th><th>Draft</th><th>Status</th><th></th></tr></thead><tbody>
     ${list.map(f => `<tr class="${f.status === 'pending' && due(f) ? 'due' : ''}"><td>${fmtTime(f.dueAt)}${f.status === 'pending' && due(f) ? '<br><b class="hot-t">due</b>' : ''}</td><td>${f.lead ? `<b>${esc(f.lead.name)}</b><br><span class="muted">${esc(STAGE[f.lead.status] || f.lead.status)}</span>` : '—'}</td><td>${esc(f.reason.replace('_', ' '))}</td>
       <td style="max-width:300px">${f.draft ? esc(f.draft.text.slice(0, 140)) + '… ' + SRC(f.draft.source) : '<span class="muted">No draft yet</span>'}</td><td>${PILL(f.status)}</td>
       <td class="row-actions"><button class="btn btn-xs" data-f="${f.id}">Open</button></td></tr>`).join('') || '<tr><td colspan="6">No follow-ups. They are created when you send a proposal and when a new lead waits more than a day.</td></tr>'}</tbody></table></div></div>`;
@@ -160,7 +162,7 @@ export async function followupsSection(ctx) {
     const d = drawer('Follow-up: ' + (f.lead ? f.lead.name : ''), `<p>${PILL(f.status)} due ${fmtTime(f.dueAt)} · ${f.lead ? esc(f.lead.email || '') + ' ' + esc(f.lead.phone || '') : ''}</p><div id="dr">${f.draft ? SRC(f.draft.source) : ''}</div>
       <textarea id="ft" rows="9" style="width:100%" placeholder="Click Write draft">${esc(f.draft ? f.draft.text : '')}</textarea>
       <div class="row-actions"><button class="btn btn-sm" id="wd">${f.draft ? 'Rewrite draft' : 'Write draft'}</button><button class="btn btn-sm" id="sv">Save</button>${f.lead && f.lead.email ? '<a class="btn btn-sm" id="ml">Open email</a>' : ''}${f.lead && f.lead.phone ? '<a class="btn btn-sm" id="wa" target="_blank" rel="noopener">WhatsApp</a>' : ''}<button class="btn btn-sm" id="em">Send by email</button><button class="btn btn-ink btn-sm" id="dn">Mark done</button><button class="btn btn-sm" id="sz">Snooze 3 days</button></div>
-      <p class="form-note">Nothing is sent unless you click Send by email (needs SMTP) or send it yourself.</p>`);
+      <p class="form-note">If automatic follow-ups are on, this is emailed by itself when it is due (if you wrote or edited a draft, your text is used). Otherwise nothing is sent unless you click Send by email.</p>`);
     const ta = d.el.querySelector('#ft'), put = body => api('/api/agency/followups/' + f.id, { method: 'PUT', body });
     const links = () => { const ml = d.el.querySelector('#ml'), wa = d.el.querySelector('#wa'); if (ml) ml.href = `mailto:${f.lead.email}?subject=${encodeURIComponent('Following up')}&body=${encodeURIComponent(ta.value)}`; if (wa) wa.href = `https://wa.me/${f.lead.phone.replace(/\D/g, '')}?text=${encodeURIComponent(ta.value)}`; };
     ta.oninput = links; links();
@@ -169,6 +171,7 @@ export async function followupsSection(ctx) {
     d.el.querySelector('#em').onclick = async () => { try { await put({ text: ta.value }); await put({ send: 'email' }); toast('Sent'); d.close(); ctx.refresh(); } catch (x) { toast(x.message); } };
     d.el.querySelector('#dn').onclick = async () => { await put({ text: ta.value || undefined, status: 'done' }); d.close(); ctx.refresh(); };
     d.el.querySelector('#sz').onclick = async () => { await put({ snoozeDays: 3 }); d.close(); ctx.refresh(); }; });
+  document.getElementById('fa').onchange = async e => { await api('/api/agency/followups/settings', { method: 'PUT', body: { autoEmail: e.target.checked } }); toast(e.target.checked ? 'Automatic follow-up emails on' : 'Automatic follow-up emails off'); };
   document.getElementById('nf').onclick = () => { const d = drawer('New follow-up', `<form class="form" id="nff"><label>Lead<select name="leadId">${leads.leads.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select></label><label>Due<input type="datetime-local" name="dueAt" required></label><label>Reason<select name="reason"><option value="general">General</option><option value="no_reply">No reply</option><option value="proposal">Proposal</option></select></label><button class="btn btn-ink">Add</button></form>`);
     d.el.querySelector('#nff').onsubmit = async e => { e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target)); fd.dueAt = new Date(fd.dueAt).toISOString(); await api('/api/agency/followups', { method: 'POST', body: fd }); d.close(); ctx.refresh(); }; };
 }

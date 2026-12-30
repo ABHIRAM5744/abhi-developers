@@ -1102,7 +1102,7 @@ function saveLead(input, req, actor = null) {
     if (input.budget) same.budget = input.budget; if (input.timeline) same.timeline = input.timeline;
     if (sector && !same.sector) same.sector = sector;
     if (input.kind === 'call') same.kind = 'call';
-    same.touches = (same.touches || 1) + 1; same.updatedAt = now(); (same.sources = same.sources || [same.source || 'contact']).includes(input.source) || same.sources.push(input.source);
+    same.touches = (same.touches || 1) + 1; same.updatedAt = now(); same.lastContactAt = now(); (same.sources = same.sources || [same.source || 'contact']).includes(input.source) || same.sources.push(input.source);
     same.lead = LEADS.analyzeLead(same, v); save();
     logEvent('lead.merged', { inquiryId: same.id, name: same.name, score: same.lead.score, grade: same.lead.grade, source: input.source }, actor, req);
     broadcast({ kind: 'lead', id: same.id, grade: same.lead.grade }, u => u.role === 'admin' || (u.id === same.assignedTo));

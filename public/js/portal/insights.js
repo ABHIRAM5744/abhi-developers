@@ -43,20 +43,23 @@ export async function leadsSection(ctx) {
     <div class="toolbar"><input type="search" id="lq" placeholder="Search name, email, message" aria-label="Search leads">
       <select id="lg" aria-label="Grade"><option value="">All grades</option><option>Hot</option><option>Warm</option><option>Cold</option></select>
       <select id="ls" aria-label="Sector"><option value="">All sectors</option>${Object.entries(names).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select>
-      <select id="lt" aria-label="Status"><option value="open">Open</option><option value="">All</option>${STATUSES.map(s => `<option value="${s}">${ST_LABEL[s]}</option>`).join('')}</select></div>
+      <select id="lo" aria-label="Sort"><option value="new">Newest first</option><option value="score">Best score first</option></select><select id="lt" aria-label="Status"><option value="open">Open</option><option value="">All</option>${STATUSES.map(s => `<option value="${s}">${ST_LABEL[s]}</option>`).join('')}</select></div>
     <div class="panel"><div class="table-wrap"><table class="data"><thead><tr><th>Score</th><th>Lead</th><th>Sector · budget · timeline</th><th>Likely value</th><th>Next step</th><th>Source</th><th>Status</th></tr></thead><tbody id="lb"></tbody></table></div></div>`;
   const draw = () => {
     const q = document.getElementById('lq').value.toLowerCase(), g = document.getElementById('lg').value, sc = document.getElementById('ls').value, st = document.getElementById('lt').value;
+    const so = document.getElementById('lo').value; try { localStorage.setItem('leads.sort', so); } catch { /* ignore */ }
+    const when = x => x.lastContactAt || x.createdAt;
     const rows = leads.filter(x => (!q || JSON.stringify([x.name, x.email, x.phone, x.company, x.message]).toLowerCase().includes(q)) && (!g || (x.lead && x.lead.grade === g)) && (!sc || x.sector === sc)
-      && (st === 'open' ? !['won', 'lost', 'closed'].includes(x.status) : !st || x.status === st));
+      && (st === 'open' ? !['won', 'lost', 'closed'].includes(x.status) : !st || x.status === st)).sort((a, b) => so === 'score' ? ((b.lead ? b.lead.score : 0) - (a.lead ? a.lead.score : 0)) || when(b).localeCompare(when(a)) : when(b).localeCompare(when(a)));
     document.getElementById('lb').innerHTML = rows.map(x => `<tr data-l="${x.id}" class="row-link" tabindex="0"><td>${GRADE(x.lead && x.lead.grade)}<br><b>${x.lead ? x.lead.score : '—'}</b></td>
-      <td><strong>${esc(x.name)}</strong>${x.company ? `<br>${esc(x.company)}` : ''}${x.email ? `<br><a href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : ''}${x.phone ? `<br><a href="tel:${esc(x.phone.replace(/\s/g, ''))}">${esc(x.phone)}</a>` : ''}${x.kind === 'call' && x.preferredTime ? `<br><span class="status open">Call: ${esc(x.preferredTime)}</span>` : ''}<br><span class="muted">${ago(x.createdAt)} ago</span></td>
+      <td><strong>${esc(x.name)}</strong>${x.status === 'new' && Date.now() - Date.parse(when(x)) < 864e5 ? ' <span class="status open">NEW</span>' : ''}${x.company ? `<br>${esc(x.company)}` : ''}${x.email ? `<br><a href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : ''}${x.phone ? `<br><a href="tel:${esc(x.phone.replace(/\s/g, ''))}">${esc(x.phone)}</a>` : ''}${x.kind === 'call' && x.preferredTime ? `<br><span class="status open">Call: ${esc(x.preferredTime)}</span>` : ''}<br><span class="muted">${ago(x.createdAt)} ago</span></td>
       <td>${esc(x.sectorName || '—')}<br><span class="muted">${esc(x.budget || '—')} · ${esc(x.timeline || '—')}</span></td>
       <td>${x.lead && x.lead.value ? esc(x.lead.value.label) : '—'}</td><td style="max-width:200px">${esc(x.lead ? x.lead.nextAction : '')}</td>
       <td>${esc(SRC[x.source] || x.source || x.kind)}${x.touches > 1 ? `<br><span class="muted">${x.touches}×</span>` : ''}</td><td><span class="status ${esc(x.status)}">${esc(ST_LABEL[x.status] || x.status)}</span></td></tr>`).join('') || '<tr><td colspan="7">No leads match.</td></tr>';
     document.querySelectorAll('[data-l]').forEach(r => { const open = () => leadDrawer(leads.find(x => x.id === r.dataset.l), team, isAdmin, ctx.refresh); r.onclick = e => { if (!e.target.closest("a")) open(); }; r.onkeydown = e => { if (e.key === 'Enter') open(); }; });
   };
-  ['lq', 'lg', 'ls', 'lt'].forEach(i => document.getElementById(i).addEventListener(i === 'lq' ? 'input' : 'change', draw)); draw();
+  try { const v = localStorage.getItem('leads.sort'); if (v) document.getElementById('lo').value = v; } catch { /* ignore */ }
+  ['lq', 'lg', 'ls', 'lt', 'lo'].forEach(i => document.getElementById(i).addEventListener(i === 'lq' ? 'input' : 'change', draw)); draw();
   if (isAdmin) document.getElementById('cap').onclick = () => captureDrawer();
   ctx.cleanup = ctx.stream.on(d => { if (d.kind === 'lead') { toast(`New ${d.grade || ''} lead${d.name ? ': ' + d.name : ''}`); ctx.refresh(); } });
 }

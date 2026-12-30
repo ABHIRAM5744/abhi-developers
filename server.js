@@ -499,6 +499,14 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 let EN_TEXT = null;
 const enText = k => { if (!EN_TEXT) { try { EN_TEXT = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'js', 'i18n.js'), 'utf8').match(/const T = \{ en: (\{[\s\S]*?\}) \};/)[1]); } catch { EN_TEXT = {}; } } return EN_TEXT[k] || ''; };
 const span = k => `<span data-i18n="${k}">${esc(enText(k))}</span>`;
+function trustMarkup(p) { // proof panel for client work: who the client is, what was delivered, where it stands (same as public/project.html)
+  const t = p.trust; if (p.category !== 'client' || !t) return '';
+  const facts = (t.facts || []).filter(f => Array.isArray(f) && f[0] && f[1]), done = (t.delivered || []).filter(Boolean);
+  if (!facts.length && !done.length) return '';
+  return `<section class="block trust-box" aria-labelledby="trust-h"><div class="trust-head"><span class="trust-seal" aria-hidden="true">✓</span><div><h2 id="trust-h">Verified client work</h2><p>A real project for a real company. The details below can be checked with the client and on the live site.</p></div></div>
+      ${facts.length ? `<dl class="trust-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+      ${done.length ? `<h3 class="h-sm">What we delivered</h3><ul class="trust-list">${done.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</section>`;
+}
 function projectMarkup(p) {
   const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? String(u) : '';
   const media = p.video ? `<div class="video-frame"><video controls preload="none" playsinline poster="${esc(thumbOf(p.poster))}" src="${esc(p.video)}" id="vid"></video></div>`
@@ -517,6 +525,7 @@ function projectMarkup(p) {
           </div>
           ${(p.stack || []).length ? `<h2 class="h-sm" data-i18n="proj.stack">${esc(enText('proj.stack'))}</h2><div class="chips">${p.stack.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>` : ''}
         </div></div>
+      ${trustMarkup(p)}
       ${p.body ? `<section class="block" style="padding-bottom:1rem"><p style="font-size:var(--step-1);max-width:70ch">${esc(p.body).replace(/\n/g, '<br>')}</p></section>` : ''}
       ${(p.images || []).length ? `<section class="block" style="padding-top:1rem"><h2 data-i18n="proj.gallery">${esc(enText('proj.gallery'))}</h2><div class="gallery">${p.images.map((x, i) => `<img src="${esc(x)}" alt="${esc(p.title)} — picture ${i + 1}" loading="lazy" tabindex="0">`).join('')}</div></section>` : ''}`;
 }
@@ -541,11 +550,17 @@ function projectCardHtml(p, i) { // same card as projectCard() in public/js/site
     <div class="project-body"><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>
       <div class="chips">${(p.tags || []).slice(0, 4).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></div></a>`;
 }
+const FOLDERS = [['client', 'Client projects', 'Work delivered for real companies, with proof you can check.'], ['personal', 'Personal projects', 'Products and experiments we built ourselves.']];
+function foldersHtml(list) { // the All view: one folder per kind, client work first
+  let i = 0; return FOLDERS.map(([k, name, note]) => { const items = list.filter(p => p.category === k); if (!items.length) return '';
+    return `<div class="pf-folder pf-folder-${k}"><span class="pf-folder-ico" aria-hidden="true"></span><div><h3>${name} <span class="pff-count">${items.length}</span></h3><p>${note}</p></div><a class="btn btn-sm" href="/projects.html?category=${k}">Open folder</a></div>` + items.map(p => projectCardHtml(p, i++)).join(''); }).join('');
+}
 function fillProjects(html, search) {
   const want = new URLSearchParams(search).get('category') || '', cat = ['personal', 'client'].includes(want) ? want : ''; // only real categories; anything else shows all
   const list = db.projects.filter(p => p.published && (!cat || p.category === cat)).sort((a, b) => (a.order || 99) - (b.order || 99) || b.createdAt.localeCompare(a.createdAt));
-  const inner = list.length ? list.map(projectCardHtml).join('') : `<p class="empty" data-i18n="projects.empty">${esc(enText('projects.empty'))}</p>`;
-  return html.replace('<div class="project-grid" id="grid" role="tabpanel"><div class="spinner"></div></div>', `<div class="project-grid" id="grid" role="tabpanel" data-ready="${esc(cat)}">${inner}</div>`);
+  const inner = !list.length ? '' : cat ? list.map(projectCardHtml).join('') : foldersHtml(list); if (list.length) return html.replace('<div class="project-grid" id="grid" role="tabpanel"><div class="spinner"></div></div>', `<div class="project-grid" id="grid" role="tabpanel" data-ready="${esc(cat)}">${inner}</div>`);
+  const inner0 = list.length ? list.map(projectCardHtml).join('') : `<p class="empty" data-i18n="projects.empty">${esc(enText('projects.empty'))}</p>`;
+  return html.replace('<div class="project-grid" id="grid" role="tabpanel"><div class="spinner"></div></div>', `<div class="project-grid" id="grid" role="tabpanel" data-ready="${esc(cat)}">${inner0}</div>`);
 }
 function fillProject(html, p, base) {
   const url = `${base}/project.html?id=${encodeURIComponent(p.id)}`, title = `${p.title} — Abhi Developers`, desc = String(p.summary || '').slice(0, 160);

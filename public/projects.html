@@ -43,7 +43,7 @@
 </div></section>
 </main>
 <script type="module">
-import { boot, api, projectCard, track } from '/js/site.js';
+import { boot, api, projectCard, projectFolders, track } from '/js/site.js';
 import { applyI18n } from '/js/i18n.js';
 import { deal } from '/js/a3.js';
 await boot();
@@ -53,7 +53,7 @@ async function load() {
   tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.cat === cat));
   grid.innerHTML = '<div class="spinner"></div>';
   try { const list = await api('/api/projects' + (cat ? '?category=' + cat : ''));
-    grid.innerHTML = list.length ? list.map(projectCard).join('') : '<p class="empty" data-i18n="projects.empty"></p>'; applyI18n(grid);
+    grid.innerHTML = list.length ? (cat ? list.map(projectCard).join('') : projectFolders(list)) : '<p class="empty" data-i18n="projects.empty"></p>'; applyI18n(grid);
   } catch { grid.innerHTML = '<p class="empty" data-i18n="toast.error"></p>'; applyI18n(grid); }
 }
 tabs.forEach(t => t.addEventListener('click', () => { cat = t.dataset.cat; history.replaceState(null, '', cat ? '?category=' + cat : location.pathname); track('click', { target: 'tab:' + (cat || 'all') }); load(); }));

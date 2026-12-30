@@ -204,3 +204,19 @@ export function projectCard(p, i = 9) { // the first cards load at once (they ar
     <div class="project-body"><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>
       <div class="chips">${(p.tags || []).slice(0, 4).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></div></a>`;
 }
+
+// Proof panel for client work (same markup as trustMarkup() in server.js)
+export function trustHtml(p) {
+  const tr = p.trust; if (p.category !== 'client' || !tr) return '';
+  const facts = (tr.facts || []).filter(f => Array.isArray(f) && f[0] && f[1]), done = (tr.delivered || []).filter(Boolean);
+  if (!facts.length && !done.length) return '';
+  return `<section class="block trust-box" aria-labelledby="trust-h"><div class="trust-head"><span class="trust-seal" aria-hidden="true">✓</span><div><h2 id="trust-h">Verified client work</h2><p>A real project for a real company. The details below can be checked with the client and on the live site.</p></div></div>
+      ${facts.length ? `<dl class="trust-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+      ${done.length ? `<h3 class="h-sm">What we delivered</h3><ul class="trust-list">${done.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</section>`;
+}
+// The All view of the projects page: one folder per kind, client work first (same as foldersHtml() in server.js)
+const FOLDERS = [['client', 'Client projects', 'Work delivered for real companies, with proof you can check.'], ['personal', 'Personal projects', 'Products and experiments we built ourselves.']];
+export function projectFolders(list) {
+  let i = 0; return FOLDERS.map(([k, name, note]) => { const items = list.filter(p => p.category === k); if (!items.length) return '';
+    return `<div class="pf-folder pf-folder-${k}"><span class="pf-folder-ico" aria-hidden="true"></span><div><h3>${name} <span class="pff-count">${items.length}</span></h3><p>${note}</p></div><a class="btn btn-sm" href="/projects.html?category=${k}">Open folder</a></div>` + items.map(p => projectCard(p, i++)).join(''); }).join('');
+}

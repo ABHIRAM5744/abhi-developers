@@ -264,7 +264,7 @@ const HELP = {
   inquiries: 'Everyone who contacted you: Contact form, Get a quote, Book a call, call-back requests and the website chatbot. Set a status, give a lead to an employee, add notes.',
   orders: 'Real client work. Created when a client asks for a project in their portal, or by you with "New project". Assign the client and employees here; they see it in their portal.',
   messages: 'Chats with clients and employees from their portals.',
-  meetings: 'Calls booked on the Book a call page. Set your free hours here; confirm a call and the person gets the time.',
+  meetings: 'Calls booked on the Book a call page, with the time and the person\'s details. With AI calls on, the AI phones them at the booked time and emails you a report.',
   team: 'Employee and client accounts. New employee sign-ups wait here for your approval.',
   settings: 'Your password and two-step sign-in.',
   projects: 'The projects shown on the public Projects page.',

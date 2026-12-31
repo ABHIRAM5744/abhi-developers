@@ -360,3 +360,4 @@ tr.due td { background: color-mix(in srgb, var(--taxi) 12%, transparent); } .hot
 .mt-time { display: grid; font-weight: 700; } .mt-time small { font-weight: 400; color: var(--muted, #6b6b6b); }
 .mt-contact { display: flex; flex-wrap: wrap; gap: .35rem; }
 @media (max-width: 720px) { .mt-next, .mt-list li { grid-template-columns: 1fr; gap: .5rem; } }
+.mt-tr { white-space: pre-wrap; font: inherit; font-size: .88rem; max-height: 50vh; overflow: auto; background: rgba(128,128,128,.12); padding: .8rem; border-radius: 8px; }

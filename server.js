@@ -1270,7 +1270,7 @@ const INTENTS = [
   ['lead', null],
   ['greet', /\b(hi|hello|hey|hola|bonjour|hallo|namaste)\b|नमस्ते|హలో|నమస్కారం|مرحبا|你好|こんにちは/i],
   ['founder', /found|owner|who (are|runs)|team|abhiram|abhishek|संस्थापक|వ్యవస్థాపక|مؤسس|创始|創業|gründer|fondateur|fundador/i],
-  ['price', /price|cost|budget|charge|quote|rate|how much|कीमत|दाम|ధర|سعر|价格|料金|preis|prix|precio/i],
+  ['price', /price|cost|budget|charge|quote|rate|how much|afford|kost|wie viel|co[uû]t|combien|tarif|cu[aá]nto|cuesta|presupuesto|多少钱|费用|いくら|費用|値段|تكلفة|ثمن|كم|कीमत|दाम|ధర|سعر|价格|料金|preis|prix|precio/i],
   ['time', /how long|timeline|deadline|days|weeks|time|समय|సమయం|وقت|多久|期間|dauer|délai|tiempo/i],
   ['projects', /project|portfolio|work|example|demo|virus|github|प्रोजेक्ट|ప్రాజెక్ట్|مشروع|مشاريع|実績|项目|プロジェクト|projekt|projet|proyecto/i],
   ['jobs', /job|career|hiring|vacanc|intern|नौकरी|ఉద్యోగ|وظيف|招聘|採用|stelle|emploi|empleo/i],

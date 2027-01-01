@@ -68,7 +68,7 @@ function addPicker(el) {
   if (el.dataset.cc || el.name === 'phoneLocal' || el.previousElementSibling?.tagName === 'SELECT' || el.closest('.cc-wrap')) return;
   el.dataset.cc = '1';
   const sel = document.createElement('select'); sel.className = 'cc-pick'; sel.setAttribute('aria-label', 'Country code');
-  sel.innerHTML = COUNTRIES.map(([c, n]) => `<option value="${c}">${c} ${n}</option>`).join('');
+  sel.innerHTML = COUNTRIES.map(([c, n]) => `<option value="${c}" title="${n}">${c} ${n}</option>`).join('');
   sel.value = ccOf(el.value) || guessCc();
   const wrap = document.createElement('span'); wrap.className = 'cc-wrap'; el.before(wrap); wrap.append(sel, el);
   el.placeholder = sel.value === '+971' ? '52 881 3637' : sel.value === '+91' ? '93927 47366' : 'Phone number';

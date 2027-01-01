@@ -711,5 +711,5 @@ html.is-loading { overflow: auto; }
 
 /* country code picker beside phone boxes */
 .cc-wrap { display: flex; gap: 6px; align-items: stretch; width: 100%; }
-.cc-wrap > .cc-pick { flex: 0 0 auto; width: auto; max-width: 9.5em; padding-inline: 8px; }
+.cc-wrap > .cc-pick { flex: 0 0 5.4em; width: 5.4em; max-width: 5.4em; padding-inline: 6px; text-overflow: ellipsis; }
 .cc-wrap > input { flex: 1 1 auto; min-width: 0; }

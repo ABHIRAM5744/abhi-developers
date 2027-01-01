@@ -1200,7 +1200,7 @@ route('GET', '/api/voice/status', (req, res) => { const pr = (process.env.VOICE_
 
 // ===== AI assistant (voice + query box) =====
 const BRAND = process.env.BRAND_NAME || 'Abhi Developers';
-const CONTACT = { email: process.env.CONTACT_EMAIL || 'abhiportfolio7846@gmail.com', phone: process.env.CONTACT_PHONE || '+91 93927 47366' };
+const CONTACT = { email: process.env.CONTACT_EMAIL || 'contact@abhi-developers.com', phone: process.env.CONTACT_PHONE || '+91 93927 47366' };
 const SERVICES = ['Websites and 3D landing pages', 'Web and mobile apps (dashboards, portals, booking systems)', 'Chatbots trained on your documents (web or WhatsApp)',
   'AI agents (voice and text) that take actions', 'Automation and integrations (payments, CRMs, maps, email, any API)', '3D / interactive experiences with Three.js', 'Security reviews and hardening'];
 // Starting price per kind of project, from the admin's own Pricing rules, so the assistant quotes the same as the estimates.

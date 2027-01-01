@@ -2,7 +2,7 @@
 export const SITE = {
   brand: 'Abhi Developers',
   mark: 'AD',
-  email: 'abhiportfolio7846@gmail.com',
+  email: 'contact@abhi-developers.com',
   phone: '+91 93927 47366',
   phoneHref: '+919392747366',
   whatsapp: 'https://wa.me/919392747366?s=t',

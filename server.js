@@ -445,6 +445,23 @@ const isEmail = s => /^[a-z0-9](?:[a-z0-9._%+-]{0,63})@[a-z0-9](?:[a-z0-9-]{0,62
 const isName = s => /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,79}$/u.test(s);
 const strongPw = s => typeof s === 'string' && s.length >= 12 && s.length <= 128 && /[a-z]/.test(s) && /[A-Z]/.test(s) && /\d/.test(s) && /[^A-Za-z0-9]/.test(s);
 const PW_RULE = 'Password must be at least 12 characters and include an upper-case letter, a lower-case letter, a number and a symbol (for example ! @ # $)';
+// One-time admin password reset from the host settings: set ADMIN_RESET_PASSWORD (and optionally ADMIN_RESET_EMAIL),
+// restart, sign in, then delete the setting. Applied once per value (only a hash is remembered), never written to logs,
+// and it signs the admin out everywhere. Two-step sign-in is kept if it was set up.
+(function adminReset() {
+  const pw = process.env.ADMIN_RESET_PASSWORD; if (!pw) return;
+  db.meta = db.meta || {};
+  const mark = crypto.createHash('sha256').update('admin-reset:' + pw).digest('hex');
+  if (db.meta.adminResetMark === mark) { console.log('[security] ADMIN_RESET_PASSWORD was already used. Delete it from the host settings now.'); return; }
+  if (!strongPw(pw)) { console.warn('[security] ADMIN_RESET_PASSWORD ignored: ' + PW_RULE); return; }
+  const email = String(process.env.ADMIN_RESET_EMAIL || process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const u = (email && db.users.find(x => x.role === 'admin' && x.email === email)) || db.users.find(x => x.role === 'admin');
+  if (!u) { console.warn('[security] ADMIN_RESET_PASSWORD: no admin account found'); return; }
+  u.pw = hashPw(pw); u.active = true; delete u.mustChangePw;
+  db.sessions = (db.sessions || []).filter(s => s.userId !== u.id);
+  db.meta.adminResetMark = mark; save();
+  console.log(`[security] Admin password for ${u.email} was reset from ADMIN_RESET_PASSWORD. Sign in, then delete ADMIN_RESET_PASSWORD from the host settings.`);
+})();
 // a random password that meets the rule (for accounts the admin creates without typing one)
 function genPw() { const pick = (set, n) => Array.from(crypto.randomBytes(n), x => set[x % set.length]).join('');
   const chars = pick('ABCDEFGHJKLMNPQRSTUVWXYZ', 3) + pick('abcdefghijkmnpqrstuvwxyz', 6) + pick('23456789', 3) + pick('!@#$%&*?', 2);

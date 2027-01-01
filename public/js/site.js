@@ -99,6 +99,7 @@ function footer() {
       <div class="foot-col foot-contact"><h2 data-i18n="footer.contact"></h2>
         <a href="mailto:${esc(SITE.email)}">${ICON.mail}<span>${esc(SITE.email)}</span></a>
         <a href="tel:${esc(SITE.phoneHref)}" dir="ltr">${ICON.phone}<span>${esc(SITE.phone)}</span></a>
+        ${SITE.phone2 ? `<a href="tel:${esc(SITE.phone2Href)}" dir="ltr">${ICON.phone}<span>${esc(SITE.phone2)}</span></a>` : ''}
         ${SITE.whatsapp ? `<a href="${esc(SITE.whatsapp)}" target="_blank" rel="noopener">${ICON.wa}<span>WhatsApp</span></a>` : ''}
         ${SITE.address ? `<p class="foot-addr">${ICON.pin}<span>${esc(SITE.address)}</span></p>` : ''}
         <a class="foot-signin" href="/login" data-i18n="footer.signin"></a></div>

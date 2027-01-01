@@ -5,6 +5,8 @@ export const SITE = {
   email: 'contact@abhi-developers.com',
   phone: '+91 93927 47366',
   phoneHref: '+919392747366',
+  phone2: '+971 52 881 3637',     // UAE number, shown next to the India one
+  phone2Href: '+971528813637',
   whatsapp: 'https://wa.me/919392747366?s=t',
   github: 'https://github.com/ABHIRAM5744',
   copyright: 'Veera Siva Abhiram',   // shown as © year <name> in the footer

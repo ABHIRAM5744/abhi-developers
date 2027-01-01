@@ -1177,7 +1177,7 @@ route('POST', '/api/lead', async (req, res) => {
     mailTo(email, `${BRAND}: we received your idea (ref ${q.ref})`,
       `Hi ${firstName(name)},\n\nThank you for sharing your idea with ${BRAND}. ${merged ? 'We have added it to your earlier request.' : 'It has reached our team.'}\n\n${next}\n\n` +
       `Your reference: ${q.ref}\n${b.service ? 'Service: ' + clean(b.service, 60) + '\n' : ''}\nWhat you told us:\n${message.slice(0, 600)}${message.length > 600 ? '…' : ''}\n\n` +
-      `If anything changes or you want to add details, simply reply to this email.\n\nWarm regards,\nTeam ${BRAND}\n${CONTACT.phone} · ${CONTACT.email}\n${site}\n`);
+      `If anything changes or you want to add details, simply reply to this email.\n\nWarm regards,\nTeam ${BRAND}\n${CONTACT.phone} · ${CONTACT.phone2} · ${CONTACT.email}\n${site}\n`);
   }
   ok(res, { ok: true, ref: q.ref, merged, message: merged ? 'Added to your earlier request. The team will reply soon.' : 'Thanks! The team will reply within one working day.' });
 });
@@ -1237,7 +1237,7 @@ route('GET', '/api/voice/status', (req, res) => { const pr = (process.env.VOICE_
 
 // ===== AI assistant (voice + query box) =====
 const BRAND = process.env.BRAND_NAME || 'Abhi Developers';
-const CONTACT = { email: process.env.CONTACT_EMAIL || 'contact@abhi-developers.com', phone: process.env.CONTACT_PHONE || '+91 93927 47366' };
+const CONTACT = { email: process.env.CONTACT_EMAIL || 'contact@abhi-developers.com', phone: process.env.CONTACT_PHONE || '+91 93927 47366', phone2: process.env.CONTACT_PHONE2 || '+971 52 881 3637' };
 const SERVICES = ['Websites and 3D landing pages', 'Web and mobile apps (dashboards, portals, booking systems)', 'Chatbots trained on your documents (web or WhatsApp)',
   'AI agents (voice and text) that take actions', 'Automation and integrations (payments, CRMs, maps, email, any API)', '3D / interactive experiences with Three.js', 'Security reviews and hardening'];
 // Starting price per kind of project, from the admin's own Pricing rules, so the assistant quotes the same as the estimates.
@@ -1265,7 +1265,7 @@ Services:\n${SERVICES.map(s => '- ' + s).join('\n')}
 Process: 1) talk about the problem 2) written scope, price and timeline 3) build with weekly demos in the client portal and chat 4) launch, hand over code, support.
 Pricing: we never publish prices or price ranges. Every project is priced individually and the price is agreed with the client on a short free call (get a quote at /start or book a call at /book).
 Timeline: simple websites about 3 weeks, apps and AI agents usually 4-9 weeks.
-Contact: email ${CONTACT.email}, phone/WhatsApp ${CONTACT.phone}. Contact page: /contact. Clients can sign up at /login#register to request a project and chat with the team.
+Contact: email ${CONTACT.email}, phone/WhatsApp ${CONTACT.phone} (India) or ${CONTACT.phone2} (UAE). Contact page: /contact. Clients can sign up at /login#register to request a project and chat with the team.
 Projects:\n${projects}
 Open jobs (apply at /careers):\n${jobs}`;
 }
@@ -1296,7 +1296,7 @@ const BUILTIN = {
     time: 'Simple websites take about 1–2 weeks. Apps, chatbots and AI agents usually take 3–8 weeks, with weekly demos in your client portal.',
     projects: 'You can watch demos, open live sites and read the code on the Projects page. Our latest is VIRUS, a voice-driven security operations centre.',
     jobs: 'Open roles are listed on the Careers page, and you can apply in two minutes without an account.',
-    contact: `Email ${CONTACT.email} or call/WhatsApp ${CONTACT.phone}. You can also leave your email or phone here and we'll reach out.`,
+    contact: `Email ${CONTACT.email} or call/WhatsApp ${CONTACT.phone} (India) or ${CONTACT.phone2} (UAE). You can also leave your email or phone here and we'll reach out.`,
     process: 'We talk, send a written scope and price, build with weekly demos and chat in your client portal, then launch and hand over the code.',
     services: 'We build websites, web and mobile apps, chatbots, AI agents, automations, 3D experiences and security reviews. What would you like to build?',
     lead: 'Thanks! I have passed your details to the team. Someone will contact you within one working day.',

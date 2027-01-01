@@ -64,6 +64,7 @@ import { SITE } from '/js/site-config.js';
 import { t } from '/js/i18n.js';
 document.getElementById('c-mail').textContent = SITE.email; document.getElementById('c-mail-card').href = 'mailto:' + SITE.email;
 document.getElementById('c-phone').textContent = SITE.phone; document.getElementById('c-phone-card').href = 'tel:' + SITE.phoneHref;
+  if (SITE.phone2) { const k = document.getElementById('c-phone-card'), k2 = k.cloneNode(true); k2.id = 'c-phone-card2'; k2.href = 'tel:' + SITE.phone2Href; const s = k2.querySelector('#c-phone'); s.id = 'c-phone2'; s.textContent = SITE.phone2; s.setAttribute('dir', 'ltr'); k.after(k2); }
 document.getElementById('c-wa').href = SITE.whatsapp;
 document.getElementById('svc').innerHTML = SITE.services.map(s => `<option>${s}</option>`).join('');
 await boot();

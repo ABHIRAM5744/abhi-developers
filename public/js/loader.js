@@ -4,7 +4,7 @@
 const html = document.documentElement;
 let resolveFinished; export const finished = new Promise(r => { resolveFinished = r; });
 addEventListener('loader:leaving', () => resolveFinished(), { once: true });
-const el = document.getElementById('loader');
+document.getElementById('loader')?.remove(); const el = null; // the intro loading screen is switched off (owner decision, Jan 2027): pages show at once
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const quick = html.classList.contains('quick-load');
 const t0 = performance.now();
@@ -49,4 +49,4 @@ export function done() {
   if (quick || reduce || performance.now() - t0 < APPEAR - 40) return performance.now() - t0 < APPEAR - 40 ? finishNow() : finish();
 }
 if (el) { if (quick || reduce) el.classList.add('quick'); requestAnimationFrame(tick); }
-else { html.classList.remove('is-loading'); resolveFinished(); }
+else { html.classList.remove('is-loading'); resolveFinished(); setTimeout(() => { dispatchEvent(new Event('loader:leaving')); dispatchEvent(new Event('loader:done')); }, 0); }

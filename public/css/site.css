@@ -704,3 +704,7 @@ html.embedded main { padding: 0 !important; }
 .service.feature:hover p, .service.feature:focus-within p { color: #222; }
 .service.feature:hover .service-list li::before { border-color: var(--ink); }
 @media (max-width: 620px) { .services { grid-template-columns: 1fr !important; } .services .service { border-inline-end: 0; border-bottom: 2px solid var(--ink); min-height: 0; } .services .service:last-child { border-bottom: 0; } }
+
+/* intro loading screen switched off (Jan 2027) */
+#loader, .loader { display: none !important; }
+html.is-loading { overflow: auto; }

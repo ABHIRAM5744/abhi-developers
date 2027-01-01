@@ -970,6 +970,12 @@ route('POST', '/api/visitor', async (req, res) => {
     ip: clientIp(req), ua: (req.headers['user-agent'] || '').slice(0, 160), firstSeen: now(), lastSeen: now(), pages: 0, clicks: 0 };
   db.visitors.push(v); save();
   logEvent('visitor.registered', { visitorId: v.id, name, email, purpose: v.purpose }, null, req);
+  // The welcome ("opening details") form: its details go to VISITOR_ALERT_EMAIL (contact@), other alerts go to NOTIFY_EMAIL.
+  const line = (k, x) => (x ? `${k}: ${x}\n` : '');
+  mailTo(process.env.VISITOR_ALERT_EMAIL || ownerTo(), `New visitor: ${name}${v.company ? ' (' + v.company + ')' : ''}${v.purpose ? ' - ' + v.purpose : ''}`,
+    `Someone filled the welcome form on the website.\n\n` + line('Name', name) + line('Email', email) + line('Phone', phone) + line('Company', v.company) +
+    line('Why visiting', v.purpose) + line('Language', v.lang) + line('Country', v.country) +
+    `\nSee all visitors: ${(process.env.SITE_URL || '').replace(/\/$/, '')}/portal/admin\n`);
   res.setHeader('Set-Cookie', `vid=${v.id}; Path=/; SameSite=Lax; HttpOnly; Max-Age=${60 * 60 * 24 * 180}${process.env.COOKIE_SECURE === 'true' ? '; Secure' : ''}`);
   ok(res, { ok: true, visitorId: v.id });
 });
@@ -1017,7 +1023,7 @@ function leadSource(b, req) {
 const MAILER = require('./lib/mailer');
 function leadAlert(q, merged, input) {
   if (!input.noNote) pushNote(merged ? `New message from ${q.name}` : (q.kind === 'call' ? `Call request: ${q.name}` : `New lead: ${q.name}`), [q.phone, q.email, q.service || q.kind].filter(Boolean).join(' · '), 'inquiries', u => u.role === 'admin' || u.id === q.assignedTo);
-  const to = process.env.LEAD_ALERT_EMAIL || process.env.SMTP_USER; if (!MAILER.configured() || !to) return;
+  const to = ownerTo(); if (!MAILER.configured() || !to) return;
   const g = q.lead || {}, line = (k, v) => (v ? `${k}: ${v}\n` : '');
   const text = `${merged ? 'Existing lead sent a new message' : 'New lead'} on the website (${input.source || q.source}).\n\n` +
     line('Ref', q.ref) + line('Name', q.name) + line('Email', q.email) + line('Phone', q.phone) + line('Company', q.company) + line('Type', q.kind) +

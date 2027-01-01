@@ -164,7 +164,7 @@ function build() {
   queryEl.querySelector('.as-form-mic').onclick = () => listen(queryEl);
 
   queryEl.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
-    if (b.dataset.q === 'quote') { history.push({ role: 'assistant', text: 'Tell me about your project: what it should do, who it is for, any must-have features, your budget and when you need it. When you are done, tap "Project summary". The price is agreed with you on a short call.', source: { kind: 'rules' } }); render(); queryEl.querySelector('.as-form input').focus(); return; }
+    if (b.dataset.q === 'quote') { history.push({ role: 'assistant', text: 'Tell me about your project: what it should do, who it is for, any must-have features and when you need it. When you are done, tap "Project summary". The price is agreed with you on a short call.', source: { kind: 'rules' } }); render(); queryEl.querySelector('.as-form input').focus(); return; }
     askAgent(b.textContent.trim()); });
   queryEl.querySelector('.as-form').onsubmit = e => { e.preventDefault(); const i = e.target.q; const v = i.value.trim(); if (!v) return; i.value = ''; askAgent(v); };
   const sheet = queryEl.querySelector('.as-sheet');

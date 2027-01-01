@@ -19,7 +19,7 @@ export async function openSheet(el, kind, { onClose }) {
           <label>Pages / screens<input name="pages" type="number" min="1" max="200" value="${s.pages || ''}"></label></div>
         <fieldset><legend>Features</legend><div class="sh-feats">${Object.entries(d.featureLabels).map(([k, v]) => `<label><input type="checkbox" name="features" value="${k}" ${s.features.includes(k) ? 'checked' : ''}> ${esc(v)}</label>`).join('')}</div></fieldset>
         <fieldset><legend>Platforms</legend><div class="sh-feats">${[['web', 'Web'], ['android', 'Android'], ['ios', 'iPhone']].map(([k, v]) => `<label><input type="checkbox" name="platforms" value="${k}" ${s.platforms.includes(k) ? 'checked' : ''}> ${v}</label>`).join('')}</div></fieldset>
-        <div class="sh-row"><label>Budget<input name="budget" value="${esc(s.budget)}" placeholder="₹1.5L"></label><label>Needed by<input name="deadline" value="${esc(s.deadline)}" placeholder="within 2 months"></label></div>
+        <div class="sh-row"><label>Needed by<input name="deadline" value="${esc(s.deadline)}" placeholder="within 2 months"></label></div>
         <button type="button" class="sh-btn" data-recalc>Update summary</button>
         ${s.questions && s.questions.length ? `<p class="sh-q">To help us prepare: ${s.questions.map(esc).join(' ')}</p>` : ''}
         <p class="sh-h">Send it to the team</p>

@@ -866,7 +866,7 @@ Abhi Developers (${base}) is a founder-led software studio in India. Use this gu
 
 ## What you can do
 1. **Show relevant work.** Read ${base}/api/projects (public JSON: title, summary, stack, live link, source link) or open ${base}/projects.
-2. **Request a written estimate.** Open ${base}/start. The form is the WebMCP tool \`request_project_estimate\`: type of project (web, mobile, ai, automation, security), what it should do, budget, timeline, name, and email or phone.
+2. **Request a written estimate.** Open ${base}/start. The form is the WebMCP tool \`request_project_estimate\`: type of project (web, mobile, ai, automation, security), what it should do, timeline, name, and email or phone.
 3. **Send an enquiry or ask for a call back.** Open ${base}/contact. WebMCP tool \`send_enquiry\`.
 4. **Book a free discovery call.** Open ${base}/book, let the person choose a slot, then use the WebMCP tool \`book_discovery_call\`.
 

@@ -50,7 +50,7 @@
   <label class="a3-lbl call-only" hidden><span data-i18n="form.time">Best time to call</span><input class="a3-field" name="preferredTime" toolparamdescription="Only for call requests: the best day and time to call, in IST" placeholder="Mon–Fri, 10:00–18:00 IST"></label>
   <div class="a3-row">
     <label class="a3-lbl"><span data-i18n="form.service">Service</span><select class="a3-field" name="service" id="svc" toolparamdescription="The kind of work needed (website, app, chatbot, AI agent, automation, 3D, security or integrations)"></select></label>
-    <label class="a3-lbl"><span data-i18n="form.budget">Budget</span><select class="a3-field" name="budget" id="bud" toolparamdescription="Approximate budget range in Indian rupees"></select></label>
+    
   </div>
   <label class="a3-lbl"><span data-i18n="form.message">What do you want to build?</span><textarea class="a3-field" name="message" rows="5" maxlength="4000" toolparamdescription="What should be built, who it is for, and any deadline. Plain language is fine." data-i18n-ph="contact.hint" placeholder="What should it do, who is it for, and is there a deadline?"></textarea><small class="a3-muted" style="align-self:flex-end;font-weight:700" aria-live="polite"><span id="mc">0</span> / 4000</small></label>
   <p class="form-error" aria-live="polite"></p>
@@ -66,7 +66,6 @@ document.getElementById('c-mail').textContent = SITE.email; document.getElementB
 document.getElementById('c-phone').textContent = SITE.phone; document.getElementById('c-phone-card').href = 'tel:' + SITE.phoneHref;
 document.getElementById('c-wa').href = SITE.whatsapp;
 document.getElementById('svc').innerHTML = SITE.services.map(s => `<option>${s}</option>`).join('');
-document.getElementById('bud').innerHTML = SITE.budgets.map(s => `<option>${s}</option>`).join('');
 await boot();
 const form = document.getElementById('contact-form'); let kind = location.hash === '#call' ? 'call' : 'message';
 const radios = [...form.querySelectorAll('[data-kind]')];

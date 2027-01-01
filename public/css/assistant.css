@@ -127,3 +127,14 @@
 .sh-btn.primary { background: #000; color: #fff; } .sh-btn:disabled { opacity: .5; }
 .sh-done h3 { margin: .2rem 0 .4rem; font-size: 1.2rem; }
 .sh-fit { font-weight: 800; font-size: .76rem; } .sh-fit.ok { color: #86efac; } .sh-fit.no { color: var(--taxi, #FFC61A); }
+
+/* laptops and tablets (701-1399px): the side tabs covered the start of the page text (e.g. the home headline),
+   so they become round buttons in the bottom corners here too; open panels keep their normal size */
+@media (min-width: 701px) and (max-width: 1399px) {
+  .as-voice { top: auto; bottom: 18px; left: 18px; transform: none; }
+  .as-query { top: auto; bottom: 18px; right: 18px; transform: none; }
+  .as-voice-tab, .as-query-tab { writing-mode: horizontal-tb; border-radius: 999px; border: 2px solid #000; padding: .6rem; }
+  .as-tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .as-voice-panel, .as-query-panel { border: 2px solid var(--taxi); border-radius: 20px; }
+  html .to-top { bottom: 86px; }
+}

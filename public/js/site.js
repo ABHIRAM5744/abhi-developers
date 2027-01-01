@@ -169,7 +169,7 @@ function toTop() {
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true }); upd();
 }
 const yieldTask = () => new Promise(r => setTimeout(r, 0));
-export async function boot({ assistant = true, gate: useGate = true } = {}) {
+export async function boot({ assistant = true, gate: useGate = false } = {}) { // the "Welcome in" form at the start is switched off (owner decision, Jan 2027)
   applyTheme();
   checkVisitor(); // start now, in parallel
   const assistantMod = assistant ? import('./assistant.js').catch(e => (console.warn('[assistant]', e.message), null)) : null; // download early

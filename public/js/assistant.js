@@ -2,6 +2,7 @@
 // Speech in: browser SpeechRecognition in the site language. Speech out: /api/tts (server-side key) with the
 // browser's built-in voices as fallback.
 import { t, getLang, applyI18n } from './i18n.js';
+import { convertText } from './money.js'; // prices in the visitor's currency, on screen and spoken
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const LOCALE = { en: 'en-IN', ar: 'ar-SA', zh: 'zh-CN', es: 'es-ES', te: 'te-IN', hi: 'hi-IN', de: 'de-DE', fr: 'fr-FR', ja: 'ja-JP' };
@@ -157,8 +158,8 @@ function build() {
     stopListening(); stopSpeaking();
     voiceEl.querySelector('.as-heard').textContent = v; setStatus('thinking');
     const answer = await ask(v);
-    typeOut(voiceEl.querySelector('.as-answer'), answer);
-    setStatus('speaking'); await speak(answer); setStatus('idle');
+    typeOut(voiceEl.querySelector('.as-answer'), convertText(answer));
+    setStatus('speaking'); await speak(convertText(answer)); setStatus('idle');
   };
   queryEl.querySelector('.as-form-mic').onclick = () => listen(queryEl);
 
@@ -183,10 +184,10 @@ function render() {
   const box = queryEl.querySelector('.as-msgs');
   const last = history.length - 1;
   const tag = m => m.role !== 'assistant' || !m.source || m.streaming ? '' : `<small class="as-src ${m.source.kind === 'ai' ? 'ai' : 'auto'}">${m.source.kind === 'ai' ? 'AI assistant' + (m.source.model ? ' · ' + esc(m.source.model) : '') : 'Automatic reply'}</small>`;
-  box.innerHTML = history.map((m, i) => `<div class="as-msg ${m.role}${i === last ? ' new' : ''}${m.done ? ' done' : ''}${m.error ? ' err' : ''}">${m.voice ? '<span aria-label="spoken">🎤</span> ' : ''}${m.role === 'assistant' ? (m.streaming && !m.text ? '<span class="typing"><i></i><i></i><i></i></span>' : linkify(m.text)) : esc(m.text)}${tag(m)}${m.error && m.retry ? `<button type="button" class="as-retry" data-retry="${esc(m.retry)}">Retry</button>` : ''}</div>`
-    + (i === last && m.options ? `<div class="as-opts" role="group" aria-label="Choose an answer">${m.options.map(o => `<button type="button" data-opt>${esc(o)}</button>`).join('')}<button type="button" data-opt="cancel" class="as-opt-x">Cancel</button></div>` : '')).join('')
+  box.innerHTML = history.map((m, i) => `<div class="as-msg ${m.role}${i === last ? ' new' : ''}${m.done ? ' done' : ''}${m.error ? ' err' : ''}">${m.voice ? '<span aria-label="spoken">🎤</span> ' : ''}${m.role === 'assistant' ? (m.streaming && !m.text ? '<span class="typing"><i></i><i></i><i></i></span>' : linkify(convertText(m.text))) : esc(m.text)}${tag(m)}${m.error && m.retry ? `<button type="button" class="as-retry" data-retry="${esc(m.retry)}">Retry</button>` : ''}</div>`
+    + (i === last && m.options ? `<div class="as-opts" role="group" aria-label="Choose an answer">${m.options.map(o => `<button type="button" data-opt data-v="${esc(o)}" data-keep-inr>${esc(convertText(o))}</button>`).join('')}<button type="button" data-opt="cancel" class="as-opt-x">Cancel</button></div>` : '')).join('')
     + (history.length && history[history.length - 1].role === 'user' ? `<div class="as-msg assistant typing"><i></i><i></i><i></i></div>` : '');
-  box.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => askAgent(b.dataset.opt === 'cancel' ? 'cancel' : b.textContent));
+  box.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => askAgent(b.dataset.opt === 'cancel' ? 'cancel' : (b.dataset.v || b.textContent)));
   box.scrollTop = box.scrollHeight;
 }
 
@@ -223,8 +224,8 @@ function listen(from) {
     if (!finalText.trim()) { if (state === 'listening') setStatus('idle'); return; }
     setStatus('thinking');
     const answer = await ask(finalText.trim(), { voice: true });
-    typeOut(voiceEl.querySelector('.as-answer'), answer);
-    setStatus('speaking'); await speak(answer); setStatus('idle');
+    typeOut(voiceEl.querySelector('.as-answer'), convertText(answer));
+    setStatus('speaking'); await speak(convertText(answer)); setStatus('idle');
   };
   try { recog.start(); } catch { setStatus('idle'); }
 }

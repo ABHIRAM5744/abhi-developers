@@ -1203,6 +1203,20 @@ const BRAND = process.env.BRAND_NAME || 'Abhi Developers';
 const CONTACT = { email: process.env.CONTACT_EMAIL || 'abhiportfolio7846@gmail.com', phone: process.env.CONTACT_PHONE || '+91 93927 47366' };
 const SERVICES = ['Websites and 3D landing pages', 'Web and mobile apps (dashboards, portals, booking systems)', 'Chatbots trained on your documents (web or WhatsApp)',
   'AI agents (voice and text) that take actions', 'Automation and integrations (payments, CRMs, maps, email, any API)', '3D / interactive experiences with Three.js', 'Security reviews and hardening'];
+// Starting price per kind of project, from the admin's own Pricing rules, so the assistant quotes the same as the estimates.
+let spCache = { at: 0, text: '' };
+function startingPrices() {
+  if (Date.now() - spCache.at < 10 * 60000 && spCache.text) return spCache.text;
+  try { const A = require('./lib/agency'), P = (db.settings || {}).pricing;
+    const rows = [['website', [], 'Business website (about 5 pages)'], ['website', ['booking'], 'Website with online booking'], ['ecommerce', ['cart', 'payments'], 'Online shop with cart and payments'],
+      ['webapp', ['auth', 'admin'], 'Web app or portal with login and admin'], ['mobile', ['auth'], 'Mobile app, one platform (both Android and iPhone costs about 35% more)'], ['chatbot', ['ai'], 'AI chatbot'],
+      ['ai_agent', [], 'AI agent'], ['automation', ['whatsapp'], 'WhatsApp or CRM automation'], ['security', [], 'Security review'], ['saas', ['auth', 'payments', 'admin'], 'SaaS platform']];
+    const k = n => n >= 1e5 ? '₹' + (+(n / 1e5).toFixed(2)) + 'L' : '₹' + Math.round(n / 1e3) + 'k';
+    const text = rows.map(([type, features, label]) => { const e = A.estimateFrom({ projectType: type, features, objective: 'x', audience: 'x', budget: 'x', deadline: 'x' }, P); const b = e.packages.find(x => x.id === 'basic'), pr = e.packages.find(x => x.id === 'professional');
+      return `- ${label}: from ${k(b.price)} (Professional ${k(pr.price)}), about ${pr.weeks} week${pr.weeks > 1 ? 's' : ''}`; }).join('\n');
+    spCache = { at: Date.now(), text }; return text;
+  } catch (e) { return '- Simple websites start from about ₹70k; apps and AI agents usually ₹1L to ₹4L.'; }
+}
 function knowledge() {
   const projects = db.projects.filter(p => p.published).map(p => `- ${p.title} (${p.category}): ${p.summary}${p.live ? ' Live: ' + p.live : ''}${p.github ? ' Code: ' + p.github : ''}`).join('\n');
   const jobs = db.careers.filter(c => c.open).map(c => `- ${c.title} (${c.type}, ${c.location})`).join('\n') || '- No open roles right now';
@@ -1212,15 +1226,16 @@ Team (from the About page):
 ${team}
 Services:\n${SERVICES.map(s => '- ' + s).join('\n')}
 Process: 1) talk about the problem 2) written scope, price and timeline 3) build with weekly demos in the client portal and chat 4) launch, hand over code, support.
-Pricing: every project is quoted after a short call; typical budgets range from under ₹50k for a simple site to ₹5L+ for larger apps and AI agents.
-Timeline: simple websites 1-2 weeks, apps and AI agents usually 3-8 weeks.
+Pricing: every project is quoted after a short call. Starting prices (Basic plan, more features cost more; the visitor's screen converts ₹ to their currency):
+${startingPrices()}
+Timeline: simple websites about 3 weeks, apps and AI agents usually 4-9 weeks (see each starting price above).
 Contact: email ${CONTACT.email}, phone/WhatsApp ${CONTACT.phone}. Contact page: /contact. Clients can sign up at /login#register to request a project and chat with the team.
 Projects:\n${projects}
 Open jobs (apply at /careers):\n${jobs}`;
 }
 const LANG_NAMES = { en: 'English', ar: 'Arabic', zh: 'Chinese', es: 'Spanish', te: 'Telugu', hi: 'Hindi', de: 'German', fr: 'French', ja: 'Japanese' };
 async function llmAnswer(message, history, lang) {
-  const system = `You are the website assistant for ${BRAND}. Always answer in ${LANG_NAMES[lang] || 'English'}, briefly (max 3 short sentences, it may be read aloud), friendly and concrete. Use ONLY the facts below. Never invent prices, names, projects or promises. If the facts don't answer the question, say the team will help and ask for the visitor's email or phone. Never promise a deadline, price or feature for the visitor's specific project: say the team confirms scope, price and timeline after a short call. Speak as "we" / "our team" (there is no person called Abhi). Founder names in other scripts: Hindi अभिराम (संस्थापक) and अभिषेक (सह-संस्थापक); Telugu అభిరామ్ (వ్యవస్థాపకుడు) and అభిషేక్ (సహ వ్యవస్థాపకుడు); Arabic أبهيرام and أبهيشيك. Plain text only, no markdown.\n\n${knowledge()}`;
+  const system = `You are the website assistant for ${BRAND}. Always answer in ${LANG_NAMES[lang] || 'English'}, briefly (max 3 short sentences, it may be read aloud), friendly and concrete. Use ONLY the facts below. Never invent prices, names, projects or promises. If the facts don't answer the question, say the team will help and ask for the visitor's email or phone. Never promise a deadline, price or feature for the visitor's specific project: say the team confirms scope, price and timeline after a short call. But when asked what a kind of project costs, always give its starting price from the list below (for example "a business website starts from about ₹68k"), then say the exact quote comes after a short call. Speak as "we" / "our team" (there is no person called Abhi). Founder names in other scripts: Hindi अभिराम (संस्थापक) and अभिषेक (सह-संस्थापक); Telugu అభిరామ్ (వ్యవస్థాపకుడు) and అభిషేక్ (సహ వ్యవస్థాపకుడు); Arabic أبهيرام and أبهيشيك. Plain text only, no markdown.\n\n${knowledge()}`;
   const msgs = [...(history || []).slice(-8).map(h => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: clean(h.text, 1000) })), { role: 'user', content: message }];
   const r = await AI.chat({ agent: 'chat', system, messages: msgs, maxTokens: 300 });
   return r.ok ? r.text : null;
@@ -1241,7 +1256,7 @@ const INTENTS = [
 const BUILTIN = {
   en: { greet: `Hi! I'm the ${BRAND} assistant. Ask me about our services, prices, projects or how to start.`,
     founder: `${BRAND} was founded by Veera Siva Abhiram and Veera Siva Abhishek, both Founders & Developers.`,
-    price: 'Every project gets a written quote after a short call. A simple website can start under ₹50k; apps and AI agents usually range from ₹2L to ₹5L+. Share your email and I will ask the team to quote you.',
+    price: 'Every project gets a written quote after a short call. A business website starts from about ₹68k, an online shop or web app from about ₹2.1L, and AI chatbots from about ₹1.25L. Share your email and I will ask the team to quote you.',
     time: 'Simple websites take about 1–2 weeks. Apps, chatbots and AI agents usually take 3–8 weeks, with weekly demos in your client portal.',
     projects: 'You can watch demos, open live sites and read the code on the Projects page. Our latest is VIRUS, a voice-driven security operations centre.',
     jobs: 'Open roles are listed on the Careers page, and you can apply in two minutes without an account.',
@@ -1251,31 +1266,31 @@ const BUILTIN = {
     lead: 'Thanks! I have passed your details to the team. Someone will contact you within one working day.',
     fallback: `I'm not sure about that one. Leave your email or phone and the team will answer, or ask about services, prices, projects or contact.` },
   hi: { greet: `नमस्ते! मैं ${BRAND} का असिस्टेंट हूँ। सेवाओं, कीमत, प्रोजेक्ट्स या शुरुआत के बारे में पूछिए।`, founder: `${BRAND} की स्थापना वीर शिव अभिराम और वीर शिव अभिषेक ने की है, दोनों संस्थापक और डेवलपर हैं।`,
-    price: 'हर प्रोजेक्ट के लिए एक छोटी कॉल के बाद लिखित कोटेशन मिलता है। साधारण वेबसाइट ₹50 हज़ार से कम में शुरू हो सकती है; ऐप और AI एजेंट आमतौर पर ₹2 लाख से ₹5 लाख+ तक।', time: 'साधारण वेबसाइट 1–2 हफ़्ते, ऐप और AI एजेंट 3–8 हफ़्ते।',
+    price: 'हर प्रोजेक्ट के लिए एक छोटी कॉल के बाद लिखित कोटेशन मिलता है। बिज़नेस वेबसाइट लगभग ₹68k से, ऑनलाइन शॉप या वेब ऐप लगभग ₹2.1L से, और AI चैटबॉट लगभग ₹1.25L से शुरू होते हैं।', time: 'साधारण वेबसाइट 1–2 हफ़्ते, ऐप और AI एजेंट 3–8 हफ़्ते।',
     projects: 'प्रोजेक्ट्स पेज पर डेमो वीडियो, लाइव साइट और कोड देखें।', jobs: 'खुली पोज़िशन करियर पेज पर हैं।', contact: `ईमेल ${CONTACT.email} या कॉल/WhatsApp ${CONTACT.phone}।`,
     process: 'बात, लिखित स्कोप और कीमत, साप्ताहिक डेमो के साथ निर्माण, फिर लॉन्च और कोड सौंपना।', services: 'हम वेबसाइट, ऐप, चैटबॉट, AI एजेंट, ऑटोमेशन, 3D और सिक्योरिटी का काम करते हैं। आप क्या बनाना चाहते हैं?',
     lead: 'धन्यवाद! आपकी जानकारी टीम को भेज दी है। एक कार्यदिवस में संपर्क होगा।', fallback: 'इसका पक्का जवाब मेरे पास नहीं है। अपना ईमेल या फ़ोन छोड़ दें, टीम जवाब देगी।' },
   te: { greet: `హలో! నేను ${BRAND} అసిస్టెంట్. సేవలు, ధరలు, ప్రాజెక్టుల గురించి అడగండి.`, founder: `${BRAND} ను వీర శివ అభిరామ్, వీర శివ అభిషేక్ స్థాపించారు. ఇద్దరూ వ్యవస్థాపకులు, డెవలపర్లు.`,
-    price: 'ప్రతి ప్రాజెక్ట్‌కు చిన్న కాల్ తర్వాత రాతపూర్వక కోట్ ఇస్తాం. సాధారణ వెబ్‌సైట్ ₹50 వేలలోపు, యాప్‌లు మరియు AI ఏజెంట్లు ₹2 లక్షల నుండి ₹5 లక్షలు+.', time: 'సాధారణ వెబ్‌సైట్ 1–2 వారాలు, యాప్‌లు మరియు AI ఏజెంట్లు 3–8 వారాలు.',
+    price: 'ప్రతి ప్రాజెక్ట్‌కు చిన్న కాల్ తర్వాత రాతపూర్వక కోట్ ఇస్తాం. బిజినెస్ వెబ్‌సైట్ సుమారు ₹68k నుండి, ఆన్‌లైన్ షాప్ లేదా వెబ్ యాప్ సుమారు ₹2.1L నుండి, AI చాట్‌బాట్ సుమారు ₹1.25L నుండి మొదలవుతాయి.', time: 'సాధారణ వెబ్‌సైట్ 1–2 వారాలు, యాప్‌లు మరియు AI ఏజెంట్లు 3–8 వారాలు.',
     projects: 'ప్రాజెక్టుల పేజీలో డెమో వీడియోలు, లైవ్ సైట్లు, కోడ్ చూడండి.', jobs: 'ఖాళీలు కెరీర్స్ పేజీలో ఉన్నాయి.', contact: `ఈమెయిల్ ${CONTACT.email} లేదా ఫోన్/WhatsApp ${CONTACT.phone}.`,
     process: 'మాట్లాడటం, రాతపూర్వక పరిధి మరియు ధర, వారపు డెమోలతో నిర్మాణం, తర్వాత లాంచ్.', services: 'వెబ్‌సైట్లు, యాప్‌లు, చాట్‌బాట్లు, AI ఏజెంట్లు, ఆటోమేషన్, 3D, భద్రత — మీరు ఏమి నిర్మించాలనుకుంటున్నారు?',
     lead: 'ధన్యవాదాలు! మీ వివరాలు బృందానికి పంపాను. ఒక పని దినంలో సంప్రదిస్తాం.', fallback: 'దీనికి ఖచ్చితమైన సమాధానం నా దగ్గర లేదు. మీ ఈమెయిల్ లేదా ఫోన్ ఇవ్వండి, బృందం సమాధానం ఇస్తుంది.' },
-  ar: { greet: `مرحبًا! أنا مساعد ${BRAND}. اسألني عن الخدمات أو الأسعار أو المشاريع.`, founder: `أسس ${BRAND} كلٌّ من فيرا شيفا أبهيرام وفيرا شيفا أبهيشيك، وكلاهما مؤسس ومطوّر.`, price: 'نرسل عرض سعر مكتوبًا بعد مكالمة قصيرة. يبدأ الموقع البسيط بأقل من 50 ألف روبية، والتطبيقات ووكلاء الذكاء الاصطناعي من 2 إلى 5 لاكات وأكثر.',
+  ar: { greet: `مرحبًا! أنا مساعد ${BRAND}. اسألني عن الخدمات أو الأسعار أو المشاريع.`, founder: `أسس ${BRAND} كلٌّ من فيرا شيفا أبهيرام وفيرا شيفا أبهيشيك، وكلاهما مؤسس ومطوّر.`, price: 'نرسل عرض سعر مكتوبًا بعد مكالمة قصيرة. يبدأ موقع الشركة من حوالي ₹68k، والمتجر الإلكتروني أو تطبيق الويب من حوالي ₹2.1L، وروبوت الدردشة بالذكاء الاصطناعي من حوالي ₹1.25L.',
     time: 'المواقع البسيطة 1–2 أسبوع، والتطبيقات والوكلاء 3–8 أسابيع.', projects: 'شاهد العروض والروابط المباشرة والكود في صفحة المشاريع.', jobs: 'الوظائف المتاحة في صفحة الوظائف.', contact: `البريد ${CONTACT.email} أو الهاتف/واتساب ${CONTACT.phone}.`,
     process: 'نتحدث، نرسل النطاق والسعر، نبني مع عروض أسبوعية، ثم نطلق ونسلم الكود.', services: 'نبني المواقع والتطبيقات وروبوتات المحادثة ووكلاء الذكاء الاصطناعي والأتمتة و3D والأمن. ماذا تريد أن تبني؟', lead: 'شكرًا! أرسلت بياناتك إلى الفريق وسنتواصل معك خلال يوم عمل.', fallback: 'لست متأكدًا من ذلك. اترك بريدك أو هاتفك وسيرد الفريق.' },
-  zh: { greet: `你好！我是 ${BRAND} 助手。可以问我服务、价格、项目或如何开始。`, founder: `${BRAND} 由 Veera Siva Abhiram 和 Veera Siva Abhishek 共同创立，两人都是创始人兼开发者。`, price: '每个项目在简短通话后提供书面报价。简单网站低于 5 万卢比起，应用和 AI 智能体通常 20 万到 50 万卢比以上。',
+  zh: { greet: `你好！我是 ${BRAND} 助手。可以问我服务、价格、项目或如何开始。`, founder: `${BRAND} 由 Veera Siva Abhiram 和 Veera Siva Abhishek 共同创立，两人都是创始人兼开发者。`, price: '每个项目在简短通话后提供书面报价。企业网站约 ₹68k 起，网上商店或网页应用约 ₹2.1L 起，AI 聊天机器人约 ₹1.25L 起。',
     time: '简单网站 1–2 周，应用和 AI 智能体 3–8 周。', projects: '在项目页面查看演示视频、在线网站和代码。', jobs: '开放职位见招聘页面。', contact: `邮箱 ${CONTACT.email}，电话/WhatsApp ${CONTACT.phone}。`,
     process: '沟通、书面范围和报价、每周演示开发、上线并交付代码。', services: '我们做网站、应用、聊天机器人、AI 智能体、自动化、3D 和安全。你想做什么？', lead: '谢谢！已将你的信息转给团队，一个工作日内联系你。', fallback: '这个我不太确定。留下邮箱或电话，团队会回复你。' },
-  ja: { greet: `こんにちは！${BRAND} のアシスタントです。サービス、料金、実績について聞いてください。`, founder: `${BRAND} は Veera Siva Abhiram と Veera Siva Abhishek が創業しました。2人とも創業者兼開発者です。`, price: '短い通話の後に書面で見積もります。シンプルなサイトは5万ルピー未満から、アプリやAIエージェントは20万〜50万ルピー以上が目安です。',
+  ja: { greet: `こんにちは！${BRAND} のアシスタントです。サービス、料金、実績について聞いてください。`, founder: `${BRAND} は Veera Siva Abhiram と Veera Siva Abhishek が創業しました。2人とも創業者兼開発者です。`, price: '短い通話の後に書面で見積もります。企業サイトは約₹68kから、ネットショップやWebアプリは約₹2.1Lから、AIチャットボットは約₹1.25Lからです。',
     time: 'シンプルなサイトは1〜2週間、アプリやAIエージェントは3〜8週間です。', projects: 'プロジェクトページでデモ動画、公開サイト、コードを見られます。', jobs: '募集中の職種は採用ページにあります。', contact: `メール ${CONTACT.email}、電話/WhatsApp ${CONTACT.phone}。`,
     process: '相談、書面の範囲と見積、毎週デモしながら開発、公開とコード引き渡し。', services: 'ウェブサイト、アプリ、チャットボット、AIエージェント、自動化、3D、セキュリティを作ります。何を作りたいですか？', lead: 'ありがとうございます！チームに伝えました。1営業日以内にご連絡します。', fallback: 'それは分かりません。メールか電話を残していただければチームが回答します。' },
-  es: { greet: `¡Hola! Soy el asistente de ${BRAND}. Pregúntame por servicios, precios o proyectos.`, founder: `${BRAND} fue fundada por Veera Siva Abhiram y Veera Siva Abhishek, ambos fundadores y desarrolladores.`, price: 'Cada proyecto recibe un presupuesto por escrito tras una llamada corta. Una web sencilla empieza por menos de ₹50k; apps y agentes de IA suelen ir de ₹2L a ₹5L+.',
+  es: { greet: `¡Hola! Soy el asistente de ${BRAND}. Pregúntame por servicios, precios o proyectos.`, founder: `${BRAND} fue fundada por Veera Siva Abhiram y Veera Siva Abhishek, ambos fundadores y desarrolladores.`, price: 'Cada proyecto recibe un presupuesto por escrito tras una llamada corta. Una web de empresa empieza desde unos ₹68k, una tienda online o app web desde unos ₹2.1L y un chatbot de IA desde unos ₹1.25L.',
     time: 'Webs sencillas 1–2 semanas; apps y agentes de IA 3–8 semanas.', projects: 'En la página de proyectos verás demos, webs en vivo y código.', jobs: 'Los puestos abiertos están en la página de empleo.', contact: `Correo ${CONTACT.email} o teléfono/WhatsApp ${CONTACT.phone}.`,
     process: 'Hablamos, enviamos alcance y precio, construimos con demos semanales y lanzamos entregando el código.', services: 'Hacemos webs, apps, chatbots, agentes de IA, automatizaciones, 3D y seguridad. ¿Qué quieres construir?', lead: '¡Gracias! He pasado tus datos al equipo; te contactarán en un día laborable.', fallback: 'No estoy seguro. Deja tu correo o teléfono y el equipo te responderá.' },
-  de: { greet: `Hallo! Ich bin der Assistent von ${BRAND}. Frag mich nach Leistungen, Preisen oder Projekten.`, founder: `${BRAND} wurde von Veera Siva Abhiram und Veera Siva Abhishek gegründet, beide Gründer und Entwickler.`, price: 'Jedes Projekt bekommt nach einem kurzen Gespräch ein schriftliches Angebot. Einfache Websites ab unter ₹50k, Apps und KI-Agenten meist ₹2L bis ₹5L+.',
+  de: { greet: `Hallo! Ich bin der Assistent von ${BRAND}. Frag mich nach Leistungen, Preisen oder Projekten.`, founder: `${BRAND} wurde von Veera Siva Abhiram und Veera Siva Abhishek gegründet, beide Gründer und Entwickler.`, price: 'Jedes Projekt bekommt nach einem kurzen Gespräch ein schriftliches Angebot. Firmen-Websites ab etwa ₹68k, Online-Shops oder Web-Apps ab etwa ₹2.1L, KI-Chatbots ab etwa ₹1.25L.',
     time: 'Einfache Websites 1–2 Wochen, Apps und KI-Agenten 3–8 Wochen.', projects: 'Auf der Projektseite gibt es Demos, Live-Seiten und Code.', jobs: 'Offene Stellen stehen auf der Karriereseite.', contact: `E-Mail ${CONTACT.email} oder Telefon/WhatsApp ${CONTACT.phone}.`,
     process: 'Gespräch, schriftlicher Umfang und Preis, Bau mit wöchentlichen Demos, dann Start und Code-Übergabe.', services: 'Wir bauen Websites, Apps, Chatbots, KI-Agenten, Automatisierungen, 3D und Sicherheit. Was möchtest du bauen?', lead: 'Danke! Ich habe deine Daten ans Team gegeben; Antwort innerhalb eines Werktags.', fallback: 'Da bin ich unsicher. Hinterlass E-Mail oder Telefon, das Team antwortet.' },
-  fr: { greet: `Bonjour ! Je suis l’assistant de ${BRAND}. Posez-moi vos questions sur nos services, prix ou projets.`, founder: `${BRAND} a été fondée par Veera Siva Abhiram et Veera Siva Abhishek, tous deux fondateurs et développeurs.`, price: 'Chaque projet reçoit un devis écrit après un court appel. Un site simple démarre sous ₹50k ; applis et agents IA vont en général de ₹2L à ₹5L+.',
+  fr: { greet: `Bonjour ! Je suis l’assistant de ${BRAND}. Posez-moi vos questions sur nos services, prix ou projets.`, founder: `${BRAND} a été fondée par Veera Siva Abhiram et Veera Siva Abhishek, tous deux fondateurs et développeurs.`, price: 'Chaque projet reçoit un devis écrit après un court appel. Un site d’entreprise démarre vers ₹68k, une boutique en ligne ou une appli web vers ₹2.1L, un chatbot IA vers ₹1.25L.',
     time: 'Sites simples 1–2 semaines ; applis et agents IA 3–8 semaines.', projects: 'La page Projets propose démos, sites en ligne et code.', jobs: 'Les postes ouverts sont sur la page Carrières.', contact: `E-mail ${CONTACT.email} ou téléphone/WhatsApp ${CONTACT.phone}.`,
     process: 'On échange, on envoie périmètre et prix, on construit avec des démos hebdomadaires, puis on lance et on remet le code.', services: 'Sites, applis, chatbots, agents IA, automatisation, 3D et sécurité. Que voulez-vous construire ?', lead: 'Merci ! J’ai transmis vos coordonnées à l’équipe ; réponse sous un jour ouvré.', fallback: 'Je ne suis pas sûr. Laissez votre e-mail ou téléphone et l’équipe répondra.' },
 };

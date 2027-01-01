@@ -2335,8 +2335,9 @@ const server = http.createServer(async (req, res) => {
         if (r.perm && ![].concat(r.perm).some(p => can(user, p))) return fail(res, user ? 403 : 401, user ? `You need the "${[].concat(r.perm)[0]}" permission. Ask the admin.` : 'Please sign in');
         if (r.auth && !r.auth(user)) return fail(res, user ? 403 : 401, user ? 'Not allowed' : 'Please sign in');
         if (user && user.mustChangePw && req.method !== 'GET' && !/^\/api\/(auth|me)\//.test(url.pathname)) return fail(res, 403, 'Please choose a new password first (Account → Change password).');
-        if (['POST', 'PUT', 'DELETE'].includes(req.method) && user) { // CSRF: same-origin check for cookie-authenticated writes
-          const origin = req.headers.origin; if (origin && new URL(origin).host !== req.headers.host) return fail(res, 403, 'Cross-site request blocked');
+        if (['POST', 'PUT', 'DELETE'].includes(req.method)) { // CSRF: writes only from our own pages (the quote form /api/lead may be embedded on other sites)
+          const origin = req.headers.origin; let bad = false; try { bad = !!origin && new URL(origin).host !== req.headers.host; } catch { bad = true; }
+          if (bad && (user || url.pathname !== '/api/lead')) return fail(res, 403, 'Cross-site request blocked');
         }
         return await r.handler(req, res, { params, query: url.searchParams, user });
       }

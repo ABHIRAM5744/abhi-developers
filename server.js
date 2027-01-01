@@ -1168,6 +1168,17 @@ route('POST', '/api/lead', async (req, res) => {
   const { q, merged } = saveLead({ kind: b.kind === 'call' ? 'call' : 'message', name, email, phone, company: clean(b.company, 80), sector: clean(b.sector, 20),
     service: clean(b.service, 60), budget: LEADS.normBudget(b.budget) || clean(b.budget, 40), timeline: LEADS.normTimeline(b.timeline) || clean(b.timeline, 40),
     message, preferredTime: clean(b.preferredTime, 60), source: src.source === 'contact' ? 'start-page' : src.source, utm: src.utm }, req);
+  // a confirmation to the client: their idea arrived and the team will call back (at most one an hour per lead)
+  if (email && (!q.ackAt || Date.now() - new Date(q.ackAt) > 3600e3)) {
+    q.ackAt = now(); save();
+    const site = (process.env.SITE_URL || 'https://abhi-developers.com').replace(/\/$/, '');
+    const next = phone ? `Someone from our team will call you on ${phone} within one working day${b.preferredTime ? ' (you asked for ' + clean(b.preferredTime, 60) + ')' : ''} to understand what you need and talk through the next steps.`
+      : 'Someone from our team will get back to you within one working day to understand what you need and talk through the next steps.';
+    mailTo(email, `${BRAND}: we received your idea (ref ${q.ref})`,
+      `Hi ${firstName(name)},\n\nThank you for sharing your idea with ${BRAND}. ${merged ? 'We have added it to your earlier request.' : 'It has reached our team.'}\n\n${next}\n\n` +
+      `Your reference: ${q.ref}\n${b.service ? 'Service: ' + clean(b.service, 60) + '\n' : ''}\nWhat you told us:\n${message.slice(0, 600)}${message.length > 600 ? '…' : ''}\n\n` +
+      `If anything changes or you want to add details, simply reply to this email.\n\nWarm regards,\nTeam ${BRAND}\n${CONTACT.phone} · ${CONTACT.email}\n${site}\n`);
+  }
   ok(res, { ok: true, ref: q.ref, merged, message: merged ? 'Added to your earlier request. The team will reply soon.' : 'Thanks! The team will reply within one working day.' });
 });
 route('POST', '/api/contact', async (req, res) => {

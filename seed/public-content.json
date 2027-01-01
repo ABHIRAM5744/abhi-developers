@@ -712,6 +712,11 @@
         "id": "ai-engineers",
         "name": "AI engineers",
         "order": 2
+      },
+      {
+        "id": "developers",
+        "name": "Developers",
+        "order": 3
       }
     ],
     "members": [
@@ -797,183 +802,6 @@
               "points": [
                 "Ethical hacking and penetration testing with Kali Linux tools (Nmap, Wireshark, Metasploit)"
               ]
-            }
-          ],
-          "education": [
-            {
-              "school": "KL University",
-              "degree": "B.Tech, Computer Science and Engineering",
-              "period": "2022 – 2026",
-              "grade": "CGPA 8.77"
-            }
-          ],
-          "certifications": [
-            {
-              "name": "Certified Ethical Hacker (CEH)",
-              "issuer": "EC-Council",
-              "issued": "Feb 2025",
-              "credentialId": "ECC9385147206",
-              "url": "https://aspen.eccouncil.org/Verify",
-              "skills": [
-                "Ethical hacking",
-                "Penetration testing",
-                "Social engineering",
-                "Malware analysis"
-              ],
-              "summary": "Ethical hacking and penetration testing. To verify, enter the credential ID on the EC-Council page."
-            },
-            {
-              "name": "AWS Certified Cloud Practitioner",
-              "issuer": "Amazon Web Services",
-              "issued": "2024",
-              "expires": "2027",
-              "credentialId": "",
-              "url": "",
-              "skills": [
-                "AWS",
-                "Cloud fundamentals",
-                "Cloud security"
-              ],
-              "summary": "AWS cloud concepts, core services, security and pricing."
-            },
-            {
-              "name": "Salesforce Certified AI Associate",
-              "issuer": "Salesforce",
-              "issued": "Oct 2024",
-              "credentialId": "",
-              "url": "https://sforce.co/verifycerts",
-              "skills": [
-                "AI fundamentals",
-                "Salesforce AI"
-              ],
-              "summary": "Foundations of AI in Salesforce. To verify, search his name on the Salesforce certification page."
-            },
-            {
-              "name": "Agentic AI: Autonomous Portfolio Rebalancing Agent",
-              "issuer": "Zetheta Algorithms",
-              "issued": "Dec 2026",
-              "credentialId": "63df5b99",
-              "url": "https://zetheta.com/verify/63df5b99",
-              "skills": [
-                "Python",
-                "Optimisation",
-                "Backtesting",
-                "Explainable AI",
-                "Automated testing"
-              ],
-              "summary": "Built an agent that checks simulated investment portfolios, suggests tax-aware rebalancing, explains each decision and lets a person override it."
-            },
-            {
-              "name": "Agentic AI: Customer Service Agent",
-              "issuer": "Zetheta Algorithms",
-              "issued": "Dec 2026",
-              "credentialId": "96aa069b",
-              "url": "https://zetheta.com/verify/96aa069b",
-              "skills": [
-                "Python",
-                "Machine learning",
-                "Text classification",
-                "AI guardrails",
-                "Safety testing"
-              ],
-              "summary": "Built a banking support agent that works out what a customer needs, runs safety checks and hands sensitive cases to a person."
-            },
-            {
-              "name": "Agentic AI: Compliance Monitoring System",
-              "issuer": "Zetheta Algorithms",
-              "issued": "Dec 2026",
-              "credentialId": "0809faf2",
-              "url": "https://zetheta.com/verify/0809faf2",
-              "skills": [
-                "Python",
-                "Multi-agent systems",
-                "Risk detection",
-                "Human-in-the-loop"
-              ],
-              "summary": "Built a multi-agent system that reviews simulated transactions and messages for compliance risks, with the final decision left to a person."
-            },
-            {
-              "name": "Agentic AI: Autonomous Financial Research Agent",
-              "issuer": "Zetheta Algorithms",
-              "issued": "Dec 2026",
-              "credentialId": "ca73133e",
-              "url": "https://zetheta.com/verify/ca73133e",
-              "skills": [
-                "Python",
-                "AI agents",
-                "Tool use",
-                "Agent memory",
-                "Error handling"
-              ],
-              "summary": "Built a research agent that plans a task, gathers information with several tools, copes with failed sources and checks its results before reporting."
-            },
-            {
-              "name": "Building with the Claude API",
-              "issuer": "Anthropic",
-              "issued": "Oct 2026",
-              "credentialId": "regq93xqz7ej",
-              "url": "https://verify.skilljar.com/c/regq93xqz7ej",
-              "skills": [
-                "Claude API",
-                "Prompt engineering",
-                "Tool use",
-                "RAG",
-                "MCP",
-                "AI agents"
-              ],
-              "summary": "Hands-on course on building AI applications with Claude: prompts and evaluation, tool use, retrieval (RAG), Model Context Protocol and agent workflows."
-            },
-            {
-              "name": "Claude Academy: Claude 101",
-              "issuer": "Anthropic",
-              "issued": "Oct 2026",
-              "credentialId": "7e4b108a6cefa8661cc6bad7e44fedf4",
-              "url": "https://academy.claude.com/verify/7e4b108a6cefa8661cc6bad7e44fedf4",
-              "skills": [
-                "Prompting",
-                "Projects",
-                "Artifacts",
-                "Research"
-              ],
-              "summary": "Using Claude well for everyday work: clear prompts, Projects, Artifacts, research, document analysis and connected tools."
-            },
-            {
-              "name": "Claude Academy: AI Fluency: Framework and Foundations",
-              "issuer": "Anthropic",
-              "issued": "Oct 2026",
-              "credentialId": "430f68ab2096dfbbf52fbcca7912d617",
-              "url": "https://academy.claude.com/verify/430f68ab2096dfbbf52fbcca7912d617",
-              "skills": [
-                "AI fluency",
-                "Responsible AI"
-              ],
-              "summary": "Working with AI effectively, ethically and safely using the 4D framework: Delegation, Description, Discernment and Diligence."
-            },
-            {
-              "name": "Certificate of completion: Claude 101",
-              "issuer": "Anthropic",
-              "issued": "Aug 2026",
-              "credentialId": "has8agtvj2gz",
-              "url": "https://verify.skilljar.com/c/has8agtvj2gz",
-              "skills": [
-                "Generative AI",
-                "Prompt engineering"
-              ],
-              "summary": "Claude 101 course with the final assessment passed at 100%."
-            },
-            {
-              "name": "Red Hat Certified Enterprise Application Developer",
-              "issuer": "Red Hat",
-              "issued": "Jan 2025",
-              "expires": "Jan 2028",
-              "credentialId": "",
-              "url": "https://www.credly.com/badges/9d9a8d03-7ccb-4ea2-bc09-2bc7be92fe17",
-              "skills": [
-                "Linux",
-                "Open source",
-                "Networking"
-              ],
-              "summary": "Open-source enterprise application development and hands-on Red Hat Linux administration."
             }
           ],
           "links": [
@@ -1075,6 +903,193 @@
             "Indian Army Terrier Cyber Quest 2026, Bug Hunting track: reported SQL injection, XSS and broken access control",
             "NASA Space Apps Challenge 2026: built CipherPulse",
             "Gnani.ai Hackathon 2026: built VIRUS, a multilingual voice SOC"
+          ],
+          "education": [
+            {
+              "school": "KL University",
+              "degree": "B.Tech, Computer Science and Engineering",
+              "period": "2022 – 2026",
+              "grade": "CGPA 8.77"
+            }
+          ],
+          "certifications": [
+            {
+              "name": "Certified Ethical Hacker (CEH)",
+              "issuer": "EC-Council",
+              "issued": "Feb 2025",
+              "expires": "",
+              "credentialId": "ECC9385147206",
+              "url": "https://aspen.eccouncil.org/Verify",
+              "skills": [
+                "Ethical hacking",
+                "Penetration testing",
+                "Social engineering",
+                "Malware analysis"
+              ],
+              "summary": "Ethical hacking and penetration testing. To verify, enter the credential ID on the EC-Council page."
+            },
+            {
+              "name": "AWS Certified Cloud Practitioner",
+              "issuer": "Amazon Web Services",
+              "issued": "2024",
+              "expires": "2027",
+              "credentialId": "",
+              "url": "",
+              "skills": [
+                "AWS",
+                "Cloud fundamentals",
+                "Cloud security"
+              ],
+              "summary": "AWS cloud concepts, core services, security and pricing."
+            },
+            {
+              "name": "Salesforce Certified AI Associate",
+              "issuer": "Salesforce",
+              "issued": "Oct 2024",
+              "expires": "",
+              "credentialId": "",
+              "url": "https://sforce.co/verifycerts",
+              "skills": [
+                "AI fundamentals",
+                "Salesforce AI"
+              ],
+              "summary": "Foundations of AI in Salesforce. To verify, search his name on the Salesforce certification page."
+            },
+            {
+              "name": "Agentic AI: Autonomous Portfolio Rebalancing Agent",
+              "issuer": "Zetheta Algorithms",
+              "issued": "Dec 2026",
+              "expires": "",
+              "credentialId": "63df5b99",
+              "url": "https://zetheta.com/verify/63df5b99",
+              "skills": [
+                "Python",
+                "Optimisation",
+                "Backtesting",
+                "Explainable AI",
+                "Automated testing"
+              ],
+              "summary": "Built an agent that checks simulated investment portfolios, suggests tax-aware rebalancing, explains each decision and lets a person override it."
+            },
+            {
+              "name": "Agentic AI: Customer Service Agent",
+              "issuer": "Zetheta Algorithms",
+              "issued": "Dec 2026",
+              "expires": "",
+              "credentialId": "96aa069b",
+              "url": "https://zetheta.com/verify/96aa069b",
+              "skills": [
+                "Python",
+                "Machine learning",
+                "Text classification",
+                "AI guardrails",
+                "Safety testing"
+              ],
+              "summary": "Built a banking support agent that works out what a customer needs, runs safety checks and hands sensitive cases to a person."
+            },
+            {
+              "name": "Agentic AI: Compliance Monitoring System",
+              "issuer": "Zetheta Algorithms",
+              "issued": "Dec 2026",
+              "expires": "",
+              "credentialId": "0809faf2",
+              "url": "https://zetheta.com/verify/0809faf2",
+              "skills": [
+                "Python",
+                "Multi-agent systems",
+                "Risk detection",
+                "Human-in-the-loop"
+              ],
+              "summary": "Built a multi-agent system that reviews simulated transactions and messages for compliance risks, with the final decision left to a person."
+            },
+            {
+              "name": "Agentic AI: Autonomous Financial Research Agent",
+              "issuer": "Zetheta Algorithms",
+              "issued": "Dec 2026",
+              "expires": "",
+              "credentialId": "ca73133e",
+              "url": "https://zetheta.com/verify/ca73133e",
+              "skills": [
+                "Python",
+                "AI agents",
+                "Tool use",
+                "Agent memory",
+                "Error handling"
+              ],
+              "summary": "Built a research agent that plans a task, gathers information with several tools, copes with failed sources and checks its results before reporting."
+            },
+            {
+              "name": "Building with the Claude API",
+              "issuer": "Anthropic",
+              "issued": "Oct 2026",
+              "expires": "",
+              "credentialId": "regq93xqz7ej",
+              "url": "https://verify.skilljar.com/c/regq93xqz7ej",
+              "skills": [
+                "Claude API",
+                "Prompt engineering",
+                "Tool use",
+                "RAG",
+                "MCP",
+                "AI agents"
+              ],
+              "summary": "Hands-on course on building AI applications with Claude: prompts and evaluation, tool use, retrieval (RAG), Model Context Protocol and agent workflows."
+            },
+            {
+              "name": "Claude Academy: Claude 101",
+              "issuer": "Anthropic",
+              "issued": "Oct 2026",
+              "expires": "",
+              "credentialId": "7e4b108a6cefa8661cc6bad7e44fedf4",
+              "url": "https://academy.claude.com/verify/7e4b108a6cefa8661cc6bad7e44fedf4",
+              "skills": [
+                "Prompting",
+                "Projects",
+                "Artifacts",
+                "Research"
+              ],
+              "summary": "Using Claude well for everyday work: clear prompts, Projects, Artifacts, research, document analysis and connected tools."
+            },
+            {
+              "name": "Claude Academy: AI Fluency: Framework and Foundations",
+              "issuer": "Anthropic",
+              "issued": "Oct 2026",
+              "expires": "",
+              "credentialId": "430f68ab2096dfbbf52fbcca7912d617",
+              "url": "https://academy.claude.com/verify/430f68ab2096dfbbf52fbcca7912d617",
+              "skills": [
+                "AI fluency",
+                "Responsible AI"
+              ],
+              "summary": "Working with AI effectively, ethically and safely using the 4D framework: Delegation, Description, Discernment and Diligence."
+            },
+            {
+              "name": "Certificate of completion: Claude 101",
+              "issuer": "Anthropic",
+              "issued": "Aug 2026",
+              "expires": "",
+              "credentialId": "has8agtvj2gz",
+              "url": "https://verify.skilljar.com/c/has8agtvj2gz",
+              "skills": [
+                "Generative AI",
+                "Prompt engineering"
+              ],
+              "summary": "Claude 101 course with the final assessment passed at 100%."
+            },
+            {
+              "name": "Red Hat Certified Enterprise Application Developer",
+              "issuer": "Red Hat",
+              "issued": "Jan 2025",
+              "expires": "Jan 2028",
+              "credentialId": "",
+              "url": "https://www.credly.com/badges/9d9a8d03-7ccb-4ea2-bc09-2bc7be92fe17",
+              "skills": [
+                "Linux",
+                "Open source",
+                "Networking"
+              ],
+              "summary": "Open-source enterprise application development and hands-on Red Hat Linux administration."
+            }
           ]
         }
       },
@@ -1176,236 +1191,6 @@
               ]
             }
           ],
-          "education": [
-            {
-              "school": "KL University",
-              "degree": "B.Tech, Computer Science and Engineering (minor: Cyber Security and Blockchain)",
-              "period": "2022 – 2026",
-              "grade": "CGPA 9.15"
-            }
-          ],
-          "certifications": [
-            {
-              "name": "Certified Ethical Hacker Master (CEH v13)",
-              "issuer": "EC-Council",
-              "issued": "Aug 2026",
-              "credentialId": "ECC3648295017",
-              "url": "https://aspen.eccouncil.org/Verify",
-              "skills": [
-                "Ethical hacking",
-                "Penetration testing",
-                "Practical exam"
-              ],
-              "summary": "EC-Council’s top CEH level: passed both the CEH knowledge exam and the hands-on CEH Practical. To verify, enter the credential ID or the name Siva Abhishek Veera on the EC-Council page."
-            },
-            {
-              "name": "CEH Practical (CEH v13)",
-              "issuer": "EC-Council",
-              "issued": "Aug 2026",
-              "credentialId": "ECC3852906417",
-              "url": "https://aspen.eccouncil.org/Verify",
-              "skills": [
-                "Hands-on hacking lab",
-                "Exploitation",
-                "Reconnaissance"
-              ],
-              "summary": "A 6-hour hands-on exam on real machines: finding and exploiting vulnerabilities across systems, networks and web apps."
-            },
-            {
-              "name": "Certified Ethical Hacker (CEH v12)",
-              "issuer": "EC-Council",
-              "issued": "Feb 2025",
-              "expires": "Mar 2027",
-              "credentialId": "ECC0813647529",
-              "url": "https://aspen.eccouncil.org/Verify",
-              "skills": [
-                "Ethical hacking",
-                "Social engineering",
-                "Malware analysis"
-              ],
-              "summary": "Ethical hacking and penetration testing. To verify, enter the credential ID on the EC-Council page."
-            },
-            {
-              "name": "AI Agent Security & Prompt Injection with IBM",
-              "issuer": "ProoV",
-              "issued": "Dec 2026",
-              "credentialId": "PRV-2026-69BBBC48",
-              "url": "https://goproov.com/verify/69bbbc48d9a45af27650dca277266f1f96a5ce7072a2713e0e4cb35c2bb4e25a",
-              "skills": [
-                "AI agent security",
-                "Prompt injection",
-                "IBM"
-              ],
-              "summary": "Project certificate: securing AI agents against prompt injection, with every evaluation criterion passed."
-            },
-            {
-              "name": "AWS Certified Cloud Practitioner",
-              "issuer": "Amazon Web Services",
-              "issued": "2024",
-              "expires": "2027",
-              "credentialId": "",
-              "url": "https://www.credly.com/badges/629189ef-e1c9-428f-b26b-7575ccbd6dc4/public_url",
-              "skills": [
-                "AWS",
-                "Cloud fundamentals",
-                "Cloud security"
-              ],
-              "summary": "AWS cloud concepts, core services, security and pricing."
-            },
-            {
-              "name": "Certified Network Security Practitioner (CNSP)",
-              "issuer": "The SecOps Group",
-              "issued": "Nov 2025",
-              "credentialId": "10774097",
-              "url": "https://candidate.speedexam.net/certificate.aspx?SSTATE=am4131EniU8ntjp4bO5mXbuXKLQFotYVLGz8PZO2xWDFrzZzQ8LXp5BTECsCdUwPNKQCIqiF0yJSY3MlXavRM9Yrk3Oz3vo6upO00OU8N2U=",
-              "skills": [
-                "Network security",
-                "Infrastructure testing"
-              ],
-              "summary": "Practical network security and infrastructure penetration testing exam."
-            },
-            {
-              "name": "Google Cybersecurity Professional Certificate V2",
-              "issuer": "Google",
-              "issued": "Jun 2024",
-              "credentialId": "",
-              "url": "https://www.credly.com/badges/42b34131-fd16-4bcd-b8c8-f81293a022cf/public_url",
-              "skills": [
-                "Security operations",
-                "SIEM",
-                "Linux",
-                "Python"
-              ],
-              "summary": "Google’s professional certificate in security operations, SIEM tools, Linux, SQL and Python for security."
-            },
-            {
-              "name": "Java Full Stack (Digital Skills Readiness Program)",
-              "issuer": "Wipro TalentNext",
-              "issued": "Oct 2025",
-              "credentialId": "TNext_SE_25_J_250890975",
-              "url": "",
-              "skills": [
-                "Java",
-                "Full stack"
-              ],
-              "summary": "Wipro’s Java full-stack readiness program, Jul – Oct 2025."
-            },
-            {
-              "name": "Certified Phishing Prevention Specialist (CPPS)",
-              "issuer": "Hack & Fix",
-              "issued": "Dec 2025",
-              "credentialId": "2136-1683-1491-1470",
-              "url": "",
-              "skills": [
-                "Phishing prevention",
-                "Cybersecurity tools"
-              ],
-              "summary": "Spotting, preventing and responding to phishing attacks. The certificate is on his LinkedIn profile."
-            },
-            {
-              "name": "Datacom Cybersecurity Job Simulation",
-              "issuer": "Forage",
-              "issued": "Jul 2025",
-              "credentialId": "8u8t8okdxL4258Z6P",
-              "url": "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/gCW7Xki5Y3vNpBmnn/yTszJTvkHFBH6zAn3_gCW7Xki5Y3vNpBmnn_NfuTHpHPCWFQe7R4C_1753151032537_completion_certificate.pdf",
-              "skills": [
-                "Incident investigation",
-                "Risk assessment",
-                "Security reporting"
-              ],
-              "summary": "Investigated a simulated cyberattack, wrote a findings report with recommendations and ran a full risk assessment for a client."
-            },
-            {
-              "name": "Exam Prep SCS-C02: AWS Certified Security – Specialty",
-              "issuer": "Whizlabs (Coursera)",
-              "issued": "Jan 2025",
-              "credentialId": "FOD2NHU0856Q",
-              "url": "https://www.coursera.org/account/accomplishments/specialization/FOD2NHU0856Q",
-              "skills": [
-                "AWS security",
-                "Cloud security"
-              ],
-              "summary": "Specialization preparing for the AWS Certified Security – Specialty exam."
-            },
-            {
-              "name": "AWS: Threat Detection, Logging and Monitoring",
-              "issuer": "Whizlabs (Coursera)",
-              "issued": "Jan 2025",
-              "credentialId": "JS1WCGXWX0DQ",
-              "url": "https://www.coursera.org/account/accomplishments/verify/JS1WCGXWX0DQ",
-              "skills": [
-                "Threat detection",
-                "Logging",
-                "Monitoring"
-              ],
-              "summary": "Detecting threats on AWS with logging and monitoring services."
-            },
-            {
-              "name": "Red Hat Certified Enterprise Application Developer",
-              "issuer": "Red Hat",
-              "issued": "Nov 2024",
-              "credentialId": "240-198-432",
-              "url": "https://www.credly.com/go/X0DzD7W7",
-              "skills": [
-                "Java",
-                "Red Hat JBoss EAP",
-                "Enterprise apps"
-              ],
-              "summary": "Building secure enterprise Java applications with APIs and microservices on Red Hat JBoss EAP."
-            },
-            {
-              "name": "Salesforce Certified AI Specialist",
-              "issuer": "Salesforce",
-              "issued": "Nov 2024",
-              "credentialId": "5178603",
-              "url": "https://sforce.co/verifycerts",
-              "skills": [
-                "AI strategy",
-                "Agentforce",
-                "AI terminology"
-              ],
-              "summary": "Salesforce AI and Agentforce. To verify, search his name on the Salesforce certification page."
-            },
-            {
-              "name": "Salesforce Certified AI Associate",
-              "issuer": "Salesforce",
-              "issued": "Oct 2024",
-              "credentialId": "5105557",
-              "url": "https://sforce.co/verifycerts",
-              "skills": [
-                "AI fundamentals",
-                "AI terminology"
-              ],
-              "summary": "Foundations of AI in Salesforce. To verify, search his name on the Salesforce certification page."
-            },
-            {
-              "name": "Windows Penetration Testing Essentials",
-              "issuer": "EC-Council",
-              "issued": "Oct 2024",
-              "credentialId": "366553",
-              "url": "",
-              "skills": [
-                "Exploitation",
-                "EternalBlue",
-                "Persistence",
-                "Payload encoding",
-                "Service enumeration"
-              ],
-              "summary": "Hands-on Windows penetration testing, from enumeration to exploitation and persistence."
-            },
-            {
-              "name": "Power of Next Generation Firewalls",
-              "issuer": "EC-Council",
-              "issued": "Oct 2024",
-              "credentialId": "366546",
-              "url": "",
-              "skills": [
-                "Firewalls",
-                "Threat hunting"
-              ],
-              "summary": "How next-generation firewalls detect and block threats."
-            }
-          ],
           "links": [
             {
               "label": "GitHub",
@@ -1466,18 +1251,273 @@
             "Ranked 14th, SANS NetWars Demo CTF at GISEC Global 2026",
             "Publication: “Vulnerability Assessment & Penetration Testing for Applications Security”, IJERT Vol. 14, Issue 11 (Nov 2025)",
             "In progress: CompTIA Security+"
+          ],
+          "education": [
+            {
+              "school": "KL University",
+              "degree": "B.Tech, Computer Science and Engineering (minor: Cyber Security and Blockchain)",
+              "period": "2022 – 2026",
+              "grade": "CGPA 9.15"
+            }
+          ],
+          "certifications": [
+            {
+              "name": "Certified Ethical Hacker Master (CEH v13)",
+              "issuer": "EC-Council",
+              "issued": "Aug 2026",
+              "expires": "",
+              "credentialId": "ECC3648295017",
+              "url": "https://aspen.eccouncil.org/Verify",
+              "skills": [
+                "Ethical hacking",
+                "Penetration testing",
+                "Practical exam"
+              ],
+              "summary": "EC-Council’s top CEH level: passed both the CEH knowledge exam and the hands-on CEH Practical. To verify, enter the credential ID or the name Siva Abhishek Veera on the EC-Council page."
+            },
+            {
+              "name": "CEH Practical (CEH v13)",
+              "issuer": "EC-Council",
+              "issued": "Aug 2026",
+              "expires": "",
+              "credentialId": "ECC3852906417",
+              "url": "https://aspen.eccouncil.org/Verify",
+              "skills": [
+                "Hands-on hacking lab",
+                "Exploitation",
+                "Reconnaissance"
+              ],
+              "summary": "A 6-hour hands-on exam on real machines: finding and exploiting vulnerabilities across systems, networks and web apps."
+            },
+            {
+              "name": "Certified Ethical Hacker (CEH v12)",
+              "issuer": "EC-Council",
+              "issued": "Feb 2025",
+              "expires": "Mar 2027",
+              "credentialId": "ECC0813647529",
+              "url": "https://aspen.eccouncil.org/Verify",
+              "skills": [
+                "Ethical hacking",
+                "Social engineering",
+                "Malware analysis"
+              ],
+              "summary": "Ethical hacking and penetration testing. To verify, enter the credential ID on the EC-Council page."
+            },
+            {
+              "name": "AI Agent Security & Prompt Injection with IBM",
+              "issuer": "ProoV",
+              "issued": "Dec 2026",
+              "expires": "",
+              "credentialId": "PRV-2026-69BBBC48",
+              "url": "https://goproov.com/verify/69bbbc48d9a45af27650dca277266f1f96a5ce7072a2713e0e4cb35c2bb4e25a",
+              "skills": [
+                "AI agent security",
+                "Prompt injection",
+                "IBM"
+              ],
+              "summary": "Project certificate: securing AI agents against prompt injection, with every evaluation criterion passed."
+            },
+            {
+              "name": "AWS Certified Cloud Practitioner",
+              "issuer": "Amazon Web Services",
+              "issued": "2024",
+              "expires": "2027",
+              "credentialId": "",
+              "url": "https://www.credly.com/badges/629189ef-e1c9-428f-b26b-7575ccbd6dc4/public_url",
+              "skills": [
+                "AWS",
+                "Cloud fundamentals",
+                "Cloud security"
+              ],
+              "summary": "AWS cloud concepts, core services, security and pricing."
+            },
+            {
+              "name": "Certified Network Security Practitioner (CNSP)",
+              "issuer": "The SecOps Group",
+              "issued": "Nov 2025",
+              "expires": "",
+              "credentialId": "10774097",
+              "url": "https://candidate.speedexam.net/certificate.aspx?SSTATE=am4131EniU8ntjp4bO5mXbuXKLQFotYVLGz8PZO2xWDFrzZzQ8LXp5BTECsCdUwPNKQCIqiF0yJSY3MlXavRM9Yrk3Oz3vo6upO00OU8N2U=",
+              "skills": [
+                "Network security",
+                "Infrastructure testing"
+              ],
+              "summary": "Practical network security and infrastructure penetration testing exam."
+            },
+            {
+              "name": "Google Cybersecurity Professional Certificate V2",
+              "issuer": "Google",
+              "issued": "Jun 2024",
+              "expires": "",
+              "credentialId": "",
+              "url": "https://www.credly.com/badges/42b34131-fd16-4bcd-b8c8-f81293a022cf/public_url",
+              "skills": [
+                "Security operations",
+                "SIEM",
+                "Linux",
+                "Python"
+              ],
+              "summary": "Google’s professional certificate in security operations, SIEM tools, Linux, SQL and Python for security."
+            },
+            {
+              "name": "Java Full Stack (Digital Skills Readiness Program)",
+              "issuer": "Wipro TalentNext",
+              "issued": "Oct 2025",
+              "expires": "",
+              "credentialId": "TNext_SE_25_J_250890975",
+              "url": "",
+              "skills": [
+                "Java",
+                "Full stack"
+              ],
+              "summary": "Wipro’s Java full-stack readiness program, Jul – Oct 2025."
+            },
+            {
+              "name": "Certified Phishing Prevention Specialist (CPPS)",
+              "issuer": "Hack & Fix",
+              "issued": "Dec 2025",
+              "expires": "",
+              "credentialId": "2136-1683-1491-1470",
+              "url": "",
+              "skills": [
+                "Phishing prevention",
+                "Cybersecurity tools"
+              ],
+              "summary": "Spotting, preventing and responding to phishing attacks. The certificate is on his LinkedIn profile."
+            },
+            {
+              "name": "Datacom Cybersecurity Job Simulation",
+              "issuer": "Forage",
+              "issued": "Jul 2025",
+              "expires": "",
+              "credentialId": "8u8t8okdxL4258Z6P",
+              "url": "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/gCW7Xki5Y3vNpBmnn/yTszJTvkHFBH6zAn3_gCW7Xki5Y3vNpBmnn_NfuTHpHPCWFQe7R4C_1753151032537_completion_certificate.pdf",
+              "skills": [
+                "Incident investigation",
+                "Risk assessment",
+                "Security reporting"
+              ],
+              "summary": "Investigated a simulated cyberattack, wrote a findings report with recommendations and ran a full risk assessment for a client."
+            },
+            {
+              "name": "Exam Prep SCS-C02: AWS Certified Security – Specialty",
+              "issuer": "Whizlabs (Coursera)",
+              "issued": "Jan 2025",
+              "expires": "",
+              "credentialId": "FOD2NHU0856Q",
+              "url": "https://www.coursera.org/account/accomplishments/specialization/FOD2NHU0856Q",
+              "skills": [
+                "AWS security",
+                "Cloud security"
+              ],
+              "summary": "Specialization preparing for the AWS Certified Security – Specialty exam."
+            },
+            {
+              "name": "AWS: Threat Detection, Logging and Monitoring",
+              "issuer": "Whizlabs (Coursera)",
+              "issued": "Jan 2025",
+              "expires": "",
+              "credentialId": "JS1WCGXWX0DQ",
+              "url": "https://www.coursera.org/account/accomplishments/verify/JS1WCGXWX0DQ",
+              "skills": [
+                "Threat detection",
+                "Logging",
+                "Monitoring"
+              ],
+              "summary": "Detecting threats on AWS with logging and monitoring services."
+            },
+            {
+              "name": "Red Hat Certified Enterprise Application Developer",
+              "issuer": "Red Hat",
+              "issued": "Nov 2024",
+              "expires": "",
+              "credentialId": "240-198-432",
+              "url": "https://www.credly.com/go/X0DzD7W7",
+              "skills": [
+                "Java",
+                "Red Hat JBoss EAP",
+                "Enterprise apps"
+              ],
+              "summary": "Building secure enterprise Java applications with APIs and microservices on Red Hat JBoss EAP."
+            },
+            {
+              "name": "Salesforce Certified AI Specialist",
+              "issuer": "Salesforce",
+              "issued": "Nov 2024",
+              "expires": "",
+              "credentialId": "5178603",
+              "url": "https://sforce.co/verifycerts",
+              "skills": [
+                "AI strategy",
+                "Agentforce",
+                "AI terminology"
+              ],
+              "summary": "Salesforce AI and Agentforce. To verify, search his name on the Salesforce certification page."
+            },
+            {
+              "name": "Salesforce Certified AI Associate",
+              "issuer": "Salesforce",
+              "issued": "Oct 2024",
+              "expires": "",
+              "credentialId": "5105557",
+              "url": "https://sforce.co/verifycerts",
+              "skills": [
+                "AI fundamentals",
+                "AI terminology"
+              ],
+              "summary": "Foundations of AI in Salesforce. To verify, search his name on the Salesforce certification page."
+            },
+            {
+              "name": "Windows Penetration Testing Essentials",
+              "issuer": "EC-Council",
+              "issued": "Oct 2024",
+              "expires": "",
+              "credentialId": "366553",
+              "url": "",
+              "skills": [
+                "Exploitation",
+                "EternalBlue",
+                "Persistence",
+                "Payload encoding",
+                "Service enumeration"
+              ],
+              "summary": "Hands-on Windows penetration testing, from enumeration to exploitation and persistence."
+            },
+            {
+              "name": "Power of Next Generation Firewalls",
+              "issuer": "EC-Council",
+              "issued": "Oct 2024",
+              "expires": "",
+              "credentialId": "366546",
+              "url": "",
+              "skills": [
+                "Firewalls",
+                "Threat hunting"
+              ],
+              "summary": "How next-generation firewalls detect and block threats."
+            }
           ]
         }
       },
       {
+        "id": "m_mybwclns",
+        "name": "Karuturi Teja Sri Sai Chakradhar",
+        "role": "CO Founder",
+        "group": "leadership",
+        "photo": "",
+        "order": 4,
+        "visible": true,
+        "linkedin": "https://www.linkedin.com/in/karuturi-chakradharchowdary-8b992b2a7/"
+      },
+      {
         "id": "m_8c8a265bdeaf",
-        "name": "Siva Abhiram Veera",
+        "name": "Jyotika Tammineedi",
         "role": "Ai developer",
         "group": "ai-engineers",
         "photo": "",
         "order": 50,
         "visible": true,
-        "linkedin": ""
+        "linkedin": "https://www.linkedin.com/in/jyotika-tammineedi-3a784b258/"
       }
     ]
   },

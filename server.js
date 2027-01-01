@@ -611,6 +611,9 @@ function jsVer() {
   if (JSV.v && Date.now() - JSV.at < 2000) return JSV.v;
   const h = crypto.createHash('md5');
   (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (f.name.endsWith('.js')) h.update(f.name).update(fs.readFileSync(p)); } })(path.join(PUBLIC, 'js'));
+  // scripts add stylesheets (e.g. assistant.css), so a changed stylesheet must change the script version too,
+  // otherwise returning visitors keep a cached script that still points at the old stylesheet
+  try { for (const f of fs.readdirSync(path.join(PUBLIC, 'css')).sort()) if (f.endsWith('.css')) h.update(f).update(fs.readFileSync(path.join(PUBLIC, 'css', f))); } catch { /* no css folder */ }
   JSV = { at: Date.now(), v: h.digest('hex').slice(0, 10) }; return JSV.v;
 }
 const verFor = rel => (rel.endsWith('.js') && rel.startsWith('/js/') ? jsVer() : fileVer(path.join(PUBLIC, rel)));

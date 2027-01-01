@@ -216,6 +216,27 @@ export function trustHtml(p) {
       ${facts.length ? `<dl class="trust-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
       ${done.length ? `<h3 class="h-sm">What we delivered</h3><ul class="trust-list">${done.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</section>`;
 }
+
+// facts and points for the panel on a project page without client details (same in site.js and server.js)
+function glanceOf(p) {
+  if (p.category === 'client' && p.trust) return null;
+  const pts = String(p.body || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-Z"(])/).map(s => s.trim().replace(/\.$/, '')).filter(s => s.length > 12).slice(0, 8);
+  const live = /^https?:\/\//i.test(p.live || ''), gh = /^https?:\/\//i.test(p.github || '');
+  const facts = [['Type', (p.tags || []).slice(0, 2).join(', ') || (p.category === 'client' ? 'Client project' : 'Own product')],
+    ['Year', p.year ? String(p.year) : ''], ['Built with', (p.stack || []).slice(0, 4).join(', ')],
+    ['Status', live && gh ? 'Live demo and open source code' : live ? 'Live demo online' : gh ? 'Open source on GitHub' : p.video ? 'Demo video available' : 'Built and tested'],
+    ['Made by', p.category === 'client' && p.client ? 'Abhi Developers for ' + p.client : 'Abhi Developers']].filter(f => f[1]);
+  return { facts, points: pts.length >= 2 ? pts : [] };
+}
+function glanceMarkup(p) {
+  const g = glanceOf(p); if (!g) return '';
+  return `<section class="block trust-box glance-box" aria-labelledby="glance-h"><div class="trust-head"><span class="trust-seal" aria-hidden="true">✓</span><div><h2 id="glance-h">Project at a glance</h2><p>What it is, what it does and what it is built with.</p></div></div>
+      <dl class="trust-facts">${g.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      ${g.points.length ? `<h3 class="h-sm">What it does</h3><ul class="trust-list">${g.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</section>`;
+}
+// the plain description paragraph is shown only when the panel did not already list it
+const showBody = p => !!p.body && !(glanceOf(p) || { points: [] }).points.length;
+export { glanceMarkup, showBody };
 // The All view of the projects page: one folder per kind, client work first (same as foldersHtml() in server.js)
 const FOLDERS = [['client', 'Client projects', 'Work delivered for real companies, with proof you can check.'], ['personal', 'Personal projects', 'Products and experiments we built ourselves.']];
 export function projectFolders(list) {

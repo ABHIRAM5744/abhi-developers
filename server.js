@@ -548,6 +548,26 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 let EN_TEXT = null;
 const enText = k => { if (!EN_TEXT) { try { EN_TEXT = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'js', 'i18n.js'), 'utf8').match(/const T = \{ en: (\{[\s\S]*?\}) \};/)[1]); } catch { EN_TEXT = {}; } } return EN_TEXT[k] || ''; };
 const span = k => `<span data-i18n="${k}">${esc(enText(k))}</span>`;
+
+// facts and points for the panel on a project page without client details (same in site.js and server.js)
+function glanceOf(p) {
+  if (p.category === 'client' && p.trust) return null;
+  const pts = String(p.body || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-Z"(])/).map(s => s.trim().replace(/\.$/, '')).filter(s => s.length > 12).slice(0, 8);
+  const live = /^https?:\/\//i.test(p.live || ''), gh = /^https?:\/\//i.test(p.github || '');
+  const facts = [['Type', (p.tags || []).slice(0, 2).join(', ') || (p.category === 'client' ? 'Client project' : 'Own product')],
+    ['Year', p.year ? String(p.year) : ''], ['Built with', (p.stack || []).slice(0, 4).join(', ')],
+    ['Status', live && gh ? 'Live demo and open source code' : live ? 'Live demo online' : gh ? 'Open source on GitHub' : p.video ? 'Demo video available' : 'Built and tested'],
+    ['Made by', p.category === 'client' && p.client ? 'Abhi Developers for ' + p.client : 'Abhi Developers']].filter(f => f[1]);
+  return { facts, points: pts.length >= 2 ? pts : [] };
+}
+function glanceMarkup(p) {
+  const g = glanceOf(p); if (!g) return '';
+  return `<section class="block trust-box glance-box" aria-labelledby="glance-h"><div class="trust-head"><span class="trust-seal" aria-hidden="true">✓</span><div><h2 id="glance-h">Project at a glance</h2><p>What it is, what it does and what it is built with.</p></div></div>
+      <dl class="trust-facts">${g.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      ${g.points.length ? `<h3 class="h-sm">What it does</h3><ul class="trust-list">${g.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</section>`;
+}
+// the plain description paragraph is shown only when the panel did not already list it
+const showBody = p => !!p.body && !(glanceOf(p) || { points: [] }).points.length;
 function trustMarkup(p) { // proof panel for client work: who the client is, what was delivered, where it stands (same as public/project.html)
   const t = p.trust; if (p.category !== 'client' || !t) return '';
   const facts = (t.facts || []).filter(f => Array.isArray(f) && f[0] && f[1]), done = (t.delivered || []).filter(Boolean);
@@ -574,8 +594,8 @@ function projectMarkup(p) {
           </div>
           ${(p.stack || []).length ? `<h2 class="h-sm" data-i18n="proj.stack">${esc(enText('proj.stack'))}</h2><div class="chips">${p.stack.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>` : ''}
         </div></div>
-      ${trustMarkup(p)}
-      ${p.body ? `<section class="block" style="padding-bottom:1rem"><p style="font-size:var(--step-1);max-width:70ch">${esc(p.body).replace(/\n/g, '<br>')}</p></section>` : ''}
+      ${trustMarkup(p)}${glanceMarkup(p)}
+      ${showBody(p) ? `<section class="block" style="padding-bottom:1rem"><p style="font-size:var(--step-1);max-width:70ch">${esc(p.body).replace(/\n/g, '<br>')}</p></section>` : ''}
       ${(p.images || []).length ? `<section class="block" style="padding-top:1rem"><h2 data-i18n="proj.gallery">${esc(enText('proj.gallery'))}</h2><div class="gallery">${p.images.map((x, i) => `<img src="${esc(x)}" alt="${esc(p.title)} — picture ${i + 1}" loading="lazy" tabindex="0">`).join('')}</div></section>` : ''}`;
 }
 function fillJobs(html) { // open roles are in the careers page HTML from the start

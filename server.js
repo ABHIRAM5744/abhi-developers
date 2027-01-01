@@ -1022,7 +1022,7 @@ route('GET', '/api/projects', (req, res, { query }) => {
   let list = db.projects.filter(p => p.published);
   if (query.get('category')) list = list.filter(p => p.category === query.get('category'));
   if (query.get('featured')) list = list.filter(p => p.featured);
-  list.sort((a, b) => (a.order || 99) - (b.order || 99) || b.createdAt.localeCompare(a.createdAt));
+  list.sort((a, b) => (a.category === 'client' ? 0 : 1) - (b.category === 'client' ? 0 : 1) || (a.order || 99) - (b.order || 99) || String(b.createdAt).localeCompare(String(a.createdAt))); // client work always first
   ok(res, list.map(withThumb));
 });
 route('GET', '/api/projects/:id', (req, res, { params }) => {

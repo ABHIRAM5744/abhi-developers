@@ -52,7 +52,7 @@ const REGIONS = [
     hours: 'Almost the same working day: India is only 1.5 hours ahead of the UAE, so we are online through your whole business day.',
     privacy: 'Built with the UAE Personal Data Protection Law and Saudi PDPL in mind: consent, data minimisation, encryption and access control, plus security hardening and monitoring.',
     money: 'Quotes and invoices in AED or USD, paid by milestone, with a written agreement before work starts.',
-    extra: 'Experience in the region: we built and maintain the bilingual English/Arabic website and IT security for Red Sea Eagle Electromechanical Contracting in Abu Dhabi, and every site we build can run right-to-left in Arabic.',
+    extra: 'Experience in the region: our founder has worked on-site in Abu Dhabi, and every site we build can run right-to-left in Arabic.',
     tz: 'Asia/Dubai' },
   { slug: 'india', name: 'India', short: 'Indian',
     title: 'Website, app and AI development for businesses in India', seoTitle: 'Website, app and AI development in India',

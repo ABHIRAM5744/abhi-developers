@@ -52,7 +52,7 @@
   </form>
   <aside class="start-aside">
     <h2 class="no-split">What happens next</h2>
-    <ol><li><b>We read it</b><span>The team sees your request straight away.</span></li><li><b>We reply</b><span>Within one working day, with questions or a price range.</span></li><li><b>You get a written quote</b><span>Scope, price and timeline before any work starts.</span></li></ol>
+    <ol><li><b>We read it</b><span>The team sees your request straight away.</span></li><li><b>We reply</b><span>Within one working day, with a few questions and a time for a short call.</span></li><li><b>You get a written quote</b><span>Scope, price and timeline before any work starts.</span></li></ol>
     <p>Prefer to talk? <a id="s-wa" target="_blank" rel="noopener">WhatsApp us</a> or <a href="/contact#call">book a call</a>.</p>
   </aside>
 </section>
@@ -67,6 +67,7 @@ const f = document.getElementById('start-form'), steps = [...f.querySelectorAll(
 const back = document.getElementById('back'), next = document.getElementById('next'), bar = document.getElementById('sp');
 let at = 0;
 const pre = qs.get('sector'); if (pre && f.querySelector(`[name=sector][value="${CSS.escape(pre)}"]`)) { f.querySelector(`[name=sector][value="${CSS.escape(pre)}"]`).checked = true; at = 1; }
+  const sv = qs.get('service'); if (sv && f.message && !f.message.value) f.message.value = sv.replace(/[<>]/g, '').slice(0, 60) + ': ';
 try { const n = localStorage.getItem('ad.visitorName'); if (n) f.name.value = n; } catch {}
 function show() { steps.forEach((s, i) => { s.hidden = i !== at; }); back.hidden = at === 0; next.textContent = at === steps.length - 1 ? 'Send request' : 'Next'; bar.style.width = ((at + 1) / steps.length * 100) + '%'; err.textContent = ''; }
 function valid() {

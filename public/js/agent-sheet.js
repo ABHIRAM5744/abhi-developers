@@ -1,7 +1,6 @@
 // Panels inside the chat window: the preliminary estimate (editable project summary → contact → proposal request)
 // and "talk to a person". Loaded only when opened.
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const money = (n, sym = '₹') => sym + Math.round(n || 0).toLocaleString('en-IN');
 async function post(url, body) { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Something went wrong. Try again.'); return d; }
 const srcTag = s => s && s.kind === 'ai' ? `<span class="sh-tag ai">Read by AI · ${esc(s.model || '')}</span>` : '<span class="sh-tag">Read by built-in rules</span>';
 
@@ -13,10 +12,7 @@ export async function openSheet(el, kind, { onClose }) {
   const draw = () => {
     const s = d.srs, e = d.estimate;
     el.innerHTML = `<div class="sh"><header><strong>Your project summary</strong><button type="button" class="as-x" aria-label="Back to chat" data-x>✕</button></header>
-      <div class="sh-est"><span>Preliminary estimate</span><b>${money(e.min, e.symbol)} – ${money(e.max, e.symbol)}</b><small>${esc(e.typeLabel)} · about ${esc(e.durationLabel)} · ${e.totalHours} hours · confidence ${e.confidence}%</small>
-        ${e.budgetFit ? `<span class="sh-fit ${e.budgetFit.fits ? 'ok' : 'no'}">${esc(e.budgetFit.text)}</span>` : ''}
-        <span class="sh-tag rules">Calculated by our pricing rules, not by AI. The team confirms the final quote.</span></div>
-      <div class="sh-pk">${e.packages.map(p => `<div><b>${esc(p.label)}</b><span>${money(p.price, e.symbol)}</span><small>${p.weeks} wk</small></div>`).join('')}</div>
+      <div class="sh-est"><span>Project summary</span><b>${esc(e.typeLabel)}</b><small>About ${esc(e.durationLabel)}. The price is agreed with you on a short call.</small></div>
       <form class="sh-form" novalidate><p class="sh-h">Check the details ${srcTag(s.source)}</p>
         <label>What it should do<textarea name="objective" rows="2" maxlength="600">${esc(s.objective)}</textarea></label>
         <div class="sh-row"><label>Type<select name="projectType">${Object.entries(d.types).map(([k, v]) => `<option value="${k}" ${k === s.projectType ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
@@ -24,8 +20,8 @@ export async function openSheet(el, kind, { onClose }) {
         <fieldset><legend>Features</legend><div class="sh-feats">${Object.entries(d.featureLabels).map(([k, v]) => `<label><input type="checkbox" name="features" value="${k}" ${s.features.includes(k) ? 'checked' : ''}> ${esc(v)}</label>`).join('')}</div></fieldset>
         <fieldset><legend>Platforms</legend><div class="sh-feats">${[['web', 'Web'], ['android', 'Android'], ['ios', 'iPhone']].map(([k, v]) => `<label><input type="checkbox" name="platforms" value="${k}" ${s.platforms.includes(k) ? 'checked' : ''}> ${v}</label>`).join('')}</div></fieldset>
         <div class="sh-row"><label>Budget<input name="budget" value="${esc(s.budget)}" placeholder="₹1.5L"></label><label>Needed by<input name="deadline" value="${esc(s.deadline)}" placeholder="within 2 months"></label></div>
-        <button type="button" class="sh-btn" data-recalc>Update estimate</button>
-        ${s.questions && s.questions.length ? `<p class="sh-q">To sharpen the estimate: ${s.questions.map(esc).join(' ')}</p>` : ''}
+        <button type="button" class="sh-btn" data-recalc>Update summary</button>
+        ${s.questions && s.questions.length ? `<p class="sh-q">To help us prepare: ${s.questions.map(esc).join(' ')}</p>` : ''}
         <p class="sh-h">Send it to the team</p>
         <div class="sh-row"><label>Name<input name="name" autocomplete="name" required></label><label>Company <small>(optional)</small><input name="company" autocomplete="organization"></label></div>
         <div class="sh-row"><label>Email<input name="email" type="email" autocomplete="email"></label><label>Phone / WhatsApp<input name="phone" type="tel" autocomplete="tel"></label></div>

@@ -130,7 +130,7 @@ function build() {
       <div class="as-chips">
         <button type="button" data-q="services" data-i18n="as.chip.services"></button><button type="button" data-q="price" data-i18n="as.chip.price"></button>
         <button type="button" data-q="projects" data-i18n="as.chip.projects"></button><button type="button" data-q="contact" data-i18n="as.chip.contact"></button><button type="button" data-q="quote" class="as-chip-quote">Get a quote</button></div>
-      <div class="as-tools"><button type="button" data-tool="estimate" disabled title="Available once you have described the project">See estimate</button><button type="button" data-tool="human">Talk to a person</button><button type="button" data-tool="clear">Clear</button></div>
+      <div class="as-tools"><button type="button" data-tool="estimate" disabled title="Available once you have described the project">Project summary</button><button type="button" data-tool="human">Talk to a person</button><button type="button" data-tool="clear">Clear</button></div>
       <div class="as-sheet" hidden></div>
       <form class="as-form"><input type="text" name="q" autocomplete="off" data-i18n-ph="as.placeholder" aria-label="Your question" maxlength="1000">
         <button type="button" class="as-form-mic" aria-label="Speak your question">🎤</button>
@@ -164,7 +164,7 @@ function build() {
   queryEl.querySelector('.as-form-mic').onclick = () => listen(queryEl);
 
   queryEl.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
-    if (b.dataset.q === 'quote') { history.push({ role: 'assistant', text: 'Tell me about your project: what it should do, who it is for, any must-have features, your budget and when you need it. When you are done, tap "See estimate".', source: { kind: 'rules' } }); render(); queryEl.querySelector('.as-form input').focus(); return; }
+    if (b.dataset.q === 'quote') { history.push({ role: 'assistant', text: 'Tell me about your project: what it should do, who it is for, any must-have features, your budget and when you need it. When you are done, tap "Project summary". The price is agreed with you on a short call.', source: { kind: 'rules' } }); render(); queryEl.querySelector('.as-form input').focus(); return; }
     askAgent(b.textContent.trim()); });
   queryEl.querySelector('.as-form').onsubmit = e => { e.preventDefault(); const i = e.target.q; const v = i.value.trim(); if (!v) return; i.value = ''; askAgent(v); };
   const sheet = queryEl.querySelector('.as-sheet');

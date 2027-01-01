@@ -689,3 +689,15 @@ html.embedded main { padding: 0 !important; }
 .phone-wrap input { flex: 1; min-width: 0; }
 :root[data-theme="dark"] .pw-rules li.ok, :root[data-theme="dark"] .pw-match.ok { color: #57d68d; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pw-rules li.ok, :root:not([data-theme="light"]) .pw-match.ok { color: #57d68d; } }
+
+/* service cards: what is included + a quote button on each */
+.service { display: flex; flex-direction: column; }
+.service-list { list-style: none; margin: 1rem 0 1.3rem; padding: 0; display: grid; gap: .45rem; font-size: var(--step--1); }
+.service-list li { position: relative; padding-inline-start: 1.3rem; }
+.service-list li::before { content: ""; position: absolute; inset-inline-start: 0; top: .5em; width: .55rem; height: .55rem; border-radius: 2px; background: var(--taxi); border: 1.5px solid var(--ink); }
+.service-cta { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: .4rem; padding: .55rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: var(--taxi); font-weight: 700; font-size: var(--step--1); text-decoration: none; }
+.service-cta:hover, .service-cta:focus-visible { background: var(--taxi); color: var(--ink); }
+.service:hover .service-cta { background: var(--ink); color: var(--taxi); }
+.service.feature .service-list li::before { border-color: #fff; }
+.service.feature .service-cta { background: var(--taxi); color: #000; border-color: var(--taxi); }
+.service.feature:hover .service-cta { background: #000; color: var(--taxi); border-color: #000; }

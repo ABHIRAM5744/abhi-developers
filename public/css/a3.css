@@ -321,3 +321,8 @@ textarea.a3-field { resize: vertical; }
 .pf-folder-ico::before { content: ""; position: absolute; left: -3px; top: -12px; width: 24px; height: 10px; border: 3px solid var(--ink, #000); border-bottom: 0; border-radius: 6px 6px 0 0; background: var(--taxi); }
 .pf-folder-client .pf-folder-ico::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: 20px; color: var(--ink, #000); }
 @media (max-width: 640px) { .pf-folder { flex-wrap: wrap; padding: 14px 16px; gap: 12px; } .pf-folder .btn { width: 100%; text-align: center; } }
+
+/* front card preview: a project's clip or picture */
+#lb-tile { position: relative; overflow: hidden; height: 104px; opacity: 1; }
+#lb-tile > video, #lb-tile > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 640px) { #lb-tile { height: 76px; } }

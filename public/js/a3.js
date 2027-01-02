@@ -30,11 +30,29 @@ export function deal(box) {
 }
 
 // ---------- home: 3D card stage (tilt, click a card to bring it front) and the live build ----------
-const EX = [
+let EX = [
   { brand: 'Smile Dental', domain: 'smiledental.ae', idea: 'I need a booking website for my dental clinic, in English and Arabic.', tags: ['Online booking', 'English / عربي', 'WhatsApp chat'], color: '#0E7C86' },
   { brand: 'Spice Route Kitchen', domain: 'spiceroute.in', idea: 'Can an AI answer calls and take table bookings for my restaurant?', tags: ['AI phone agent', 'Table bookings', 'Menu in 3 languages'], color: '#B3261E' },
   { brand: 'Gulf MEP Portal', domain: 'portal.gulfmep.com', idea: 'We need a portal where site engineers upload daily reports and photos.', tags: ['Staff logins', 'Daily reports', 'Photo uploads'], color: '#1F3A5F' }];
 
+// Our own projects on the front card. Short silent clips live in /video/hero-clips/<id>.mp4 (+ .jpg still).
+const CLIPS = ['virus', 'astragate', 'neuroqueue', 'cryptopegion'];
+const TINTS = ['#0E7C86', '#1F3A5F', '#5B3FA8', '#B3261E', '#1B7F4E', '#C2410C', '#7A4B00'];
+const oneLine = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); const cut = s.search(/[:.](\s|$)| — | - /);
+  if (cut > 25 && cut <= 110) return s.slice(0, cut); if (s.length <= 110) return s; return s.slice(0, s.lastIndexOf(' ', 105)) + '…'; };
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const cleanTags = t => (t || []).flatMap(x => String(x).split(/\s*#/)).map(x => x.trim()).filter(Boolean).slice(0, 3);
+export function liveProjects(all) {
+  const list = (all || []).filter(p => p && p.id && (CLIPS.includes(p.id) || p.thumb || p.poster));
+  const rank = p => (CLIPS.includes(p.id) ? 0 : p.featured ? 1 : 2);
+  const picked = list.sort((a, b) => rank(a) - rank(b) || (a.order || 99) - (b.order || 99)).slice(0, 7);
+  if (picked.length < 2) return;
+  EX = picked.map((p, k) => ({ id: p.id, brand: String(p.title).split(/ — | - /)[0], domain: host(p.live) || 'abhi-developers.com/projects', idea: oneLine(p.summary || p.title),
+    tags: cleanTags(p.tags).length ? cleanTags(p.tags) : (p.stack || []).slice(0, 3), color: TINTS[k % TINTS.length],
+    clip: CLIPS.includes(p.id) ? '/video/hero-clips/' + p.id + '.mp4' : '', still: CLIPS.includes(p.id) ? '/video/hero-clips/' + p.id + '.jpg' : (p.thumb || p.poster || '') }));
+  liveReset && liveReset();
+}
+let liveReset = null;
 export function homeStage() {
   const stage = document.getElementById('a3-stage'), inner = document.getElementById('a3-stage-in'); if (!stage) return;
   const cards = [...inner.querySelectorAll('.a3-scard')], ids = cards.map(c => c.dataset.k);
@@ -44,7 +62,8 @@ export function homeStage() {
     cards.forEach(c => { const k = order.indexOf(c.dataset.k), top = k === order.length - 1, p = pos[c.dataset.k] || pos.live, s = c.style;
       s[p[4]] = p[0]; s.top = p[1]; s.width = p[2]; s.rotate = p[3]; s.zIndex = k + 1;
       s.transform = 'translateZ(' + (top ? 150 : k * 50) + 'px)'; s.boxShadow = top ? '14px 14px 0 #000' : '8px 8px 0 #000'; }); };
-  cards.forEach(c => c.addEventListener('click', e => { if (c.dataset.k !== front) { e.preventDefault(); front = c.dataset.k; layout(); } }));
+  cards.forEach(c => c.addEventListener('click', e => { if (c.dataset.k !== front) { e.preventDefault(); front = c.dataset.k; layout(); return; }
+    if (c.dataset.k === 'live' && EX[i] && EX[i].id) location.href = '/project?id=' + encodeURIComponent(EX[i].id); })); // the front card opens the project it is showing
   layout();
   if (fine && !reduce) {
     stage.addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
@@ -53,10 +72,18 @@ export function homeStage() {
   }
   const $ = id => document.getElementById(id);
   let i = 0, n = 0;
+  liveReset = () => { i = 0; n = 0; shown = -1; draw(); };
+  // the preview shows the project: its clip (muted, looping) or its picture
+  let shown = -1; const media = ex => { const tile = $('lb-tile'); if (shown === i) return; shown = i; tile.replaceChildren();
+    if (!ex.still && !ex.clip) return;
+    if (ex.clip && !reduce) { const v = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, autoplay: true, preload: 'auto', poster: ex.still, src: ex.clip });
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); tile.append(v); v.play().catch(() => {}); }
+    else tile.append(Object.assign(document.createElement('img'), { src: ex.still, alt: '', decoding: 'async' })); };
   const draw = () => { const ex = EX[i], len = ex.idea.length, built = n >= len, pct = reduce ? 100 : Math.min(100, Math.round(n / (len + 40) * 100));
     $('lb-typed').textContent = ex.idea.slice(0, reduce ? len : n); $('lb-domain').textContent = ex.domain;
     $('lb-built').hidden = !built && !reduce;
-    $('lb-brand').textContent = ex.brand; $('lb-brand').style.background = ex.color; $('lb-tile').style.background = ex.color;
+    $('lb-brand').textContent = ex.brand; $('lb-brand').style.background = ex.color; $('lb-tile').style.background = ex.color; if (built || reduce) media(ex);
+    const card = document.querySelector('.a3-scard[data-k="live"]'); if (card && ex.id) card.title = 'Open ' + ex.brand;
     const tags = $('lb-tags'); if (tags.dataset.i !== String(i)) { tags.dataset.i = i; tags.replaceChildren(...ex.tags.map(t => Object.assign(document.createElement('span'), { className: 'a3-chip', textContent: t }))); }
     $('lb-bar').style.width = pct + '%'; $('lb-launch').textContent = pct >= 100 ? 'Launch ✓' : 'Launch'; };
   draw();

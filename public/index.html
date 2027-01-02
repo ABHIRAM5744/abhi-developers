@@ -47,7 +47,7 @@
       <div id="a3-stage-in">
         <a class="a3-scard" data-k="p0" href="/projects" hidden><img alt="" decoding="async"><span class="cap"><strong></strong><span class="a3-chip" style="background:var(--taxi)"></span></span></a>
         <a class="a3-scard" data-k="p1" href="/projects" hidden><img alt="" decoding="async"><span class="cap"><strong></strong><span class="a3-chip" style="background:var(--taxi)"></span></span></a>
-        <button class="a3-scard" data-k="live" type="button" title="Live build demo: click to bring it to the front">
+        <button class="a3-scard" data-k="live" type="button" title="Our projects: click to open">
           <span class="lb-top"><span class="d1"></span><span class="d2"></span><span id="lb-domain">smiledental.ae</span></span>
           <span class="lb-body">
             <span class="lb-say"><span id="lb-typed"></span><span class="a3-caret"></span></span>
@@ -148,7 +148,7 @@
 <script type="module">
 import { boot, api, projectCard } from '/js/site.js';
 import { applyI18n } from '/js/i18n.js';
-import { homeStage, reveal, deal } from '/js/a3.js';
+import { homeStage, reveal, deal, liveProjects } from '/js/a3.js';
 homeStage(); reveal();
 await boot();
 const box = document.getElementById('featured'); deal(box);
@@ -162,7 +162,7 @@ function stage(all) {
 }
 async function load() {
   try {
-    const all = await api('/api/projects'); stage(all);
+    const all = await api('/api/projects'); stage(all); liveProjects(all);
     let list = all.filter(p => p.featured); if (!list.length) list = all;
     box.innerHTML = list.slice(0, 3).map(projectCard).join('') || '<p class="empty" data-i18n="projects.empty"></p>'; applyI18n(box);
   } catch { box.innerHTML = '<p class="empty" data-i18n="toast.error"></p>'; applyI18n(box); }

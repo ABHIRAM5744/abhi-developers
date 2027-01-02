@@ -323,6 +323,6 @@ textarea.a3-field { resize: vertical; }
 @media (max-width: 640px) { .pf-folder { flex-wrap: wrap; padding: 14px 16px; gap: 12px; } .pf-folder .btn { width: 100%; text-align: center; } }
 
 /* front card preview: a project's clip or picture */
-#lb-tile { position: relative; overflow: hidden; height: 104px; opacity: 1; }
+#lb-tile { position: relative; overflow: hidden; height: 88px; opacity: 1; }
 #lb-tile > video, #lb-tile > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-@media (max-width: 640px) { #lb-tile { height: 76px; } }
+@media (max-width: 640px) { #lb-tile { height: 64px; } }

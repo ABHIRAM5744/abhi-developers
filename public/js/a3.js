@@ -41,14 +41,15 @@ const TINTS = ['#0E7C86', '#1F3A5F', '#5B3FA8', '#B3261E', '#1B7F4E', '#C2410C',
 const oneLine = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); const cut = s.search(/[:.](\s|$)| — | - /);
   if (cut > 25 && cut <= 110) return s.slice(0, cut); if (s.length <= 110) return s; return s.slice(0, s.lastIndexOf(' ', 105)) + '…'; };
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
-const cleanTags = t => (t || []).flatMap(x => String(x).split(/\s*#/)).map(x => x.trim()).filter(Boolean).slice(0, 3);
+const words = s => s.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2'); // #AstronautHealth -> Astronaut Health
+const cleanTags = t => (t || []).flatMap(x => String(x).split(/\s*#/)).map(x => words(x.trim())).filter(x => x && x.length <= 26).slice(0, 3);
 export function liveProjects(all) {
   const list = (all || []).filter(p => p && p.id && (CLIPS.includes(p.id) || p.thumb || p.poster));
   const rank = p => (CLIPS.includes(p.id) ? 0 : p.featured ? 1 : 2);
   const picked = list.sort((a, b) => rank(a) - rank(b) || (a.order || 99) - (b.order || 99)).slice(0, 7);
   if (picked.length < 2) return;
   EX = picked.map((p, k) => ({ id: p.id, brand: String(p.title).split(/ — | - /)[0], domain: host(p.live) || 'abhi-developers.com/projects', idea: oneLine(p.summary || p.title),
-    tags: cleanTags(p.tags).length ? cleanTags(p.tags) : (p.stack || []).slice(0, 3), color: TINTS[k % TINTS.length],
+    tags: cleanTags(p.tags).length ? cleanTags(p.tags) : (p.stack || []).length ? p.stack.slice(0, 3) : [p.live ? 'Live demo' : 'Demo video', 'Web app', 'Built by us'], color: TINTS[k % TINTS.length],
     clip: CLIPS.includes(p.id) ? '/video/hero-clips/' + p.id + '.mp4' : '', still: CLIPS.includes(p.id) ? '/video/hero-clips/' + p.id + '.jpg' : (p.thumb || p.poster || '') }));
   liveReset && liveReset();
 }
